@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wt_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="8dp" android:background="@drawable/widget_bg">
+ <ImageView android:id="@+id/wt_brand" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_passaura_launcher" android:contentDescription="PassAura" android:scaleType="fitCenter" />
+ <ImageView android:id="@+id/wt_icon" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" android:scaleType="fitCenter" />
+ <TextView android:id="@+id/wt_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PassAura" android:textColor="#FFFFFFFF" android:textStyle="bold" android:textSize="13sp" android:maxLines="1" />
+ <TextView android:id="@+id/wt_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textColor="#FFFFFFFF" android:textStyle="bold" android:textSize="26sp" android:maxLines="1" android:layout_marginTop="2dp" />
+ <TextView android:id="@+id/wt_hint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:textColor="#E6FFFFFF" android:textSize="10sp" android:maxLines="2" android:layout_marginTop="2dp" />
+</LinearLayout>

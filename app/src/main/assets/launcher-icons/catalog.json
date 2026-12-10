@@ -1,0 +1,7 @@
+{
+  "purpose": "PassAura launcher icon source images",
+  "default_logo": "app/src/main/res/drawable-nodpi/ic_passaura_launcher.png",
+  "naming_pattern": "<number>.png",
+  "images": [],
+  "note": "Add original icon images to this folder. External launcher switching requires Android drawable resources and manifest activity aliases."
+}

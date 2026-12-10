@@ -1,0 +1,662 @@
+# PassAura app catalog: package|name|domain|flags   (F = financial: naming only, N = browser/system: naming only)
+# @family lines: domains that share one login (offered with confirmation, never automatically)
+@google.com,gmail.com,googlemail.com,youtube.com,accounts.google.com,drive.google.com,docs.google.com,photos.google.com,play.google.com,calendar.google.com,maps.google.com,meet.google.com,keep.google.com,translate.google.com,blogger.com
+@microsoft.com,live.com,outlook.com,hotmail.com,office.com,office365.com,microsoftonline.com,xbox.com,bing.com,msn.com,skype.com,onedrive.live.com,azure.com,minecraft.net,teams.microsoft.com,login.live.com,linkedin.com
+@facebook.com,messenger.com,fb.com,business.facebook.com,workplace.com,meta.com,oculus.com
+@instagram.com,threads.net
+@apple.com,icloud.com,appleid.apple.com,music.apple.com,tv.apple.com
+@amazon.com,amazon.co.uk,amazon.de,amazon.in,amazon.eg,amazon.ae,amazon.sa,amazon.fr,amazon.it,amazon.es,amazon.ca,amazon.com.au,amazon.co.jp,primevideo.com,audible.com,imdb.com,twitch.tv,music.amazon.com
+@twitter.com,x.com,t.co
+@yahoo.com,ymail.com,rocketmail.com,finance.yahoo.com,flickr.com,tumblr.com,aol.com
+@paypal.com,paypal.me,venmo.com
+@adobe.com,behance.net,fonts.adobe.com
+@atlassian.com,trello.com,bitbucket.org,jira.com,confluence.com
+@samsung.com,account.samsung.com,samsungcloud.com,smartthings.com
+@xiaomi.com,mi.com,account.xiaomi.com,i.mi.com
+@huawei.com,hicloud.com,consumer.huawei.com
+@spotify.com,open.spotify.com,accounts.spotify.com
+@tiktok.com,tiktokv.com,tiktokcdn.com
+@epicgames.com,fortnite.com,unrealengine.com
+@steampowered.com,steamcommunity.com,valvesoftware.com
+@ea.com,origin.com,easports.com
+@ubisoft.com,uplay.com,ubi.com
+@supercell.com,supercell.id,clashofclans.com,clashroyale.com,brawlstars.com
+@garena.com,ff.garena.com,freefiremobile.com
+@proton.me,protonmail.com,protonvpn.com,pm.me
+@yandex.ru,yandex.com,ya.ru,mail.yandex.ru,disk.yandex.ru
+@vk.com,mail.ru,ok.ru
+@naver.com,line.me,webtoons.com
+@kakao.com,daum.net,kakaocorp.com
+@alibaba.com,aliexpress.com,taobao.com,tmall.com,alipay.com,1688.com
+@booking.com,agoda.com,kayak.com,priceline.com,opentable.com
+@expedia.com,hotels.com,vrbo.com,orbitz.com
+@uber.com,ubereats.com,postmates.com
+@zoho.com,zohomail.com,zohocorp.com,zoho.eu
+@wikipedia.org,wikimedia.org,wiktionary.org
+@mozilla.org,firefox.com,mozilla.com
+@dropbox.com,dropboxapi.com,dropbox.tech
+com.facebook.katana|Facebook|facebook.com|
+com.facebook.lite|Facebook Lite|facebook.com|
+com.facebook.orca|Messenger|messenger.com|
+com.facebook.mlite|Messenger Lite|messenger.com|
+com.instagram.android|Instagram|instagram.com|
+com.instagram.lite|Instagram Lite|instagram.com|
+com.instagram.barcelona|Threads|threads.net|
+com.whatsapp|WhatsApp|whatsapp.com|
+com.whatsapp.w4b|WhatsApp Business|whatsapp.com|
+org.telegram.messenger|Telegram|telegram.org|
+org.telegram.messenger.web|Telegram|telegram.org|
+org.thunderdog.challegram|Telegram X|telegram.org|
+com.zhiliaoapp.musically|TikTok|tiktok.com|
+com.ss.android.ugc.trill|TikTok|tiktok.com|
+com.zhiliaoapp.musically.go|TikTok Lite|tiktok.com|
+com.twitter.android|X (Twitter)|x.com|
+com.twitter.android.lite|X Lite|x.com|
+com.snapchat.android|Snapchat|snapchat.com|
+com.reddit.frontpage|Reddit|reddit.com|
+com.linkedin.android|LinkedIn|linkedin.com|
+com.linkedin.android.jobs.jobseeker|LinkedIn Jobs|linkedin.com|
+com.pinterest|Pinterest|pinterest.com|
+com.discord|Discord|discord.com|
+org.thoughtcrime.securesms|Signal|signal.org|
+com.skype.raider|Skype|skype.com|
+com.skype.m2|Skype Lite|skype.com|
+us.zoom.videomeetings|Zoom|zoom.us|
+com.viber.voip|Viber|viber.com|
+jp.naver.line.android|LINE|line.me|
+com.kakao.talk|KakaoTalk|kakao.com|
+com.tencent.mm|WeChat|wechat.com|
+com.tencent.mobileqq|QQ|qq.com|
+com.vkontakte.android|VK|vk.com|
+ru.ok.android|Odnoklassniki|ok.ru|
+com.imo.android.imoim|imo|imo.im|
+com.tumblr|Tumblr|tumblr.com|
+com.quora.android|Quora|quora.com|
+org.joinmastodon.android|Mastodon|joinmastodon.org|
+xyz.blueskyweb.app|Bluesky|bsky.app|
+com.vsco.cam|VSCO|vsco.co|
+com.flickr.android|Flickr|flickr.com|
+com.medium.reader|Medium|medium.com|
+com.tinder|Tinder|tinder.com|
+com.bumble.app|Bumble|bumble.com|
+com.badoo.mobile|Badoo|badoo.com|
+com.grindrapp.android|Grindr|grindr.com|
+com.nextdoor|Nextdoor|nextdoor.com|
+com.sgiggle.production|Tango|tango.me|
+com.kik.android|Kik|kik.com|
+com.groupme.android|GroupMe|groupme.com|
+com.Slack|Slack|slack.com|
+com.microsoft.teams|Microsoft Teams|teams.microsoft.com|
+com.google.android.apps.dynamite|Google Chat|chat.google.com|
+com.google.android.apps.tachyon|Google Meet|meet.google.com|
+com.webex.meeting|Webex|webex.com|
+com.cisco.webex.meetings|Webex Meetings|webex.com|
+com.gotomeeting|GoToMeeting|gotomeeting.com|
+com.bluejeans.android|BlueJeans|bluejeans.com|
+com.ringcentral.android|RingCentral|ringcentral.com|
+com.element.android|Element|element.io|
+im.vector.app|Element (Matrix)|element.io|
+org.briarproject.briar.android|Briar|briarproject.org|
+chat.simplex.app|SimpleX Chat|simplex.chat|
+com.wire|Wire|wire.com|
+ch.threema.app|Threema|threema.ch|
+com.rocket.chat|Rocket.Chat|rocket.chat|
+chat.rocket.android|Rocket.Chat|rocket.chat|
+com.mattermost.rn|Mattermost|mattermost.com|
+com.truecaller|Truecaller|truecaller.com|
+com.gbwhatsapp|GBWhatsApp|whatsapp.com|
+com.yowhatsapp|YoWhatsApp|whatsapp.com|
+com.fmwhatsapp|FMWhatsApp|whatsapp.com|
+com.sina.weibo|Weibo|weibo.com|
+com.bilibili.app.in|Bilibili|bilibili.com|
+tv.danmaku.bili|Bilibili|bilibili.com|
+com.nhn.android.band|BAND|band.us|
+com.nhn.android.search|Naver|naver.com|
+com.nhn.android.nmap|Naver Map|map.naver.com|
+net.daum.android.daum|Daum|daum.net|
+com.google.android.apps.messaging|Google Messages|messages.google.com|
+com.google.android.youtube|YouTube|youtube.com|
+com.google.android.apps.youtube.music|YouTube Music|music.youtube.com|
+com.google.android.gm|Gmail|gmail.com|
+com.google.android.gm.lite|Gmail Go|gmail.com|
+com.google.android.apps.docs|Google Drive|drive.google.com|
+com.google.android.apps.docs.editors.docs|Google Docs|docs.google.com|
+com.google.android.apps.docs.editors.sheets|Google Sheets|docs.google.com|
+com.google.android.apps.docs.editors.slides|Google Slides|docs.google.com|
+com.google.android.apps.photos|Google Photos|photos.google.com|
+com.google.android.calendar|Google Calendar|calendar.google.com|
+com.google.android.keep|Google Keep|keep.google.com|
+com.google.android.apps.maps|Google Maps|maps.google.com|
+com.google.android.apps.tasks|Google Tasks|tasks.google.com|
+com.google.android.contacts|Google Contacts|contacts.google.com|
+com.google.android.googlequicksearchbox|Google|google.com|N
+com.google.android.apps.googleassistant|Google Assistant|assistant.google.com|N
+com.google.android.apps.translate|Google Translate|translate.google.com|
+com.google.android.apps.authenticator2|Google Authenticator|google.com|
+com.fitbit.FitbitMobile|Fitbit|fitbit.com|
+com.google.android.apps.wallet|Google Wallet|wallet.google.com|F
+com.google.android.apps.walletnfcrel|Google Wallet|wallet.google.com|F
+com.google.android.apps.nbu.paisa.user|Google Pay (India)|pay.google.com|F
+com.android.vending|Google Play Store|play.google.com|N
+com.google.android.play.games|Google Play Games|play.google.com|N
+com.google.android.apps.books|Google Play Books|play.google.com|
+com.google.android.videos|Google TV|tv.google.com|
+com.google.android.apps.classroom|Google Classroom|classroom.google.com|
+com.google.android.apps.chromecast.app|Google Home|home.google.com|N
+com.google.android.apps.adm|Find My Device|google.com|N
+com.google.android.apps.bard|Gemini|gemini.google.com|
+com.google.android.gms|Google Play Services|google.com|N
+com.android.chrome|Chrome|google.com|N
+com.chrome.beta|Chrome Beta|google.com|N
+com.chrome.dev|Chrome Dev|google.com|N
+com.chrome.canary|Chrome Canary|google.com|N
+com.microsoft.office.outlook|Outlook|outlook.com|
+com.microsoft.office.word|Word|office.com|
+com.microsoft.office.excel|Excel|office.com|
+com.microsoft.office.powerpoint|PowerPoint|office.com|
+com.microsoft.office.onenote|OneNote|onenote.com|
+com.microsoft.skydrive|OneDrive|onedrive.live.com|
+com.microsoft.todos|Microsoft To Do|todo.microsoft.com|
+com.microsoft.emmx|Microsoft Edge|microsoft.com|N
+com.microsoft.bing|Bing|bing.com|
+com.microsoft.authenticator|Microsoft Authenticator|microsoft.com|
+com.microsoft.xboxone.smartglass|Xbox|xbox.com|
+com.microsoft.copilot|Copilot|copilot.microsoft.com|
+com.mojang.minecraftpe|Minecraft|minecraft.net|
+com.apple.android.music|Apple Music|music.apple.com|
+com.spotify.music|Spotify|spotify.com|
+com.spotify.lite|Spotify Lite|spotify.com|
+com.spotify.tv.android|Spotify TV|spotify.com|
+com.netflix.mediaclient|Netflix|netflix.com|
+com.netflix.ninja|Netflix TV|netflix.com|
+com.amazon.avod.thirdpartyclient|Prime Video|primevideo.com|
+com.amazon.amazonvideo.livingroom|Prime Video TV|primevideo.com|
+com.disney.disneyplus|Disney+|disneyplus.com|
+com.disney.hotstar|Disney+ Hotstar|hotstar.com|
+in.startv.hotstar|Hotstar|hotstar.com|
+com.hbo.hbonow|HBO Now|hbo.com|
+com.wbd.stream|Max|max.com|
+com.hbo.hbomax|HBO Max|max.com|
+com.hulu.plus|Hulu|hulu.com|
+com.hulu.livingroomplus|Hulu TV|hulu.com|
+com.peacocktv.peacockandroid|Peacock|peacocktv.com|
+com.cbs.app|Paramount+|paramountplus.com|
+com.cbs.ott|Paramount+|paramountplus.com|
+com.discovery.dplay|Discovery+|discoveryplus.com|
+com.crunchyroll.crunchyroid|Crunchyroll|crunchyroll.com|
+com.funimation.funimationnow|Funimation|funimation.com|
+com.vudu.android.app|Fandango at Home|vudu.com|
+com.showtime.standalone|Showtime|showtime.com|
+com.sling|Sling TV|sling.com|
+com.fubotv.android|fuboTV|fubo.tv|
+com.philo.philo|Philo|philo.com|
+com.tubitv|Tubi|tubitv.com|
+tv.pluto.android|Pluto TV|pluto.tv|
+com.roku.remote|Roku|roku.com|
+com.plexapp.android|Plex|plex.tv|
+org.jellyfin.mobile|Jellyfin|jellyfin.org|
+tv.twitch.android.app|Twitch|twitch.tv|
+com.vimeo.android.videoapp|Vimeo|vimeo.com|
+com.dailymotion.dailymotion|Dailymotion|dailymotion.com|
+net.mbc.shahid|Shahid|shahid.mbc.net|
+com.anghami|Anghami|anghami.com|
+com.soundcloud.android|SoundCloud|soundcloud.com|
+com.shazam.android|Shazam|shazam.com|
+fm.last.android|Last.fm|last.fm|
+com.pandora.android|Pandora|pandora.com|
+com.aspiro.tidal|TIDAL|tidal.com|
+com.amazon.mp3|Amazon Music|music.amazon.com|
+com.audible.application|Audible|audible.com|
+com.bandcamp.android|Bandcamp|bandcamp.com|
+com.clearchannel.iheartradio.controller|iHeartRadio|iheart.com|
+tunein.player|TuneIn Radio|tunein.com|
+com.mixcloud.player|Mixcloud|mixcloud.com|
+com.qobuz.music|Qobuz|qobuz.com|
+com.gaana|Gaana|gaana.com|
+com.jio.media.jiobeats|JioSaavn|jiosaavn.com|
+com.tencent.qqmusic|QQ Music|y.qq.com|
+com.netease.cloudmusic|NetEase Cloud Music|music.163.com|
+com.ximalaya.ting.android|Ximalaya|ximalaya.com|
+au.com.shiftyjelly.pocketcasts|Pocket Casts|pocketcasts.com|
+com.google.android.apps.youtube.unplugged|YouTube TV|tv.youtube.com|
+com.espn.score_center|ESPN|espn.com|
+com.bamnetworks.mobile.android.gameday.atbat|MLB|mlb.com|
+com.nfl.fantasy.core.android|NFL Fantasy|nfl.com|
+com.nhl.gc1112.free|NHL|nhl.com|
+com.dazn|DAZN|dazn.com|
+com.premierleague.app|Premier League|premierleague.com|
+com.fifa.app|FIFA|fifa.com|
+com.sofascore.results|Sofascore|sofascore.com|
+com.fotmob.android|FotMob|fotmob.com|
+com.amazon.mShop.android.shopping|Amazon|amazon.com|
+in.amazon.mShop.android.shopping|Amazon India|amazon.in|
+com.amazon.kindle|Kindle|amazon.com|
+com.imdb.mobile|IMDb|imdb.com|
+com.amazon.clouddrive.photos|Amazon Photos|amazon.com|
+com.ebay.mobile|eBay|ebay.com|
+com.alibaba.aliexpresshd|AliExpress|aliexpress.com|
+com.alibaba.intl.android.apps.poseidon|Alibaba.com|alibaba.com|
+com.taobao.taobao|Taobao|taobao.com|
+com.tmall.wireless|Tmall|tmall.com|
+com.jingdong.app.mall|JD.com|jd.com|
+com.etsy.android|Etsy|etsy.com|
+com.walmart.android|Walmart|walmart.com|
+com.target.ui|Target|target.com|
+com.bestbuy.android|Best Buy|bestbuy.com|
+com.homedepot|The Home Depot|homedepot.com|
+com.lowes.android|Lowe's|lowes.com|
+com.costco.app.android|Costco|costco.com|
+com.kroger.mobile|Kroger|kroger.com|
+com.shopify.mobile|Shopify|shopify.com|
+com.shopify.shop|Shop|shop.app|
+com.contextlogic.wish|Wish|wish.com|
+com.shein.android|SHEIN|shein.com|
+com.temu.android|Temu|temu.com|
+com.zalando.mobile|Zalando|zalando.com|
+com.asos.app|ASOS|asos.com|
+com.hm.goe|H&M|hm.com|
+com.inditex.zara|Zara|zara.com|
+com.nike.omega|Nike|nike.com|
+com.nike.snkrs|Nike SNKRS|nike.com|
+com.adidas.app|adidas|adidas.com|
+com.ikea.app|IKEA|ikea.com|
+com.noon.buyerapp|Noon|noon.com|
+com.jumia.android|Jumia|jumia.com|
+com.mcdonalds.app|McDonald's|mcdonalds.com|
+com.starbucks.mobilecard|Starbucks|starbucks.com|
+com.dominos|Domino's|dominos.com|
+com.ubercab.eats|Uber Eats|ubereats.com|
+com.doordash.driverapp|DoorDash Dasher|doordash.com|
+com.grubhub.android|Grubhub|grubhub.com|
+com.application.zomato|Zomato|zomato.com|
+in.swiggy.android|Swiggy|swiggy.com|
+com.talabat|Talabat|talabat.com|
+com.deliveryhero.talabat|Talabat|talabat.com|
+com.careem.acma|Careem|careem.com|
+com.careem.superapp|Careem|careem.com|
+com.ubercab|Uber|uber.com|
+com.ubercab.driver|Uber Driver|uber.com|
+com.lyft.android|Lyft|lyft.com|
+com.bolt.android|Bolt|bolt.eu|
+ee.mtakso.client|Bolt|bolt.eu|
+sinet.startup.inDriver|inDrive|indrive.com|
+com.didiglobal.passenger|DiDi|didiglobal.com|
+com.grabtaxi.passenger|Grab|grab.com|
+com.gojek.app|Gojek|gojek.com|
+com.olacabs.customer|Ola|olacabs.com|
+com.postmates|Postmates|postmates.com|
+com.instacart.client|Instacart|instacart.com|
+com.gopuff.android|Gopuff|gopuff.com|
+com.getir.getir|Getir|getir.com|
+com.glovo|Glovo|glovoapp.com|
+com.deliveroo.orderapp|Deliveroo|deliveroo.com|
+com.justeat.app.uk|Just Eat|just-eat.co.uk|
+com.takeaway.android|Takeaway.com|takeaway.com|
+de.lieferando.android|Lieferando|lieferando.de|
+com.wolt.android|Wolt|wolt.com|
+com.yandex.eda|Yandex Eats|eda.yandex.ru|
+com.paypal.android.p2pmobile|PayPal|paypal.com|F
+com.venmo|Venmo|venmo.com|F
+com.squareup.cash|Cash App|cash.app|F
+com.squareup|Square|squareup.com|F
+com.zellepay.zelle|Zelle|zellepay.com|F
+com.transferwise.android|Wise|wise.com|F
+com.revolut.revolut|Revolut|revolut.com|F
+com.payoneer.payoneer|Payoneer|payoneer.com|F
+com.skrill.android|Skrill|skrill.com|F
+com.westernunion.moneytransferr3app.eu|Western Union|westernunion.com|F
+com.moneygram|MoneyGram|moneygram.com|F
+com.monzo.android|Monzo|monzo.com|F
+co.uk.getmondo|Monzo|monzo.com|F
+com.starlingbank.android|Starling Bank|starlingbank.com|F
+com.n26.android|N26|n26.com|F
+de.number26.android|N26|n26.com|F
+com.chase.sig.android|Chase|chase.com|F
+com.wf.wellsfargomobile|Wells Fargo|wellsfargo.com|F
+com.infonow.bofa|Bank of America|bankofamerica.com|F
+com.citi.citimobile|Citi|citi.com|F
+com.usbank.mobilebanking|U.S. Bank|usbank.com|F
+com.pnc.ecommerce.mobile|PNC|pnc.com|F
+com.capitalone.mobile.android|Capital One|capitalone.com|F
+com.konylabs.capitalone|Capital One|capitalone.com|F
+com.discover.mobile|Discover|discover.com|F
+com.americanexpress.android.acctsvcs.us|American Express|americanexpress.com|F
+com.ally.MobileBanking|Ally|ally.com|F
+com.schwab.mobile|Charles Schwab|schwab.com|F
+com.fidelity.android|Fidelity|fidelity.com|F
+com.vanguard|Vanguard|vanguard.com|F
+com.robinhood.android|Robinhood|robinhood.com|F
+com.etrade.mobilepro.activity|E*TRADE|etrade.com|F
+com.tdameritrade.mobile3|TD Ameritrade|tdameritrade.com|F
+com.webull.trade|Webull|webull.com|F
+com.coinbase.android|Coinbase|coinbase.com|F
+com.binance.dev|Binance|binance.com|F
+com.kraken.invest.app|Kraken|kraken.com|F
+org.toshi|Coinbase Wallet|coinbase.com|F
+io.metamask|MetaMask|metamask.io|F
+com.wallet.crypto.trustapp|Trust Wallet|trustwallet.com|F
+exodusmovement.exodus|Exodus|exodus.com|F
+com.phantom.app|Phantom|phantom.app|F
+app.phantom|Phantom|phantom.app|F
+piuk.blockchain.android|Blockchain.com|blockchain.com|F
+com.bitpay.wallet|BitPay|bitpay.com|F
+com.intuit.mint|Mint|mint.intuit.com|F
+com.intuit.quickbooks|QuickBooks|quickbooks.intuit.com|F
+com.intuit.turbotax.mobile|TurboTax|turbotax.intuit.com|F
+com.klarna.android|Klarna|klarna.com|F
+com.afterpay.android|Afterpay|afterpay.com|F
+com.affirm.central|Affirm|affirm.com|F
+com.sofi.mobile|SoFi|sofi.com|F
+com.chime.mobile|Chime|chime.com|F
+com.acorns.android|Acorns|acorns.com|F
+com.stash.stashinvest|Stash|stash.com|F
+com.ynab.mobile|YNAB|ynab.com|F
+com.ynab.android|YNAB|ynab.com|F
+com.monefy.app.lite|Monefy|monefy.me|F
+com.emeint.android.myservices|Ana Vodafone|vodafone.com.eg|F
+com.dropbox.android|Dropbox|dropbox.com|
+com.box.android|Box|box.com|
+com.evernote|Evernote|evernote.com|
+com.notion.id|Notion|notion.so|
+com.todoist|Todoist|todoist.com|
+com.ticktick.task|TickTick|ticktick.com|
+com.any.do|Any.do|any.do|
+com.trello|Trello|trello.com|
+com.atlassian.android.jira.core|Jira|atlassian.com|
+com.atlassian.confluence.server|Confluence|atlassian.com|
+com.asana.app|Asana|asana.com|
+com.monday.monday|monday.com|monday.com|
+com.airtable.airtable|Airtable|airtable.com|
+com.clickup.app|ClickUp|clickup.com|
+com.linear|Linear|linear.app|
+com.figma.mirror|Figma|figma.com|
+com.canva.editor|Canva|canva.com|
+com.adobe.reader|Adobe Acrobat|adobe.com|
+com.adobe.spark.post|Adobe Express|adobe.com|
+com.adobe.lrmobile|Lightroom|adobe.com|
+com.adobe.psmobile|Photoshop Express|adobe.com|
+com.adobe.scan.android|Adobe Scan|adobe.com|
+com.adobe.creativeapps.gather|Adobe Capture|adobe.com|
+com.zoho.mail|Zoho Mail|zoho.com|
+com.salesforce.salesforce1|Salesforce|salesforce.com|
+com.docusign.ink|DocuSign|docusign.com|
+com.mega.android|MEGA|mega.nz|
+mega.privacy.android.app|MEGA|mega.nz|
+ch.protonmail.android|Proton Mail|proton.me|
+me.proton.android.drive|Proton Drive|proton.me|
+ch.protonvpn.android|Proton VPN|proton.me|
+me.proton.android.calendar|Proton Calendar|proton.me|
+me.proton.pass.android|Proton Pass|proton.me|
+de.tutao.tutanota|Tuta Mail|tuta.com|
+com.yahoo.mobile.client.android.mail|Yahoo Mail|yahoo.com|
+com.yahoo.mobile.client.android.finance|Yahoo Finance|finance.yahoo.com|
+com.yahoo.mobile.client.android.im|Yahoo Messenger|yahoo.com|
+com.aol.mobile.aolapp|AOL|aol.com|
+ru.yandex.mail|Yandex Mail|mail.yandex.ru|
+ru.yandex.searchplugin|Yandex|yandex.ru|
+ru.yandex.yandexmaps|Yandex Maps|yandex.ru|
+ru.yandex.disk|Yandex Disk|disk.yandex.ru|
+com.bitwarden.mobile|Bitwarden|bitwarden.com|
+com.x8bit.bitwarden|Bitwarden|bitwarden.com|
+com.lastpass.lpandroid|LastPass|lastpass.com|
+com.onepassword.android|1Password|1password.com|
+com.agilebits.onepassword|1Password|1password.com|
+com.dashlane|Dashlane|dashlane.com|
+com.nordpass.android.app.password.manager|NordPass|nordpass.com|
+org.keepassdroid|KeePassDroid|keepass.info|
+keepass2android.keepass2android|Keepass2Android|keepass2android.com|
+com.beemdevelopment.aegis|Aegis Authenticator|getaegis.app|
+com.authy.authy|Authy|authy.com|
+com.duosecurity.duomobile|Duo Mobile|duo.com|
+com.yubico.yubioath|Yubico Authenticator|yubico.com|
+org.fedorahosted.freeotp|FreeOTP|freeotp.github.io|
+com.nordvpn.android|NordVPN|nordvpn.com|
+com.expressvpn.vpn|ExpressVPN|expressvpn.com|
+de.mobileconcepts.cyberghost|CyberGhost|cyberghostvpn.com|
+net.mullvad.mullvadvpn|Mullvad VPN|mullvad.net|
+com.wireguard.android|WireGuard|wireguard.com|N
+org.torproject.torbrowser|Tor Browser|torproject.org|N
+org.torproject.android|Orbot|torproject.org|N
+com.cloudflare.onedotonedotonedotone|1.1.1.1|cloudflare.com|N
+com.avast.android.mobilesecurity|Avast|avast.com|
+com.avg.antivirus|AVG Antivirus|avg.com|
+com.kms.free|Kaspersky|kaspersky.com|
+com.bitdefender.security|Bitdefender|bitdefender.com|
+com.mcafee.vsm|McAfee|mcafee.com|
+com.symantec.mobilesecurity|Norton|norton.com|
+com.eset.ems2.gp|ESET|eset.com|
+com.malwarebytes.antimalware|Malwarebytes|malwarebytes.com|
+com.lookout|Lookout|lookout.com|
+com.piriform.ccleaner|CCleaner|ccleaner.com|
+com.teamviewer.teamviewer.market.mobile|TeamViewer|teamviewer.com|
+com.anydesk.anydeskandroid|AnyDesk|anydesk.com|
+com.github.android|GitHub|github.com|
+org.mozilla.firefox|Firefox|mozilla.org|N
+org.mozilla.firefox_beta|Firefox Beta|mozilla.org|N
+org.mozilla.fenix|Firefox Nightly|mozilla.org|N
+org.mozilla.focus|Firefox Focus|mozilla.org|N
+org.mozilla.klar|Firefox Klar|mozilla.org|N
+com.brave.browser|Brave|brave.com|N
+com.opera.browser|Opera|opera.com|N
+com.opera.mini.native|Opera Mini|opera.com|N
+com.opera.gx|Opera GX|opera.com|N
+com.duckduckgo.mobile.android|DuckDuckGo|duckduckgo.com|N
+com.vivaldi.browser|Vivaldi|vivaldi.com|N
+com.sec.android.app.sbrowser|Samsung Internet|samsung.com|N
+com.kiwibrowser.browser|Kiwi Browser|kiwibrowser.org|N
+com.UCMobile.intl|UC Browser|ucweb.com|N
+com.uc.browser.en|UC Browser|ucweb.com|N
+com.yandex.browser|Yandex Browser|browser.yandex.ru|N
+com.ecosia.android|Ecosia|ecosia.org|N
+com.mi.globalbrowser|Mi Browser|mi.com|N
+com.android.browser|Android Browser|android.com|N
+com.huawei.browser|Huawei Browser|huawei.com|N
+com.samsung.android.app.sbrowser|Samsung Internet|samsung.com|N
+com.stackexchange.marvin|Stack Exchange|stackexchange.com|
+com.sololearn|SoloLearn|sololearn.com|
+com.termux|Termux|termux.dev|N
+com.aide.ui|AIDE|aide-ide.com|N
+com.amazon.aws.console.mobile|AWS Console|aws.amazon.com|
+com.wordpress.android|WordPress|wordpress.com|
+org.wordpress.android|WordPress|wordpress.com|
+com.openai.chatgpt|ChatGPT|chatgpt.com|
+com.anthropic.claude|Claude|claude.ai|
+ai.perplexity.app.android|Perplexity|perplexity.ai|
+ai.x.grok|Grok|grok.com|
+ai.character.app|Character.AI|character.ai|
+com.quora.poe|Poe|poe.com|
+com.duolingo|Duolingo|duolingo.com|
+org.khanacademy.android|Khan Academy|khanacademy.org|
+org.coursera.android|Coursera|coursera.org|
+com.udemy.android|Udemy|udemy.com|
+org.edx.mobile|edX|edx.org|
+com.skillshare.Skillshare|Skillshare|skillshare.com|
+com.babbel.mobile.android.en|Babbel|babbel.com|
+com.rosettastone.mobile|Rosetta Stone|rosettastone.com|
+com.memrise.android.memrisecompanion|Memrise|memrise.com|
+com.busuu.android.enc|Busuu|busuu.com|
+com.quizlet.quizletandroid|Quizlet|quizlet.com|
+com.brainly|Brainly|brainly.com|
+co.brainly|Brainly|brainly.com|
+com.photomath.photomath|Photomath|photomath.com|
+com.wolfram.android.alpha|Wolfram Alpha|wolframalpha.com|
+com.kahoot.act|Kahoot!|kahoot.com|
+no.mobitroll.kahoot.android|Kahoot!|kahoot.com|
+com.instructure.candroid|Canvas Student|instructure.com|
+org.moodle.android|Moodle|moodle.org|
+com.goodreads|Goodreads|goodreads.com|
+com.wattpad|Wattpad|wattpad.com|
+com.scribd.app.reader3|Scribd|scribd.com|
+com.kobo.books|Kobo|kobo.com|
+com.pocket.android|Pocket|getpocket.com|
+com.instapaper.android|Instapaper|instapaper.com|
+com.feedly.android|Feedly|feedly.com|
+com.flipboard.app|Flipboard|flipboard.com|
+flipboard.app|Flipboard|flipboard.com|
+com.nytimes.android|The New York Times|nytimes.com|
+com.washingtonpost.android|The Washington Post|washingtonpost.com|
+com.guardian|The Guardian|theguardian.com|
+com.bbc.news|BBC News|bbc.com|
+bbc.mobile.news.ww|BBC News|bbc.com|
+net.aljazeera.english|Al Jazeera|aljazeera.net|
+com.cnn.mobile.android.phone|CNN|cnn.com|
+com.accuweather.android|AccuWeather|accuweather.com|
+com.weather.Weather|The Weather Channel|weather.com|
+com.booking|Booking.com|booking.com|
+com.airbnb.android|Airbnb|airbnb.com|
+com.tripadvisor.tripadvisor|Tripadvisor|tripadvisor.com|
+com.expedia.bookings|Expedia|expedia.com|
+com.kayak.android|KAYAK|kayak.com|
+net.skyscanner.android.main|Skyscanner|skyscanner.net|
+com.waze|Waze|waze.com|
+net.osmand|OsmAnd|osmand.net|
+com.garmin.android.apps.connectmobile|Garmin Connect|garmin.com|
+com.strava|Strava|strava.com|
+com.nike.plusgps|Nike Run Club|nike.com|
+com.nike.ntc|Nike Training Club|nike.com|
+com.myfitnesspal.android|MyFitnessPal|myfitnesspal.com|
+com.fitnesskeeper.runkeeper|Runkeeper|runkeeper.com|
+com.sec.android.app.shealth|Samsung Health|samsung.com|
+com.samsung.android.spay|Samsung Pay|samsung.com|FN
+com.samsung.android.mobileservice|Samsung Account|samsung.com|N
+com.osp.app.signin|Samsung Account|samsung.com|N
+com.samsung.android.oneconnect|SmartThings|smartthings.com|N
+com.samsung.android.bixby.agent|Bixby|samsung.com|N
+com.samsung.android.email.provider|Samsung Email|samsung.com|N
+com.xiaomi.account|Xiaomi Account|account.xiaomi.com|N
+com.huawei.hwid|Huawei ID|huawei.com|N
+com.huawei.appmarket|AppGallery|huawei.com|N
+com.huawei.android.hms.hwid|Huawei Mobile Services|huawei.com|N
+com.tplink.tether|TP-Link Tether|tp-link.com|
+com.tplink.kasa_android|Kasa Smart|tp-link.com|
+com.ubnt.unifi.network|UniFi|ui.com|
+com.att.myWireless|myAT&T|att.com|
+com.vzw.hss.myverizon|My Verizon|verizon.com|
+com.tmobile.pr.mytmobile|T-Mobile|t-mobile.com|
+uk.co.vodafone.mobile|My Vodafone|vodafone.co.uk|
+com.jio.myjio|MyJio|jio.com|
+com.airtel.myairtel|Airtel Thanks|airtel.in|
+com.supercell.clashofclans|Clash of Clans|supercell.com|
+com.supercell.clashroyale|Clash Royale|supercell.com|
+com.supercell.brawlstars|Brawl Stars|supercell.com|
+com.supercell.id|Supercell ID|supercell.com|
+com.king.candycrushsaga|Candy Crush Saga|king.com|
+com.king.candycrushsodasaga|Candy Crush Soda|king.com|
+com.activision.callofduty.shooter|Call of Duty Mobile|callofduty.com|
+com.tencent.ig|PUBG Mobile|pubgmobile.com|
+com.pubg.imobile|BGMI|battlegroundsmobileindia.com|
+com.garena.game.freefire|Free Fire|ff.garena.com|
+com.dts.freefireth|Free Fire|ff.garena.com|
+com.dts.freefiremax|Free Fire MAX|ff.garena.com|
+com.garena.msdk|Garena|garena.com|
+com.mobile.legends|Mobile Legends|mobilelegends.com|
+com.miHoYo.GenshinImpact|Genshin Impact|genshin.hoyoverse.com|
+com.HoYoverse.hkrpgoversea|Honkai: Star Rail|hsr.hoyoverse.com|
+com.epicgames.fortnite|Fortnite|fortnite.com|
+com.epicgames.portal|Epic Games|epicgames.com|
+com.epicgames.launcher|Epic Games|epicgames.com|
+com.roblox.client|Roblox|roblox.com|
+com.mojang.minecraftedu|Minecraft Education|education.minecraft.net|
+com.valvesoftware.android.steam.community|Steam|steampowered.com|
+com.valvesoftware.steamlink|Steam Link|steampowered.com|
+com.ea.gp.fifamobile|EA SPORTS FC Mobile|ea.com|
+com.ea.games.r3_row|Real Racing 3|ea.com|
+com.ea.eaapp|EA app|ea.com|
+com.ubisoft.uplay|Ubisoft Connect|ubisoft.com|
+com.ubisoft.ubisoftconnect|Ubisoft Connect|ubisoft.com|
+com.blizzard.battlenet|Battle.net|battle.net|
+com.blizzard.diablo.immortal|Diablo Immortal|diablo4.blizzard.com|
+com.gameloft.android.ANMP.GloftA9HM|Asphalt 9|gameloft.com|
+com.gameloft.android.ANMP.GloftA8HM|Asphalt 8|gameloft.com|
+com.nianticlabs.pokemongo|Pokémon GO|pokemongo.com|
+jp.pokemon.pokemonsleep|Pokémon Sleep|pokemonsleep.net|
+com.nintendo.znca|Nintendo Switch Online|nintendo.com|
+com.playstation.mobile2ndscreen|PlayStation App|playstation.com|
+com.scee.psxandroid|PlayStation App|playstation.com|
+com.zynga.words3|Words With Friends|zynga.com|
+com.playrix.gardenscapes|Gardenscapes|playrix.com|
+com.playrix.homescapes|Homescapes|playrix.com|
+com.miniclip.eightballpool|8 Ball Pool|miniclip.com|
+com.rovio.angrybirds|Angry Birds|rovio.com|
+com.halfbrick.fruitninja|Fruit Ninja|halfbrick.com|
+com.imangi.templerun2|Temple Run 2|imangi.com|
+com.kiloo.subwaysurf|Subway Surfers|sybo.com|
+com.outfit7.mytalkingtomfree|My Talking Tom|outfit7.com|
+com.innersloth.spacemafia|Among Us|innersloth.com|
+com.zeptolab.ctr.ads|Cut the Rope|zeptolab.com|
+com.lilithgame.roc.gp|Rise of Kingdoms|lilithgames.com|
+com.lilithgame.hgame.gp|AFK Arena|lilithgames.com|
+com.igg.android.lordsmobile|Lords Mobile|igg.com|
+com.firsttouchgames.dls3|Dream League Soccer|firsttouchgames.com|
+jp.konami.pesam|eFootball|konami.com|
+com.tencent.ig.lite|PUBG Mobile Lite|pubgmobile.com|
+com.riotgames.league.wildrift|Wild Rift|wildrift.leagueoflegends.com|
+com.riotgames.league.teamfighttactics|TFT|teamfighttacticsgame.com|
+com.groupon|Groupon|groupon.com|
+com.yelp.android|Yelp|yelp.com|
+com.foursquare.robin|Foursquare|foursquare.com|
+com.opentable.android|OpenTable|opentable.com|
+com.resy.android|Resy|resy.com|
+com.ticketmaster.mobile.android.na|Ticketmaster|ticketmaster.com|
+com.stubhub.android|StubHub|stubhub.com|
+com.seatgeek.android|SeatGeek|seatgeek.com|
+com.eventbrite.attendee|Eventbrite|eventbrite.com|
+com.fandango|Fandango|fandango.com|
+com.offerup|OfferUp|offerup.com|
+com.thecarousell.Carousell|Carousell|carousell.com|
+com.mercari.android|Mercari|mercari.com|
+com.poshmark.app|Poshmark|poshmark.com|
+com.depop|Depop|depop.com|
+com.vinted.android|Vinted|vinted.com|
+fr.vinted|Vinted|vinted.com|
+com.indeed.android.jobsearch|Indeed|indeed.com|
+com.glassdoor.app|Glassdoor|glassdoor.com|
+com.ziprecruiter.android.app|ZipRecruiter|ziprecruiter.com|
+com.upwork.android.apps.main|Upwork|upwork.com|
+com.fiverr.fiverr|Fiverr|fiverr.com|
+com.naukri.android|Naukri|naukri.com|
+com.chewy.android|Chewy|chewy.com|
+com.flipkart.android|Flipkart|flipkart.com|
+com.phonepe.app|PhonePe|phonepe.com|F
+net.one97.paytm|Paytm|paytm.com|F
+com.sbi.lotusintouch|SBI YONO|onlinesbi.com|F
+com.facebook.pages.app|Meta Business Suite|business.facebook.com|
+com.facebook.adsmanager|Meta Ads Manager|business.facebook.com|
+com.facebook.work|Workplace|workplace.com|
+com.oculus.twilight|Meta Quest|meta.com|
+com.ebay.kleinanzeigen|Kleinanzeigen|kleinanzeigen.de|
+co.bird.android|Bird|bird.co|
+epic.mychart.android|MyChart|mychart.com|
+com.philips.lighting.hue2|Philips Hue|philips-hue.com|
+com.tuya.smart|Tuya Smart|tuya.com|
+com.sonos.acr|Sonos|sonos.com|
+com.sonos.acr2|Sonos|sonos.com|
+com.niksoftware.snapseed|Snapseed|snapseed.online|
+com.lemon.lvoverseas|CapCut|capcut.com|
+com.camerasideas.instashot|InShot|inshot.com|
+com.kwai.video|Kwai|kwai.com|
+com.smile.gifmaker|Kuaishou|kuaishou.com|
+com.ss.android.ugc.aweme|Douyin|douyin.com|
+video.like|Likee|likee.video|
+sg.bigo.live|Bigo Live|bigo.tv|
+md.obsidian|Obsidian|obsidian.md|
+com.automattic.simplenote|Simplenote|simplenote.com|
+com.standardnotes|Standard Notes|standardnotes.com|
+net.cozic.joplin|Joplin|joplinapp.org|
+com.fsck.k9|K-9 Mail|k9mail.app|
+net.thunderbird.android|Thunderbird|thunderbird.net|
+com.samsung.android.app.notes|Samsung Notes|samsung.com|N
+com.lazada.android|Lazada|lazada.com|
+com.tokopedia.tkpd|Tokopedia|tokopedia.com|
+com.mercadolibre|Mercado Libre|mercadolibre.com|
+br.com.nubank|Nubank|nubank.com.br|F
+br.com.ifood.android|iFood|ifood.com.br|
+com.cloudflare.warp|Cloudflare WARP|cloudflare.com|N
+net.openvpn.openvpn|OpenVPN Connect|openvpn.net|
+de.blinkt.openvpn|OpenVPN for Android|openvpn.net|
+com.psiphon3|Psiphon|psiphon.ca|
+org.getlantern.lantern|Lantern|lantern.io|
+free.vpn.unblock.proxy.turbovpn|Turbo VPN|turbovpn.com|
+com.gaditek.purevpnics|PureVPN|purevpn.com|
+com.paloaltonetworks.globalprotect|GlobalProtect|paloaltonetworks.com|
+com.cisco.anyconnect.vpn.android.avf|Cisco AnyConnect|cisco.com|

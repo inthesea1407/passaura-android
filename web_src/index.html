@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#1F51AE">
+    <meta name="application-name" content="PassAura Enterprise">
+
+    <title>PassAura Enterprise</title>
+
+    <!-- PassAura Font -->
+    <link rel="stylesheet" href="src/css/style.css">
+    <script src="src/js/device-profile.js"></script>
+
+    <!-- Security libraries -->
+    <script src="src/libs/dompurify.min.js" defer></script>
+
+    <!-- PassAura modules: paths match the ZIP structure -->
+    <script src="src/js/pa-icons.js" defer></script>
+<script src="src/js/pa-motion-data.js" defer></script>
+<script src="src/js/pa-lock-scene.js" defer></script>
+<script src="src/js/pa-motion.js" defer></script>
+<script src="src/js/i18n.js" defer></script>
+<script src="src/js/keyboard-guard.js" defer></script>
+    <script src="src/js/crypto.js" defer></script>
+    <script src="src/js/db.js" defer></script>
+    <script src="src/libs/otpauth.min.js" defer></script>
+    <script src="src/js/qr.js" defer></script>
+    <script src="src/js/totp.js" defer></script>
+    <script src="src/js/generator.js" defer></script>
+<script src="src/js/passphrase.js" defer></script>
+    <script src="src/js/webauthn.js" defer></script>
+    <script src="src/js/passkeys.js" defer></script>
+    <script src="src/js/sync.js" defer></script>
+    <script src="src/js/clipboard.js" defer></script>
+    <script src="src/js/audit.js" defer></script>
+    <script src="src/js/online.js" defer></script>
+    <script src="src/js/app-catalog.js" defer></script>
+    <script src="src/js/brands.js" defer></script>
+    <script src="src/js/url-scanner.js" defer></script>
+    <script src="src/js/page-analyzer.js" defer></script>
+<script src="src/js/phishing-check.js" defer></script>
+    <script src="src/js/app-analysis.js" defer></script>
+    <script src="src/js/license.js" defer></script>
+<script src="src/js/edition.js" defer></script>
+<script src="src/js/coins.js" defer></script>
+<script src="src/js/ads.js" defer></script>
+<script src="src/js/edition-picker.js" defer></script>
+<script src="src/js/emergency.js" defer></script>
+<script src="src/js/icons.js" defer></script>
+<script src="src/js/security-wall.js" defer></script>
+<script src="src/js/pw-eye.js" defer></script>
+<script src="src/js/autofill-auth.js" defer></script>
+<script src="src/js/commands.js" defer></script>
+<script src="src/js/vault3d.js" defer></script>
+<script src="src/js/feature-gate.js" defer></script>
+    <script src="src/js/notifications.js" defer></script>
+    <script src="src/js/updates.js" defer></script>
+    <script src="src/js/autosave.js" defer></script>
+    <script src="src/js/contact.js" defer></script>
+    <script src="src/js/breach-widget.js" defer></script>
+    <script src="src/js/account-page.js" defer></script>
+<script src="src/js/authenticator.js" defer></script>
+<script src="src/js/privacy-page.js" defer></script>
+<script src="src/js/easter-link.js" defer></script>
+<script src="src/js/form-layout.js" defer></script>
+<script src="src/js/read-more.js" defer></script>
+<script src="src/js/import-1password.js" defer></script>
+<script src="src/js/secure-send.js" defer></script>
+    <script src="src/js/decoy-mirror.js" defer></script>
+    <script src="src/js/main.js" defer></script>
+    <script src="src/js/extras.js" defer></script>
+    <script src="src/js/extras2.js" defer></script>
+    <script src="src/js/liquid-glass.js" defer></script>
+</head>
+
+<body>
+    <section id="accountPage" class="account-page" role="dialog" aria-modal="true" hidden>
+        <header class="ap-head">
+            <button id="apBack" class="ap-btn" type="button" aria-label="رجوع">→</button>
+            <div class="ap-title"><span id="apIcon" class="ap-icon"></span><div><h2 id="apName"></h2><small id="apCat"></small></div></div>
+            <button id="apFav" class="ap-btn" type="button" aria-label="المفضلة">☆</button>
+        </header>
+        <div id="apBody" class="ap-body"></div>
+        <footer class="ap-foot">
+            <button id="apEdit" class="primary-btn" type="button">✏️ تعديل</button>
+            <button id="apDelete" class="secondary-btn" type="button">🗑️ حذف</button>
+        </footer>
+    </section>
+    <div id="updateSheet" class="modal ios-sheet" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h2 id="updTitle"></h2>
+            <p id="updName" style="font-weight:700"></p>
+            <p id="updNotes" class="sheet-text"></p>
+            <p class="sheet-text" id="updMode"></p>
+            <p class="sheet-text">الموقع الرسمي: <b id="updHost" dir="ltr"></b></p>
+            <button id="updDownload" class="primary-btn" type="button">⬇️ فتح صفحة التحميل</button>
+            <button id="updLater" class="secondary-btn" type="button">لاحقًا</button>
+        </div>
+    </div>
+    <div id="notifSheet" class="modal ios-sheet" role="dialog" aria-modal="true" aria-labelledby="notifSheetTitle">
+        <div class="modal-card notif-card">
+            <div class="notif-head"><h2 id="notifSheetTitle">🔔 الإشعارات</h2><button id="notifClose" class="notif-x" type="button" aria-label="إغلاق">✕</button></div>
+            <div id="notifList" class="notif-list"></div>
+            <button id="notifClearAll" class="secondary-btn" type="button">تجاهل الكل</button>
+        </div>
+    </div>
+    <section id="editionPicker" class="edition-picker" hidden>
+        <div class="edition-picker-inner">
+            <div class="pm-logo" data-motion="logo"></div>
+            <button id="editionPickerClose" class="edition-picker-close" type="button" aria-label="إغلاق" hidden>✕</button>
+            <h2 id="epTitle">اختر نسخة PassAura</h2>
+            <p id="epSub" class="edition-picker-sub">يمكنك تغيير النسخة لاحقًا من الإعدادات.</p>
+            <button type="button" class="edition-card" data-ed="free"><b id="ep-free-t" class="edition-card-title">مجاني</b><span id="ep-free-d" class="edition-card-desc">بدون أكواد تفعيل. يحتوي التطبيق على إعلانات.</span></button>
+            <button type="button" class="edition-card" data-ed="plus"><b id="ep-plus-t" class="edition-card-title">Plus</b><span id="ep-plus-d" class="edition-card-desc">بدون أكواد تفعيل. بعض الميزات مغلقة.</span></button>
+            <button type="button" class="edition-card" data-ed="premium"><b id="ep-premium-t" class="edition-card-title">بريميوم</b><span id="ep-premium-d" class="edition-card-desc">بكود تفعيل. كل الميزات مفتوحة ولا يحتوي على إعلانات.</span></button>
+            <p id="epNote" class="edition-picker-note"></p>
+        </div>
+    </section>
+    <div id="coinSheet" class="coin-sheet" hidden>
+        <div class="coin-sheet-card" role="dialog" aria-modal="true">
+            <button id="coinSheetClose" class="coin-sheet-close" type="button" aria-label="إغلاق">✕</button>
+            <div class="coin-sheet-head"><span class="coin-sheet-icon">🪙</span><div><h3>العملات</h3><p>شاهد إعلانًا لتربح عملات، ثم افتح بها الميزات.</p></div></div>
+            <div class="coin-sheet-balance"><b id="coinSheetBalance">0</b><span>عملة</span></div>
+            <div class="settings-actions"><button id="coinSheetAdBtn" class="settings-btn coin-sheet-ad" type="button"><span>▶️</span><span>شاهد إعلانًا واربح 5 عملات</span><span>›</span></button></div>
+            <p id="coinSheetMsg" class="permission-note"></p>
+            <h4 class="coin-sheet-sub">افتح ميزة بعملاتك</h4>
+            <div id="coinSheetUnlockList" class="settings-actions"></div>
+            <p class="permission-note coin-sheet-privacy">لمنع التلاعب بالعملات، يسجّل التطبيق عنوان IP ومعلومات أساسية عن الجهاز (الطراز، إصدار أندرويد، اللغة).</p>
+        </div>
+    </div>
+    <div id="licenseBanner" class="license-banner" hidden>
+        <span id="licenseBannerText"></span>
+        <button id="licenseBannerBtn" type="button">تفعيل / تغيير الكود</button>
+    </div>
+    <section id="licenseGate" class="license-gate" hidden>
+        <div class="license-card">
+            <div class="license-icon">🔑</div>
+            <h2>تفعيل PassAura Premium</h2>
+            <p>أدخل كود التفعيل الخاص بك. يُربط الكود بهذا الجهاز مرة واحدة، ثم يعمل التطبيق بدون إنترنت.</p>
+            <input id="licenseCodeInput" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PA-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
+            <button id="licenseActivateBtn" class="primary-btn" type="button">تفعيل</button>
+            <button id="licenseSkipBtn" class="secondary-btn" type="button">→ رجوع</button>
+            <button id="licenseTrialBtn" class="secondary-btn" type="button" data-link="https://passaura.vercel.app/index.html">🎁 احصل على تجربة 7 أيام من موقع PassAura</button>
+            <p class="license-help">اطلب التجربة من الموقع، ثم انسخ الكود الذي يصلك والصقه في الأعلى.</p>
+            <div class="license-links">
+                <button type="button" data-link="https://wa.me/InTheSea1407">💬 واتساب</button>
+                <button type="button" data-link="https://youtube.com/@inthesea-1407?si=p-mq6HamMpt9AhUW">▶️ يوتيوب</button>
+                <button type="button" data-link="https://www.facebook.com/share/1FDM5aVbc6/">📘 فيسبوك</button>
+                <button type="button" data-link="https://inthesea.vercel.app">🌊 الموقع</button>
+            </div>
+            <div id="licenseMsg" class="license-msg"></div>
+        </div>
+    </section>
+
+<!-- =========================================================
+     BACKGROUND
+========================================================= -->
+
+<div class="app-background">
+    <div class="bg-orb orb-one"></div>
+    <div class="bg-orb orb-two"></div>
+    <div class="bg-grid"></div>
+</div>
+
+
+<!-- =========================================================
+     AUTH SCREEN
+========================================================= -->
+
+<section id="authScreen" class="auth-screen">
+
+    <div class="auth-container">
+
+        <!-- Logo -->
+        <div class="brand-area">
+
+            <div class="brand-logo">
+                <div class="logo-glow"></div>
+
+                <!-- لو اللوجو صورة -->
+                <img
+                    src="logo.svg"
+                    onerror="this.onerror=null;this.src='logo.png'"
+                    alt="PassAura"
+                >
+
+                <div class="fallback-logo">
+                    P
+                </div>
+            </div>
+
+            <h1>PassAura</h1>
+
+            <span class="brand-badge">
+                ENTERPRISE SECURITY
+            </span>
+        </div>
+
+
+        <!-- Auth Card -->
+        <div class="auth-card">
+
+            <div class="auth-card-header">
+
+                <div class="security-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" width="28" height="28"><path d="M16 21v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><rect x="11" y="21" width="26" height="20" rx="6" fill="#fff"/><circle cx="24" cy="29.5" r="2.6" fill="#0061FD"/><rect x="22.8" y="30.5" width="2.4" height="5.6" rx="1.2" fill="#0061FD"/></svg>
+                </div>
+
+                <div>
+                    <h2 id="authTitle">
+                        إنشاء خزنتك الآمنة
+                    </h2>
+
+                    <p>
+                        حماية كلمات المرور والبيانات الحساسة
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="auth-form">
+
+                <!-- Master Password -->
+                <div class="input-group">
+
+                    <label for="masterPasswordInput">
+                        كلمة المرور الرئيسية
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🔑
+                        </span>
+
+                        <input
+                            id="masterPasswordInput"
+                            type="password"
+                            autocomplete="current-password"
+                            placeholder="أدخل كلمة المرور الرئيسية"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Confirm -->
+                <div
+                    id="confirmGroup"
+                    class="input-group"
+                >
+
+                    <label for="confirmPasswordInput">
+                        تأكيد كلمة المرور
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🔒
+                        </span>
+
+                        <input
+                            id="confirmPasswordInput"
+                            type="password"
+                            autocomplete="new-password"
+                            placeholder="أعد إدخال كلمة المرور"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Login -->
+                <button
+                    id="authSubmitBtn"
+                    type="button"
+                    class="primary-btn auth-btn"
+                >
+
+                    <span class="btn-icon">
+                        🔓
+                    </span>
+
+                    <span id="authBtnText">
+                        إنشاء الخزنة
+                    </span>
+
+                </button>
+
+
+                <!-- Biometric -->
+                <div
+                    id="biometricGroup"
+                    class="biometric-group"
+                    style="display:none;"
+                >
+
+                    <div class="divider">
+                        <span>أو</span>
+                    </div>
+
+                    <button
+                        id="biometricBtn"
+                        type="button"
+                        class="secondary-btn biometric-btn"
+                    >
+
+                        <span>👆</span>
+
+                        <span>
+                            فتح بالبصمة / المصادقة الحيوية
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="auth-security-info">
+
+                <div class="security-info-item">
+                    <span>🛡️</span>
+                    <span>AES-256-GCM</span>
+                </div>
+
+                <div class="security-info-item">
+                    <span>🔐</span>
+                    <span>Zero Knowledge</span>
+                </div>
+
+                <div class="security-info-item">
+                    <span>⚡</span>
+                    <span>Local Storage</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="auth-footer">
+            <span>PassAura Enterprise</span>
+            <span>•</span>
+            <span>Secure Password Manager</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     MAIN APP
+========================================================= -->
+
+<main
+    id="mainApp"
+    class="main-app"
+    style="display:none;"
+>
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="top-header">
+
+        <div class="header-brand">
+
+            <div class="mini-logo">
+                <img
+                    src="logo.png"
+                    alt="PassAura"
+                >
+            </div>
+
+            <div class="header-brand-text">
+                <strong>PassAura</strong>
+                <span>Enterprise</span>
+            </div>
+
+        </div>
+
+
+        <div class="header-status">
+
+            <div class="vault-status">
+                <span class="status-dot"></span>
+                <span>
+                    الخزنة مفتوحة
+                </span>
+            </div>
+
+            <button
+                id="lockBtn"
+                type="button"
+                class="lock-btn"
+                style="display:none;"
+            >
+                🔒
+                <span>قفل</span>
+            </button>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         CONTENT
+    ====================================================== -->
+
+    <div class="app-shell">
+
+
+        <!-- =================================================
+             HERO
+        ================================================== -->
+
+        <section class="dashboard-hero premium-hero">
+            <div class="coins-chip-row"><button id="coinsChipBtn" type="button" class="coins-chip" aria-label="العملات"><svg class="coin-mini" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#paGold)" stroke="#c98300" stroke-width="1.4"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#c98300" stroke-width="1.2" opacity=".8"/><path d="M12 8.6v6.8" stroke="#a96d00" stroke-width="1.6" stroke-linecap="round"/></svg><b id="coinsChipBalance">0</b></button></div>
+            <div class="premium-topbar">
+                <button id="notifBellBtn" type="button" class="premium-icon-btn" aria-label="الإشعارات">🔔<span id="notifDot" class="premium-notify-dot" style="display:none"></span></button>
+                <div class="premium-brand">
+                    <div class="premium-logo-wrap"><img src="logo.png" alt="PassAura"></div>
+                    <div><strong>PassAura</strong><span>أمانك .. في مكان واحد</span></div>
+                </div>
+                <div class="premium-top-actions">
+                    <button type="button" class="premium-mode-btn" aria-label="الوضع الليلي">◐</button>
+                    <button type="button" class="premium-lang-btn" aria-label="اللغة">AR <span>🌐</span></button>
+                </div>
+            </div>
+            <div class="premium-search-shell">
+                <span>⌕</span>
+                <input id="globalSearchInput" type="search" placeholder="ابحث عن موقع أو اسم مستخدم..." autocomplete="off">
+                <kbd>⌘ K</kbd>
+            </div>
+        </section>
+
+        <!-- =================================================
+             STATS
+        ================================================== -->
+
+        <section id="statsGrid" class="stats-grid premium-hidden-stats"></section>
+
+        <nav class="main-navigation premium-bottom-nav" aria-label="القائمة الرئيسية"><span class="nav-lens" aria-hidden="true"></span>
+            <button class="nav-tab active" data-tab="home" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>الرئيسية</span></button>
+            <button class="nav-tab" data-tab="vault" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/><circle cx="12" cy="13.5" r="1.6"/></svg></span><span>الخزنة</span></button>
+            <button class="nav-tab" data-tab="generator" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="m18 15 .8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><span>المولّد</span></button>
+            <button class="nav-tab" data-tab="security" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.4 3.1 7.8 7.5 9 4.4-1.2 7.5-4.6 7.5-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span>الأمان</span></button>
+            <button class="nav-tab" data-tab="settings" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span>الإعدادات</span></button>
+        </nav>
+
+        <section id="homeTab" class="tab-content active premium-home-tab">
+            <div class="home-welcome-row">
+                <div>
+                    <span class="section-eyebrow">YOUR SECURE SPACE</span>
+                    <h1>مرحبًا بك في خزنتك 👋</h1>
+                    <p>كل حساباتك وأسرارك في مكان واحد، مع حماية محلية بالكامل.</p>
+                </div>
+                <button id="homeSecurityOrb" class="security-orb" type="button"><span class="orb-shield">♜</span><strong id="homeScoreOrb">0</strong><small>/100</small></button>
+            </div>
+
+            <div id="homeScoreCard" class="home-score-card"></div>
+
+            <section class="settings-card" id="passAuraTransferCard" style="margin:16px 0;padding:18px;border-radius:18px;background:linear-gradient(135deg,#eaf3ff,#ffffff);border:1px solid #c9dcff;">
+                <div class="settings-card-header">
+                    <div class="settings-icon">📡</div>
+                    <div><h3>PassAura Transfer</h3><p>انقل الملفات وملفات APK مباشرة بين أجهزة أندرويد بدون إنترنت، مع تشفير AES-GCM وعبارة سرية مشتركة.</p></div>
+                </div>
+                <div class="settings-actions" style="margin-top:12px;">
+                    <button id="openPassAuraTransferBtn" class="settings-btn permission-primary" type="button"><span>📲</span><span>فتح مركز النقل</span><span>›</span></button>
+                    <button id="transferPasswordsEncBtn" class="settings-btn" type="button"><span>🔐</span><span>إرسال كلمات المرور (مشفّر)</span><span>›</span></button>
+                    <button id="transferPasswordsPlainBtn" class="settings-btn" type="button"><span>⚠️</span><span>إرسال كلمات المرور (غير مشفّر)</span><span>›</span></button>
+                </div>
+                <p style="font-size:12px;line-height:1.7;color:#53657e;margin-top:10px;">الطريقة: استقبال على هاتف ← إرسال على الهاتف الآخر ← مسح الكود. يتصل الهاتفان تلقائيًا (نفس الواي فاي، أو نقطة اتصال خاصة بدون شبكة)، والنقل مشفّر ولا يحتاج إنترنت. نقل APK الأساسي لا ينقل بيانات التطبيق، وقد لا يكفي للتطبيقات التي تستخدم split APK.</p>
+            </section>
+
+            <section class="quick-actions-section" aria-labelledby="quickActionsTitle">
+                <div class="home-section-heading">
+                    <div>
+                        <span class="section-eyebrow">QUICK ACCESS</span>
+                        <h2 id="quickActionsTitle">اختصارات سريعة</h2>
+                        <p>أنشئ واحفظ بياناتك من مكان واحد.</p>
+                    </div>
+                    <span class="home-section-mark" aria-hidden="true">✦</span>
+                </div>
+                <div class="quick-actions-grid">
+                    <button id="homeAddLoginBtn" class="quick-action-card" type="button"><span>🔐</span><strong>Login</strong><small>حساب جديد</small></button>
+                    <button id="homeAddCardBtn" class="quick-action-card" type="button"><span>💳</span><strong>Card</strong><small>بطاقة</small></button>
+                    <button id="homeAddIdentityBtn" class="quick-action-card" type="button"><span>🪪</span><strong>Identity</strong><small>هوية</small></button>
+                    <button id="homeAddNoteBtn" class="quick-action-card" type="button"><span>📝</span><strong>Note</strong><small>ملاحظة آمنة</small></button>
+                    <button id="homeTwoFaBtn" class="quick-action-card" type="button"><span>🛡️</span><strong>2FA</strong><small>رموز التحقق</small></button>
+                    <button id="homeGeneratorBtn" class="quick-action-card accent" type="button"><span>🔑</span><strong>Password</strong><small>توليد كلمة مرور</small></button>
+                </div>
+            </section>
+
+            <div class="home-grid-two">
+                <section class="premium-panel">
+                    <div class="panel-heading"><div><span class="section-eyebrow">RECENT</span><h3>آخر الحسابات</h3></div><button id="homeOpenVaultBtn" class="text-action" type="button">عرض الكل ←</button></div>
+                    <div id="homeRecentAccounts" class="home-recent-list"></div>
+                </section>
+                <section class="premium-panel">
+                    <div class="panel-heading"><div><span class="section-eyebrow">ACTION CENTER</span><h3>ما يحتاج انتباهك</h3></div><span class="panel-status">محلي</span></div>
+                    <div id="homeSecurityActions" class="home-action-list"></div>
+                </section>
+            </div>
+
+            <section class="premium-panel privacy-panel">
+                <div class="panel-heading"><div><span class="section-eyebrow">PRIVACY CENTER</span><h3>خصوصيتك أولًا</h3></div><span class="privacy-lock">🔐</span></div>
+                <div class="privacy-grid">
+                    <div><span>☁️</span><strong>Cloud Storage</strong><small>OFF BY DEFAULT</small></div>
+                    <div><span>🌐</span><strong>Internet Access</strong><small>NOT NEEDED FOR VAULT</small></div>
+                    <div><span>📤</span><strong>Vault Data Upload</strong><small>NONE</small></div>
+                    <div><span>🔐</span><strong>Encryption</strong><small>ON</small></div>
+                    <div><span>📱</span><strong>Local Storage</strong><small>ON</small></div>
+                </div>
+            </section>
+        </section>
+
+        <section id="generatorTab" class="tab-content premium-generator-tab">
+            <div class="section-header premium-section-header">
+                <div><span class="section-eyebrow">PASSWORD LAB</span><h2>مولّد كلمات المرور</h2><p>أنشئ كلمة مرور قوية أو Passphrase خلال ثوانٍ.</p></div>
+            </div>
+            <div class="generator-feature-card">
+                <div class="generator-hero-icon">🔑</div>
+                <div><span class="section-eyebrow">RANDOM • LOCAL • SECURE</span><h3>مولّد قوي بصريًا وعمليًا</h3><p>التوليد يتم محليًا باستخدام Web Crypto ولا تحتاج إلى إرسال كلمة المرور لأي خادم.</p></div>
+                <button id="openGeneratorTabBtn" class="primary-btn" type="button">✦ فتح المولّد</button>
+            </div>
+            <div class="generator-mode-grid">
+                <div class="premium-panel"><span class="feature-mini-icon">🔐</span><h3>كلمة مرور عشوائية</h3><p>حتى 64 حرفًا مع أحرف وأرقام ورموز.</p></div>
+                <div class="premium-panel"><span class="feature-mini-icon">🧠</span><h3>Passphrase</h3><p>كلمات مترابطة سهلة التذكر وقوية.</p></div>
+                <div class="premium-panel"><span class="feature-mini-icon">📊</span><h3>Strength Meter</h3><p>قياس فوري لقوة الكلمة قبل استخدامها.</p></div>
+            </div>
+        </section>
+
+        <!-- =================================================
+             VAULT TAB
+        ================================================== -->
+
+        <section
+            id="vaultTab"
+            class="tab-content"
+        >
+
+            <div class="section-header">
+
+                <div>
+                    <span class="section-eyebrow">
+                        PASSWORD VAULT
+                    </span>
+
+                    <h2>
+                        حساباتك
+                    </h2>
+
+                    <p>
+                        جميع حساباتك المحفوظة في مكان واحد.
+                    </p>
+                </div>
+
+                <button
+                    id="openAddModalBtn"
+                    class="primary-btn"
+                    type="button"
+                    aria-label="إضافة حساب"
+                >
+                    <svg class="pa-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>
+                </button>
+
+            </div>
+
+
+            <!-- Search / Sort -->
+            <div class="toolbar">
+
+                <div class="search-box">
+
+                    <span>
+                        🔎
+                    </span>
+
+                    <input
+                        id="searchInput"
+                        type="search"
+                        placeholder="ابحث عن حساب أو بريد إلكتروني..."
+                    >
+
+                </div>
+
+
+                <select
+                    id="sortSelect"
+                    class="sort-select"
+                >
+                    <option value="newest">
+                        الأحدث
+                    </option>
+
+                    <option value="oldest">
+                        الأقدم
+                    </option>
+
+                    <option value="name">
+                        الاسم
+                    </option>
+                </select>
+
+            </div>
+
+            <div id="vaultCategories" class="vault-categories" role="tablist" aria-label="تصنيفات الحسابات">
+                <button type="button" class="vault-chip active" data-category="الكل">الكل <span>▦</span></button>
+                <button type="button" class="vault-chip" data-category="التواصل">وسائل التواصل <span>✦</span></button>
+                <button type="button" class="vault-chip" data-category="البريد">البريد <span>✉</span></button>
+                <button type="button" class="vault-chip" data-category="البنوك والمحافظ">البنوك والمحافظ <span>🏦</span></button>
+                <button type="button" class="vault-chip" data-category="التسوق">التسوق <span>🛒</span></button>
+                <button type="button" class="vault-chip" data-category="الأمان">الأمان <span>🛡</span></button>
+                <button type="button" class="vault-chip" data-category="برمجة">برمجة <span>⌘</span></button>
+                <button type="button" class="vault-chip" data-category="أخرى">أخرى <span>•••</span></button>
+            </div>
+
+
+            <!-- Accounts -->
+            <div
+                id="accountsContainer"
+                class="accounts-container"
+            >
+
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>جاري تحميل الخزنة...</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             SECURITY TAB
+        ================================================== -->
+
+        <section
+            id="securityTab"
+            class="tab-content"
+        >
+
+            <div class="section-header">
+
+                <div>
+                    <span class="section-eyebrow">
+                        SECURITY CENTER
+                    </span>
+
+                    <h2>
+                        مركز الأمان
+                    </h2>
+
+                    <p>
+                        راجع حالة كلمات المرور والحسابات.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div
+                id="securityOverview"
+                class="security-overview"
+            ></div>
+
+            <div
+                id="securityAlerts"
+                class="security-alerts"
+            ></div>
+
+            <div class="settings-card phishing-check-card" id="phishingCheckCard">
+                <div class="beta-tag-row"><span class="beta-tag">🧪 تجريبية</span></div>
+                <div class="phishing-check-heading"><span class="phishing-check-icon">🛡️</span><div><h3>فاحص الروابط المحلي</h3><p>يفحص الرابط على جهازك بالكامل بدون إنترنت، ولا يُرسل الرابط لأي خدمة. لا تدخل كلمة مرورك هنا.</p></div></div>
+                <label for="phishingUrlInput">الرابط المراد فحصه</label>
+                <input id="phishingUrlInput" type="url" inputmode="url" autocomplete="off" placeholder="https://example.com" aria-describedby="phishingPrivacyNote">
+                <button id="phishingCheckBtn" class="settings-btn permission-primary" type="button">🔎 افحص الرابط</button>
+                <p id="phishingPrivacyNote" class="permission-note">كل الفحص يتم محليًا: قواعد ذكية + نموذج ذكاء اصطناعي مدمج (اختياري). يقارن الرابط أيضًا بالمواقع المحفوظة في خزنتك لكشف التقليد. النتيجة تقديرية وليست ضمانًا.</p>
+                <p id="phishingEngineStatus" class="permission-note"></p>
+                <p id="resourceProtectionStatus" class="permission-note"></p>
+                <div id="phishingCheckResult" class="phishing-result" role="status" aria-live="polite" hidden></div>
+                <label id="phishingDeepRow" class="ss-check" hidden style="margin:8px 0;"><input id="phishingDeepToggle" type="checkbox" checked> فتح الرابط في الخلفية تلقائيًا وتحليل ما يرسله (يرى الموقع عنوان IP الخاص بك)</label>
+<button id="phishingTraceBtn" class="settings-btn" type="button" hidden>🕵️ تتبّع التحويلات (يتصل بالموقع)</button>
+                <p id="phishingTraceNote" class="permission-note" hidden>يتتبّع التطبيق تحويلات الرابط دون عرض الصفحة أو تشغيل أي JavaScript منها، ثم يفحص النطاق الذي تنتهي عنده. هذه الخطوة الوحيدة التي تتصل فيها بالموقع (يرى الموقع عنوان IP الخاص بك).</p>
+                <div id="phishingTraceResult" class="phishing-result" role="status" aria-live="polite" hidden></div>
+            </div>
+
+            <div class="settings-card phishing-check-card" id="appAnalysisCard">
+                <div class="phishing-check-heading"><span class="phishing-check-icon">🧬</span><div><h3>فاحص الأذونات</h3><p>يقرأ على جهازك الأذونات التي يطلبها كل تطبيق مثبّت، وتوقيعه الرقمي، ويقارن بصماته ببرمجيات خبيثة معروفة. لا يُرسل شيئًا ولا يشغّل أي تطبيق.</p></div></div>
+                <button id="appScanBtn" class="settings-btn permission-primary" type="button">🔎 افحص الأذونات</button>
+                <button id="appPinResetBtn" class="settings-btn" type="button" hidden>♻️ إعادة ضبط تثبيت التوقيعات</button>
+                <p id="appScanNote" class="permission-note">النتيجة قراءة للأذونات وليست حكمًا نهائيًا: تطبيق شرعي قد يطلب أذونات كثيرة. قاعدة بصمات البرمجيات الخبيثة تبدأ فارغة وتحتاج أن تملأها (انظر assets/malware-hashes.txt).</p>
+                <div id="appScanResult" class="phishing-result" role="status" aria-live="polite" hidden></div>
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             AUDIT TAB
+        ================================================== -->
+
+        <section
+            id="auditTab"
+            class="tab-content"
+        >
+
+            <div class="section-header">
+
+                <div>
+                    <span class="section-eyebrow">
+                        AUDIT LOG
+                    </span>
+
+                    <h2>
+                        سجل النشاط
+                    </h2>
+
+                    <p>
+                        سجل العمليات التي تمت داخل الخزنة.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div
+                id="auditLog"
+                class="audit-log"
+            ></div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             SETTINGS TAB
+        ================================================== -->
+
+        <section
+            id="settingsTab"
+            class="tab-content"
+        >
+
+            <div class="section-header">
+
+                <div>
+                    <span class="section-eyebrow">
+                        SYSTEM SETTINGS
+                    </span>
+
+                    <h2>
+                        الإعدادات
+                    </h2>
+
+                    <p>
+                        إدارة إعدادات الأمان والنسخ الاحتياطي والتكاملات.
+                    </p>
+                </div>
+
+                <button id="closeSettingsBtn" class="settings-close-btn" type="button" aria-label="إغلاق الإعدادات">
+                    <span>×</span>
+                    <small>إغلاق</small>
+                </button>
+
+            </div>
+
+
+            <div class="settings-grid">
+                <div class="settings-card" id="launcherIconSettingsCard" style="margin-bottom:16px;">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">🎨</div>
+                        <div><h3>أيقونة التطبيق</h3><p>غيّر الأيقونة التي تظهر خارج PassAura على شاشة الهاتف، أو ارجع إلى اللوجو الأصلي.</p></div>
+                    </div>
+                    <div class="settings-card-body">
+                        <p>اختر اللوجو الأصلي أو واحدة من 20 أيقونة. قد يحتاج الهاتف لحظات لتحديث الأيقونة على الشاشة الرئيسية.</p>
+                        <button id="chooseLauncherIconBtn" class="primary-btn" type="button">تغيير أيقونة التطبيق</button>
+                    </div>
+                </div>
+                <div class="settings-card" id="travelModeCard" style="margin-bottom:16px;">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">✈️</div>
+                        <div><h3>وضع السفر — Travel Mode</h3><p>اختر الحسابات الآمنة للظهور أثناء السفر، وأخفِ بقية الحسابات مؤقتًا.</p></div>
+                    </div>
+                    <div class="settings-card-body">
+                        <p id="travelModeStatus" class="permission-note">وضع السفر متوقف. علّم الحسابات المسموح بظهورها أثناء السفر من شاشة تعديل الحساب.</p>
+                        <div class="permission-note" style="margin:10px 0;line-height:1.8">عند التفعيل تُزال الحسابات غير الآمنة من الخزنة والملء التلقائي وتُحفظ في أرشيف مشفّر محلي داخل التطبيق على هذا الجهاز فقط — لا يُرفع أي شيء إلى الإنترنت. عند الإيقاف تعود كما كانت. تنبيه: إن حُذف التطبيق أو بياناته أثناء تفعيل الوضع فلن تُستعاد الحسابات المخفية، لذلك خذ نسخة احتياطية قبل السفر.</div>
+                        <button id="travelModeToggleBtn" class="primary-btn" type="button" data-feature="travelMode">تفعيل وضع السفر</button>
+                    </div>
+                </div>
+                <div class="settings-card" id="emergencyCard" style="margin-bottom:16px;">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">🚨</div>
+                        <div><h3>نظام الطوارئ</h3><p>خصّص الخزنة التي تُفتح بكلمة مرور الطوارئ: أي الحسابات تظهر، وما الذي يعمل وما الذي يُمنع، وماذا يقرأ من يحاول.</p></div>
+                    </div>
+                    <div class="settings-card-body">
+                        <button id="emergencyEditBtn" class="primary-btn" type="button">تخصيص نظام الطوارئ</button>
+                    </div>
+                </div>
+                <div class="settings-card" id="securityWallCard" style="margin-bottom:16px;">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">🛡️</div>
+                        <div><h3>حماية ضد التزوير والاستغلال</h3><p>يوقف التطبيق نفسه عند اكتشاف أداة حقن (Frida / Xposed) أو مصحّح أخطاء أو نسخة معدّلة موقّعة بمفتاح آخر.</p></div>
+                    </div>
+                    <div class="settings-card-body">
+                        <p id="securityWallStatus" class="permission-note">جارٍ الفحص…</p>
+                        <div class="settings-actions"><button id="securityStrictBtn" class="settings-btn" type="button"><span>🔒</span><span>الوضع الصارم: متوقف</span><span>›</span></button></div>
+                        <p class="permission-note" style="line-height:1.8">الوضع الصارم يوقف التطبيق أيضًا على الأجهزة المكسورة الحماية (Root) والمحاكيات وعند وجود أدوات تعديل. لا تفعّله إن كان هاتفك Root وتحتاجه.</p>
+                    </div>
+                </div>
+                <div class="settings-card" id="siteIconsCard" style="margin-bottom:16px;">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">🖼️</div>
+                        <div><h3>أيقونات الحسابات</h3><p>أيقونة التطبيق من هاتفك، وأيقونة الموقع من الموقع نفسه (بدون أي خدمة وسيطة).</p></div>
+                    </div>
+                    <div class="settings-card-body">
+                        <div class="settings-actions"><button id="siteIconsToggleBtn" class="settings-btn" type="button"><span>🌐</span><span>أيقونات المواقع: مفعّلة</span><span>›</span></button></div>
+                    </div>
+                </div>
+                <div class="settings-card" id="cookieVaultCard" style="margin-bottom:16px;">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">🍪</div>
+                        <div><h3>مدير Cookies</h3><p>تصفح المواقع داخل متصفح PassAura، واحفظ لقطات Cookies مشفرة بمفتاح Android Keystore.</p></div>
+                    </div>
+                    <div class="settings-card-body">
+                        <p style="font-size:12px;opacity:.8">هذه الميزة تدير Cookies الخاصة بالمتصفح الداخلي في PassAura فقط، ولا تستطيع قراءة Cookies الخاصة بمتصفح Chrome أو تطبيقات أخرى. اللقطة تحفظ أزواج الاسم والقيمة؛ وقد لا تحتفظ بكل خصائص النطاق والمسار ومدة الصلاحية الأصلية.</p>
+                        <button id="openCookieBrowserBtn" class="primary-btn" type="button">فتح متصفح Cookies</button>
+                        <p id="adBlockNote" style="font-size:12px;opacity:.85;margin-top:8px"></p>
+                        <div id="cookieVaultList" style="display:grid;gap:8px;margin-top:12px"></div>
+                        <button id="refreshCookieVaultBtn" class="settings-btn" type="button" style="margin-top:8px">تحديث اللقطات المحفوظة</button>
+                    </div>
+                </div>
+                <div class="settings-card" id="releaseNotesCard" style="margin-bottom:16px;">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">🧾</div>
+                        <div><h3>سجل تحديثات PassAura</h3><p>اعرف ما الذي تغيّر في كل إصدار من التطبيق.</p></div>
+                    </div>
+                    <div class="toggle-setting">
+<div>
+<strong>إظهار سجل التحديثات والتنبيه بالإصدارات الجديدة</strong>
+<p>شغّله لعرض ما تغيّر في كل إصدار، وللتنبيه داخل التطبيق عند وصول إصدار جديد. أوقفه لإخفاء السجل.</p>
+</div>
+<label class="switch">
+<input id="releaseNotesToggle" type="checkbox">
+<span class="slider"></span>
+</label>
+</div>
+<div class="settings-actions" style="margin-top:10px"><button id="checkUpdateBtn" class="settings-btn" type="button"><span>🔄</span><span>التحقق من وجود تحديث الآن</span><span>›</span></button></div>
+<p id="checkUpdateMsg" class="permission-note"></p>
+<section id="releaseNotesScreen" class="settings-card" hidden aria-labelledby="releaseNotesTitle" style="margin:14px 0 0;">
+                    <div class="settings-card-header"><div class="settings-icon">🧾</div><div><h3 id="releaseNotesTitle">سجل تحديثات PassAura</h3><p id="releaseNotesStatus">جارٍ تحميل سجل التحديثات…</p></div></div>
+                    <div id="releaseNotesList" style="display:grid;gap:12px;"></div>
+                    <div class="settings-actions" style="margin-top:14px;"><button id="closeReleaseNotesBtn" class="settings-btn" type="button">إغلاق السجل</button></div>
+                </section>
+
+                </div>
+                <div class="settings-card" id="contactCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🌐</div>
+<div><h3>تواصل معنا وروابطنا</h3><p>تابعنا، اسأل عن الدعم، أو افتح مواقعنا الرسمية.</p></div>
+</div>
+<div class="settings-actions">
+<button class="settings-btn" type="button" data-link="https://wa.me/InTheSea1407"><span>💬</span><span>واتساب: InTheSea1407</span><span>›</span></button>
+<button class="settings-btn" type="button" data-link="https://youtube.com/@inthesea-1407?si=p-mq6HamMpt9AhUW"><span>▶️</span><span>قناة يوتيوب</span><span>›</span></button>
+<button class="settings-btn" type="button" data-link="https://www.facebook.com/share/1FDM5aVbc6/"><span>📘</span><span>صفحة فيسبوك</span><span>›</span></button>
+<button class="settings-btn" type="button" data-link="https://passaura.vercel.app/index.html"><span>🔐</span><span>موقع PassAura</span><span>›</span></button>
+<button class="settings-btn" type="button" data-link="https://inthesea.vercel.app"><span>🌊</span><span>موقع InTheSea</span><span>›</span></button>
+</div>
+</div>
+<div class="settings-card" id="widgetCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🧩</div>
+<div><h3>ودجت مركز الأمان وفحص التسريبات</h3><p>أرقام الأمان على الشاشة الرئيسية، وفحص تسريبات كلمات المرور.</p></div>
+</div>
+<div class="toggle-setting"><div><strong>إظهار أرقام الأمان في الودجت</strong><p>يعرض أرقامًا فقط (المكررة، المخترقة، بدون 2FA، الضعيفة) دون أسماء أو كلمات مرور. أضف الودجت من الشاشة الرئيسية: اضغط مطولًا ← الأدوات ← PassAura. أوقفه لإخفاء الأرقام.</p></div>
+<label class="switch"><input id="widgetToggle" type="checkbox"><span class="slider"></span></label></div>
+<div class="settings-actions"><button id="breachScanBtn" class="settings-btn" type="button"><span>🛡️</span><span>فحص تسريبات كل كلمات المرور الآن</span><span>›</span></button></div>
+<p id="breachScanMsg" class="permission-note"></p>
+</div>
+<div class="settings-card" id="autofillAuthCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🧬</div>
+<div><h3>التحقق بالبصمة قبل الملء التلقائي</h3><p>اختر هل يطلب PassAura البصمة (أو قفل الجهاز) قبل أن يملأ حقول الدخول.</p></div>
+</div>
+<div class="toggle-setting"><div><strong>اطلب البصمة قبل كل ملء</strong><p id="autofillAuthNote">مفعّل: لا تُملأ كلمة المرور إلا بعد البصمة.</p></div>
+<label class="switch"><input id="autofillAuthToggle" type="checkbox" checked><span class="slider"></span></label></div>
+</div>
+<div class="settings-card" id="twoFaCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🛡️</div>
+<div><h3>المصادقة الثنائية (2FA)</h3><p>مولّد رموز التحقق المدمج: يعمل بدون إنترنت ويغنيك عن تطبيق مصادقة منفصل.</p></div>
+</div>
+<div class="settings-actions"><button id="openAuthPageFromSettings" class="settings-btn" type="button"><span>🔢</span><span>فتح رموز التحقق</span><span>›</span></button></div>
+<div class="toggle-setting"><div><strong>ملء رموز 2FA تلقائيًا</strong><p>يعرض رمز الحساب المطابق عند ظهور خانة رمز التحقق في أي تطبيق أو متصفح، ولا يُدخله إلا بعد تأكيدك والبصمة.</p></div><label class="switch"><input id="otpAutofillToggle" type="checkbox" checked><span class="slider"></span></label></div>
+<div class="toggle-setting"><div><strong>إخفاء الرموز حتى الضغط</strong><p>تظهر الأرقام كنقاط في صفحة الرموز إلى أن تضغط على الحساب.</p></div><label class="switch"><input id="totpHideToggle" type="checkbox"><span class="slider"></span></label></div>
+<p class="permission-note">لإضافة مصادقة: افتح الموقع ← الأمان ← المصادقة الثنائية ← تطبيق مصادقة، ثم امسح الكود من نموذج الحساب (خانة مفتاح 2FA).</p>
+</div>
+<div class="settings-card" id="themeCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🎨</div>
+<div><h3>الوضع الداكن والمظهر</h3><p>بدّل بين المظهر الفاتح والداكن للتطبيق كله. يُحفظ اختيارك على هذا الجهاز.</p></div>
+</div>
+<div class="toggle-setting"><div><strong>الوضع الداكن</strong><p>خلفيات داكنة مريحة للعين في الإضاءة المنخفضة.</p></div><label class="switch"><input id="themeDarkToggle" type="checkbox"><span class="slider"></span></label></div>
+</div>
+<div class="settings-card" id="formLayoutCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🧩</div>
+<div><h3>تخصيص نموذج الإضافة</h3><p>اختر الحقول التي تظهر عند إضافة حساب (الموقع، اسم الحزمة، الملاحظات، 2FA...) ورتّبها كما تحب.</p></div>
+</div>
+<div class="settings-actions"><button id="openFormLayoutBtn" class="settings-btn" type="button"><span>🧩</span><span>تعديل شكل نموذج الإضافة</span><span>›</span></button></div>
+</div>
+<div class="settings-card" id="secureSendCard" hidden data-pa-removed="1" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">✉️</div>
+<div><h3>رسالة مشفّرة (Secure Send)</h3><p>أرسل كلمة مرور أو سرًّا لشخص تثق به: رسالة مشفّرة بعبارة مرور، لها مدة صلاحية وتُحذف بعد أول قراءة.</p></div>
+</div>
+<div class="settings-actions"><button id="openSecureSendBtn" class="settings-btn" type="button"><span>✉️</span><span>إنشاء أو فتح رسالة مشفّرة</span><span>›</span></button></div>
+</div>
+<div class="settings-card" id="autoSaveCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">💾</div>
+<div><h3>الحفظ التلقائي للحسابات</h3><p>يحفظ تسجيلات الدخول الجديدة تلقائيًا أثناء استخدامك للتطبيقات والمواقع.</p></div>
+</div>
+<div class="toggle-setting"><div><strong>حفظ الحسابات الجديدة تلقائيًا</strong><p>مفعّل افتراضيًا بعد اختيار PassAura كمزود Autofill. يحفظ أو يحدّث الحساب بعد تأكيد Android لعملية الحفظ. يمكنك إيقافه هنا لتطلب مراجعة كل عملية داخل PassAura.</p></div>
+<label class="switch"><input id="autoSaveToggle" type="checkbox"><span class="slider"></span></label></div>
+<p id="autoSaveNote" class="permission-note">الحفظ يتطلب اختيار PassAura كخدمة Autofill من إعدادات Android. إذا لم يستطع Android تحديد اسم المستخدم، سيفتح PassAura شاشة لإدخاله بدل إلغاء الحفظ.</p>
+<div class="settings-actions"><button id="quickCopyLaunchBtn" class="settings-btn" type="button"><span>📋</span><span>فتح النسخ السريع كحل بديل</span><span>›</span></button></div>
+<p class="permission-note">إذا كان التطبيق أو المتصفح لا يمرر حقول الدخول إلى Android Autofill، استخدم النسخ السريع أو ودجت «نسخ سريع» من الشاشة الرئيسية. لا يحتاج هذا البديل إلى صلاحية قراءة الشاشة أو الظهور فوق التطبيقات.</p>
+<div class="toggle-setting"><div><strong>اختصار حفظ كلمة مرور</strong><p>يطلب إضافة اختصار PassAura إلى الشاشة الرئيسية لفتح نموذج إضافة كلمة مرور مباشرة. إزالة الاختصار تتم من الشاشة الرئيسية.</p></div><label class="switch"><input id="savePasswordShortcutToggle" type="checkbox"><span class="slider"></span></label></div>
+<p id="savePasswordShortcutNote" class="permission-note">الاختصار متاح على Android 8.0 أو أحدث، وقد يطلب المشغّل موافقتك قبل إضافته.</p>
+</div>
+<div class="settings-card" id="clipboardSecurityCard" style="margin-bottom:16px;">
+<div class="settings-card-header"><div class="settings-icon">📋</div><div><h3>حماية الحافظة</h3><p>امسح كلمة المرور المنسوخة تلقائيًا بعد مدة قصيرة لتقليل بقاء الأسرار في Clipboard.</p></div></div>
+<div class="settings-row"><div><strong>مدة مسح الحافظة</strong><p>يحاول التطبيق مسح المحتوى فقط إذا ظل هو نفسه في الحافظة؛ لا يمسح نصًا أحدث. قد يمنع Android المسح في الخلفية، لذلك يظل هذا إجراءً مساعدًا وليس ضمانًا.</p></div><select id="clipboardClearSelect" class="settings-select"><option value="15">15 ثانية</option><option value="30">30 ثانية</option><option value="60">60 ثانية</option></select></div>
+</div>
+<div class="settings-card" id="trashBinCard" style="margin-bottom:16px;">
+<div class="settings-card-header"><div class="settings-icon">♻️</div><div><h3>سلة المحذوفات <span id="trashBinCount">0</span></h3><p>الحسابات المحذوفة تظل قابلة للاستعادة لمدة 30 يومًا، ثم تُزال تلقائيًا.</p></div></div>
+<p class="permission-note">تُحفظ العناصر بصيغتها المشفّرة على هذا الجهاز لمدة 30 يومًا. السلة مؤقتة ومحلية ولا تُضمّن في النسخ الاحتياطية؛ صدّر نسخة احتياطية قبل حذف التطبيق أو مسح بياناته.</p>
+<div id="trashBinList" style="display:grid;gap:9px;margin-top:10px"><p class="permission-note">افتح هذا القسم بعد تسجيل الدخول لعرض العناصر.</p></div>
+<div class="settings-actions" style="margin-top:12px"><button id="refreshTrashBinBtn" class="settings-btn" type="button"><span>🔄</span><span>تحديث سلة المحذوفات</span><span>›</span></button><button id="emptyTrashBinBtn" class="settings-btn" type="button"><span>🗑️</span><span>إفراغ السلة نهائيًا</span><span>›</span></button></div>
+</div>
+<div class="settings-card" id="securityReportCard" style="margin-bottom:16px;">
+<div class="settings-card-header"><div class="settings-icon">📊</div><div><h3>تقرير أمان الخزنة</h3><p>صدّر ملخصًا عن نقاط الضعف والتكرار والحسابات القديمة.</p></div></div>
+<p class="permission-note">التقرير لا يضم أسماء الحسابات أو كلمات المرور أو أسماء المستخدمين أو مفاتيح المصادقة الثنائية.</p>
+<div class="settings-actions"><button id="exportSecurityReportBtn" class="settings-btn" type="button"><span>📄</span><span>تصدير تقرير الأمان TXT</span><span>›</span></button></div>
+</div>
+<div class="settings-card" id="browserSupportCard" hidden data-pa-removed="1" style="margin-bottom:16px;">
+<div class="settings-card-header"><div class="settings-icon">🌍</div><div><h3>دعم المتصفحات</h3><p>استخدم PassAura للملء التلقائي في المتصفحات التي تمرر حقول تسجيل الدخول إلى خدمة Android Autofill.</p></div></div>
+<p class="permission-note"><strong>المتصفحات الشائعة:</strong> Google Chrome، Samsung Internet، Mozilla Firefox، Microsoft Edge، Opera، Opera GX، Brave، Vivaldi، DuckDuckGo، Kiwi، Yandex، وTor Browser.</p>
+<p class="permission-note">مهم: ظهور المتصفح في القائمة لا يعني ضمان عمل الملء في كل إصدار أو كل صفحة. يجب تفعيل PassAura كخدمة الملء التلقائي، وقد تحتاج إعدادات المتصفح إلى السماح بخدمة Autofill الخارجية. بعض المتصفحات أو النماذج المخصصة لا تعرض الحقول للنظام.</p>
+</div>
+<div class="settings-card" id="notificationsCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🔔</div>
+<div><h3>الإشعارات والتنبيهات</h3><p>تنبيه بكلمات المرور المكررة وطول الغياب ورسائل المسؤول.</p></div>
+</div>
+<div class="toggle-setting"><div><strong>تنبيه كلمات المرور المكررة</strong><p>ينبّهك عندما تتكرر نفس كلمة المرور في أكثر من حساب.</p></div>
+<label class="switch"><input id="notifDupToggle" type="checkbox"><span class="slider"></span></label></div>
+<div class="toggle-setting"><div><strong>رسائل المسؤول</strong><p>رسائل ترسلها لك الجهة المسؤولة عن تفعيلك.</p></div>
+<label class="switch"><input id="notifServerToggle" type="checkbox"><span class="slider"></span></label></div>
+<div class="toggle-setting"><div><strong>إشعارات خارج التطبيق</strong><p>تصلك كإشعارات أندرويد حتى والتطبيق مغلق (تذكير الغياب ورسائل المسؤول).</p></div>
+<label class="switch"><input id="notifSystemToggle" type="checkbox"><span class="slider"></span></label></div>
+<div class="toggle-setting"><div><strong>تذكيري إن لم أفتح التطبيق</strong><p>بعد كم يومًا من عدم الدخول يُرسل لك تذكير.</p></div>
+<select id="notifAbsenceSelect"><option value="0">إيقاف</option><option value="7">7 أيام</option><option value="14">14 يومًا</option><option value="30">30 يومًا</option><option value="60">60 يومًا</option></select></div>
+<p id="notifPermStatus" class="permission-note"></p>
+<div class="settings-actions"><button id="notifPermBtn" class="settings-btn" type="button" hidden><span>🔔</span><span>السماح بإشعارات أندرويد</span><span>›</span></button></div>
+</div>
+<div class="settings-card" id="licenseInfoCard" style="margin-bottom:16px;">
+<div class="settings-card-header">
+<div class="settings-icon">🔑</div>
+<div><h3>الترخيص والجهاز</h3><p>حالة التفعيل ورقم هذا الجهاز.</p></div>
+</div>
+<p id="licenseInfoText" class="permission-note"></p>
+<div class="settings-actions">
+<button id="licenseCopyDeviceBtn" class="settings-btn" type="button"><span>📋</span><span>نسخ رقم الجهاز</span><span>›</span></button>
+<button id="licenseChangeBtn" class="settings-btn" type="button"><span>🔑</span><span>تفعيل / تغيير الكود</span><span>›</span></button>
+<button id="editionChangeBtn" class="settings-btn" type="button"><span>🔄</span><span>تغيير النسخة (مجاني / Plus / بريميوم)</span><span>›</span></button>
+</div>
+</div>
+<div class="settings-card" id="formFieldsCard" hidden data-pa-removed="1" style="margin-bottom:16px;">
+<div class="settings-card-header"><div class="settings-icon">📝</div><div><h3>نموذج حفظ كلمة المرور</h3><p>اختر الحقول التي تظهر عند إضافة حساب. التصدير والاستيراد يبقيان بصيغة التطبيقات الأخرى.</p></div></div>
+<div class="settings-actions">
+<select id="formFieldsPreset" class="csv-guide-select"><option value="all">كل الخيارات</option><option value="min">الحساب وكلمة المرور فقط</option><option value="custom">مخصص</option></select>
+<label class="permission-note"><input type="checkbox" data-ff="accountUrl"> الموقع / الدومين</label>
+<label class="permission-note"><input type="checkbox" data-ff="accountNotes"> ملاحظات</label>
+<label class="permission-note"><input type="checkbox" data-ff="accountTags"> وسوم</label>
+<label class="permission-note"><input type="checkbox" data-ff="accountCategory"> الفئة</label>
+<label class="permission-note"><input type="checkbox" data-ff="accountCustomFields"> حقول مخصصة</label>
+</div>
+</div>
+<div class="settings-card coins-card" id="coinsCard" style="margin-bottom:16px;">
+<div class="settings-card-header"><div class="settings-icon">🪙</div><div><h3>العملات</h3><p>اربح عملات بمشاهدة إعلان، واستخدمها لفتح الميزات 24 ساعة.</p></div></div>
+<p class="permission-note">رصيدك: <b id="coinsBalance">0</b> عملة</p>
+<div class="settings-actions">
+<button id="coinsAdBtn" class="settings-btn" type="button"><span>▶️</span><span>شاهد إعلانًا واربح 5 عملات</span><span>›</span></button>
+</div>
+<div id="coinsUnlockList" class="settings-actions"></div>
+<div class="settings-actions" style="margin-top:8px">
+<input id="coinsReqAmount" type="number" min="1" max="100000" inputmode="numeric" placeholder="عدد العملات المطلوبة">
+<input id="coinsReqMsg" type="text" maxlength="300" placeholder="رسالة للمسؤول (اختياري)">
+<button id="coinsReqBtn" class="settings-btn" type="button"><span>📨</span><span>اطلب عملات من المسؤول</span><span>›</span></button>
+</div>
+<p id="coinsMsg" class="permission-note"></p>
+</div>
+
+
+
+                <!-- Security -->
+                <div id="vaultSecurityCard" class="settings-card">
+
+                    <div class="settings-card-header">
+                        <div class="settings-icon">
+                            🔐
+                        </div>
+
+                        <div>
+                            <h3>
+                                أمان الخزنة
+                            </h3>
+
+                            <p>
+                                التحكم في وسائل حماية حسابك.
+                            </p>
+                        </div>
+                    </div>
+
+
+                    <div class="settings-actions">
+
+                        <button
+                            id="changeMasterPassBtn"
+                            class="settings-btn"
+                            type="button"
+                        >
+                            <span>🔑</span>
+                            <span>تغيير كلمة المرور الرئيسية</span>
+                            <span>›</span>
+                        </button>
+
+
+                        <button
+                            id="enableBiometricBtn"
+                            class="settings-btn"
+                            type="button"
+                        >
+                            <span>👆</span>
+                            <span>تفعيل المصادقة الحيوية</span>
+                            <span>›</span>
+                        </button>
+
+
+                        <button
+                            id="setupPanicModeBtn"
+                            class="settings-btn danger-soft"
+                            type="button"
+                        >
+                            <span>🚨</span>
+                            <span>إعداد وضع الطوارئ</span>
+                            <span>›</span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Decoy -->
+                <div id="advancedProtectionCard" class="settings-card">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-icon">
+                            🕶️
+                        </div>
+
+                        <div>
+                            <h3>
+                                الحماية المتقدمة
+                            </h3>
+
+                            <p>
+                                خيارات إضافية لحماية الخزنة.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="toggle-setting">
+
+                        <div>
+
+                            <strong>
+                                الوضع التلقائي عند الفشل
+                            </strong>
+
+                            <p>
+                                تفعيل وضع الحماية بعد محاولات تسجيل دخول فاشلة.
+                            </p>
+
+                        </div>
+
+                        <label class="switch">
+
+                            <input
+                                id="autoDecoyOnFailToggle"
+                                type="checkbox"
+                            >
+
+                            <span class="slider"></span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Backup -->
+                <div id="backupGroupCard" class="settings-card">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-icon">
+                            💾
+                        </div>
+
+                        <div>
+                            <h3>
+                                النسخ الاحتياطي
+                            </h3>
+
+                            <p>
+                                تصدير أو استيراد بيانات الخزنة.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="settings-actions">
+
+                        <button
+                            id="exportBtn"
+                            class="settings-btn"
+                            type="button"
+                        >
+                            <span>📤</span>
+                            <span>تصدير نسخة احتياطية</span>
+                            <span>›</span>
+                        </button>
+
+
+                        <button
+                            id="importBtnTrigger"
+                            class="settings-btn"
+                            type="button"
+                        >
+                            <span>📥</span>
+                            <span>استيراد نسخة احتياطية</span>
+                            <span>›</span>
+                        </button>
+
+                        <input
+                            id="importFile"
+                            type="file"
+                            accept=".json,.pabackup,application/json,application/octet-stream"
+                            hidden
+                        >
+
+                    </div>
+
+                    <div class="settings-actions" style="margin-top:12px;">
+                        <button id="csvImportBtn" class="settings-btn" type="button"><span>📥</span><span>استيراد كلمات المرور من CSV</span><span>›</span></button>
+                        <select id="csvExportFormat" class="csv-guide-select"><option value="google" selected>صيغة Google / Chrome (name,url,username,password,note)</option><option value="passaura">صيغة PassAura الكاملة (مع TOTP والمفضلة)</option></select>
+                        <button id="csvPlainExportBtn" class="settings-btn" type="button"><span>📤</span><span>تصدير CSV غير مشفّر</span><span>›</span></button>
+                        <button id="csvEncryptedExportBtn" class="settings-btn" type="button"><span>🔐</span><span>تصدير CSV مشفّر</span><span>›</span></button>
+                        <input id="csvImportFile" type="file" multiple accept=".csv,.passcsv,.txt,.1pux,.1pif,.opvault,.js,.json,application/zip,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain,application/octet-stream" hidden>
+                    </div>
+
+                    <button id="csvGuideOpenBtn" class="settings-btn csv-guide-launch" type="button" aria-controls="csvGuideScreen">
+                        <span>📚</span><span>كيف أنقل CSV من تطبيق آخر إلى PassAura؟</span><span>›</span>
+                    </button>
+
+                    <section id="csvGuideScreen" class="settings-card csv-guide-screen" hidden aria-labelledby="csvGuideTitle">
+                        <div class="csv-guide-topline">
+                            <button id="csvGuideBackBtn" class="secondary-btn csv-guide-back" type="button">← رجوع</button>
+                            <span class="section-eyebrow">CSV IMPORT GUIDE</span>
+                        </div>
+                        <div class="settings-card-header">
+                            <div class="settings-icon">📚</div>
+                            <div><h3 id="csvGuideTitle">نقل كلمات المرور إلى PassAura</h3><p>اختر التطبيق الذي تريد النقل منه لعرض الخطوات المناسبة.</p></div>
+                        </div>
+                        <label class="csv-guide-label" for="csvSourceApp">اسم التطبيق المصدر</label>
+                        <select id="csvSourceApp" class="csv-guide-select">
+                            <option value="">— اختر التطبيق —</option>
+                            <option value="bitwarden">Bitwarden</option>
+                            <option value="1password">1Password</option>
+                            <option value="dashlane">Dashlane</option>
+                            <option value="lastpass">LastPass</option>
+                            <option value="proton">Proton Pass</option>
+                            <option value="nordpass">NordPass</option>
+                            <option value="keepass">KeePass / KeePassXC</option>
+                            <option value="chrome">Google Chrome / Google Password Manager</option>
+                            <option value="firefox">Mozilla Firefox</option>
+                            <option value="edge">Microsoft Edge</option>
+                            <option value="other">تطبيق آخر / ملف CSV عام</option>
+                        </select>
+                        <div id="csvGuideInstructions" class="csv-guide-instructions" aria-live="polite">
+                            <div class="csv-guide-empty"><span>👆</span><strong>اختر التطبيق أولًا</strong><p>ستظهر هنا خطوات التصدير والاستيراد بالتسلسل.</p></div>
+                        </div>
+                        <button id="csvOpenAppBtn" class="secondary-btn csv-guide-import-btn" type="button" hidden>🚀 افتح التطبيق الآن</button>
+                        <div class="csv-guide-warning"><strong>🔐 تنبيه أمني</strong><p>ملفات CSV العادية قد تحتوي كلمات المرور كنص واضح. استورد الملف من مصدر موثوق، ولا ترسله لأحد أو ترفعه للسحابة، واحذفه نهائيًا بعد التأكد من نجاح النقل.</p></div>
+                        <button id="csvGuideChooseFileBtn" class="primary-btn csv-guide-import-btn" type="button">📥 اختر ملف للاستيراد (CSV / 1PUX)</button>
+                    </section>
+
+                </div>
+
+
+
+                <!-- Encrypted native backup (.pax) — Android app only -->
+                <div class="settings-card" id="nativeBackupCard" style="display:none">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-icon">
+                            🔒
+                        </div>
+
+                        <div>
+                            <h3>
+                                نسخة احتياطية مشفرة (.pax)
+                            </h3>
+
+                            <p>
+                                تصدير أو استيراد نسخة مشفرة بكلمة مرور مخصصة، محفوظة على الجهاز.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="settings-actions">
+
+                        <button
+                            id="exportPaxBtn"
+                            class="settings-btn"
+                            type="button"
+                        >
+                            <span>🔐</span>
+                            <span>تصدير .pax مشفر</span>
+                            <span>›</span>
+                        </button>
+
+
+                        <button
+                            id="importPaxBtn"
+                            class="settings-btn"
+                            type="button"
+                        >
+                            <span>🔓</span>
+                            <span>استيراد من .pax</span>
+                            <span>›</span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Android Autofill authorization -->
+                <div class="settings-card android-permission-card" id="androidAutofillPermissionCard">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">📱</div>
+                        <div>
+                            <h3>صلاحية الملء التلقائي والحفظ</h3>
+                            <p>هذه هي صلاحية Android الأساسية التي تسمح لـ PassAura باقتراح الحسابات وطلب حفظ بيانات تسجيل الدخول.</p>
+                        </div>
+                    </div>
+
+                    <div class="android-permission-status" id="androidAutofillPermissionStatus">
+                        <div class="permission-state" id="autofillPermissionState">
+                            <span class="permission-state-dot"></span>
+                            <div>
+                                <strong id="autofillPermissionTitle">جاري التحقق…</strong>
+                                <p id="autofillPermissionDescription">سنتحقق من مزود الملء التلقائي المحدد في Android.</p>
+                            </div>
+                        </div>
+                        <div class="permission-actions">
+                            <button id="enableAutofillBtn" class="settings-btn permission-primary" type="button">
+                                <span>⚡</span><span>تفعيل PassAura للملء والحفظ</span><span>›</span>
+                            </button>
+                            <button id="manageAutofillBtn" class="settings-btn" type="button">
+                                <span>⚙️</span><span>إدارة إعدادات الملء التلقائي في Android</span><span>›</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="permission-note"><span>🔄</span><p>الحسابات المتاحة للملء التلقائي الآن: <b id="autofillSyncCount">0</b> — تتم المزاملة تلقائيًا بعد فتح الخزنة.</p></div>
+                    <div class="permission-note">
+                        <span>🔐</span>
+                        <p><b>مهم:</b> Android لا يطلب إذنين منفصلين لـ«وضع» و«حفظ» كلمات المرور. خدمة Autofill نفسها تتولى الاثنين، وبعد اختيار PassAura كمزود Autofill يمكنها تعبئة البيانات وإظهار شاشة حفظ تسجيل الدخول.</p>
+                    </div>
+                </div>
+
+                <!-- Android native permissions -->
+                <div class="settings-card android-permission-card" id="androidNativePermissionsCard">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">🛡️</div>
+                        <div>
+                            <h3>أذونات PassAura على Android</h3>
+                            <p>تُطلب الصلاحيات الحساسة عند الحاجة فقط. الملء والحفظ يتمان عبر خدمة Android الرسمية.</p>
+                        </div>
+                    </div>
+                    <div class="permission-actions">
+                        <button id="requestCameraBtn" class="settings-btn" type="button"><span>📷</span><span>السماح بالكاميرا</span><span>›</span></button>
+                        <button id="requestOverlayBtn" class="settings-btn" type="button"><span>🪟</span><span>السماح بالظهور فوق التطبيقات</span><span>›</span></button>
+                        <button id="requestAutofillSaveBtn" class="settings-btn permission-primary" type="button"><span>🔐</span><span>تفعيل الملء والحفظ التلقائي</span><span>›</span></button>
+                    </div>
+                    <div class="permission-note"><span>☁️</span><p>نقل الملفات والخزنة يتم عبر <b>مركز النقل</b> (بين هاتفين بدون إنترنت) أو <b>النقل الآمن عبر الإنترنت</b> (يتطلب تفعيل التطبيق).</p></div>
+                </div>
+
+                <!-- Integrations -->
+                <div class="settings-card" id="integrationsCard" hidden data-pa-removed="1">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-icon">
+                            ⚡
+                        </div>
+
+                        <div>
+                            <h3 data-i18n="integrationsTitle">التكاملات</h3>
+                            <p data-i18n="integrationsSubtitle">اجعل PassAura جزءًا من طريقة تسجيل دخولك اليومية.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="integration-status" id="autofillStatus">
+                        <div class="integration-status-icon">🔑</div>
+                        <div class="integration-status-copy">
+                            <strong data-i18n="autofillTitle">التعبئة التلقائية على Android</strong>
+                            <span id="autofillStatusText" data-i18n="autofillChecking">جاري التحقق...</span>
+                        </div>
+                        <button id="autofillSettingsBtn" class="mini-action-btn" type="button" data-i18n="autofillOpenSettings">الإعدادات</button>
+                    </div>
+
+                    <div class="integration-points">
+                        <span data-i18n="localFirstBadge">🔒 محلي أولًا</span>
+                        <span data-i18n="zeroKnowledgeBadge">🛡️ Zero-Knowledge</span>
+                        <span data-i18n="encryptedBackupBadge">💾 نسخ مشفرة</span>
+                    </div>
+
+                </div>
+
+
+
+
+            <!-- Identity / portability center -->
+            <div class="settings-card identity-center-card" id="identityCenterCard">
+                <div class="settings-card-header">
+                    <div class="settings-icon">🪪</div>
+                    <div>
+                        <h3 data-i18n="identityCenterTitle">مركز الهوية والنقل الآمن</h3>
+                        <p data-i18n="identityCenterSubtitle">ميزات الجيل الجديد: Credential Manager وPasskeys والنقل الآمن والاسترداد.</p>
+                    </div>
+                </div>
+                <div class="identity-grid">
+                    <article class="identity-item">
+                        <span class="identity-icon">🔄</span>
+                        <div><strong data-i18n="identityTransferTitle">النقل الآمن</strong><p data-i18n="identityTransferDesc">معاينة وموافقة قبل نقل البيانات؛ وCXP عندما يدعمه Android والتطبيق الآخر.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="transfer" data-i18n="identityAction">فحص</button>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">🔑</span>
+                        <div><strong data-i18n="identityPasskeyTitle">Passkeys + Credential Provider</strong><p data-i18n="identityPasskeyDesc">PassAura يجهّز Passkeys ويعرض جاهزية مزود Android؛ التكامل الأصلي يتطلب Android 14+.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="passkeys" data-i18n="identityAction">فحص</button>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">📱</span>
+                        <div><strong data-i18n="identityCredentialTitle">Android Credential Manager</strong><p data-i18n="identityCredentialDesc">PassAura يستخدم تكامل Android للتعبئة التلقائية، ويمكن فتح إعدادات مزود الاعتماد.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="credential" data-i18n="identityAction">فحص</button>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">🌐</span>
+                        <div><strong data-i18n="identityWebauthnTitle">WebAuthn Level 3</strong><p data-i18n="identityWebauthnDesc">المعيار مستقر؛ استخدام Passkeys للمواقع يحتاج اتصالًا وخادم جهة موثوقًا.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="webauthn" data-i18n="identityAction">فحص</button>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">🛡️</span>
+                        <div><strong data-i18n="identityDomainTitle">حارس النطاق</strong><p data-i18n="identityDomainDesc">التعبئة التلقائية الأصلية تطابق النطاق قبل تقديم الاعتماد.</p></div>
+                        <span class="feature-local-badge" data-i18n="identityLocalBadge">محلي</span>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">⚡</span>
+                        <div><strong data-i18n="identityAutofillTitle">ملء تلقائي منخفض الاحتكاك</strong><p data-i18n="identityAutofillDesc">اختبره على النماذج الديناميكية وWebView وصفحات الدفع.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="autofill" data-i18n="identityAction">فحص</button>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">🗃️</span>
+                        <div><strong data-i18n="identityVaultTitle">خزنة أسرار متعددة الأنواع</strong><p data-i18n="identityVaultDesc">كلمات مرور + TOTP الآن، مع بنية قابلة لإضافة Passkeys والملاحظات والهويات.</p></div>
+                        <span class="feature-local-badge" data-i18n="identityOfflineBadge">يعمل دون إنترنت</span>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">👆</span>
+                        <div><strong data-i18n="identityDeviceTitle">فتح سريع بالجهاز</strong><p data-i18n="identityDeviceDesc">البصمة/قفل الجهاز متاحة محليًا عند دعم الجهاز.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="device" data-i18n="identityAction">فحص</button>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">🆘</span>
+                        <div><strong data-i18n="identityRecoveryTitle">الاسترداد القابل للاختبار</strong><p data-i18n="identityRecoveryDesc">النسخ الاحتياطية المشفرة ومسار الاستعادة يجب اختباره قبل الاعتماد على الخزنة.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="recovery" data-i18n="identityAction">فحص</button>
+                    </article>
+                    <article class="identity-item">
+                        <span class="identity-icon">🧪</span>
+                        <div><strong data-i18n="identityCompatibilityTitle">فحص التوافق</strong><p data-i18n="identityCompatibilityDesc">يعرض جاهزية Android والتكاملات المحلية ومسار البديل عند غياب الدعم.</p></div>
+                        <button type="button" class="mini-action-btn identity-action" data-identity-action="compatibility" data-i18n="identityAction">فحص</button>
+                    </article>
+                </div>
+                <div class="identity-note" id="identityStatusNote" data-i18n="identityStatusReady">جاهزية الهوية: يتم تشغيل الميزات المحلية دون إنترنت، أما الميزات الشبكية فتطلب اتصالًا قبل التنفيذ.</div>
+            </div>
+
+            <div class="settings-card" id="v3SyncCard" hidden data-pa-removed="1">
+                    <div class="settings-card-header"><div class="settings-icon">☁️</div><div><h3>PassAura V3 — Zero-Knowledge Sync</h3><p>ملف مزامنة مشفّر بـ Argon2id + AES-256-GCM. السحابة لا ترى كلمات المرور.</p></div></div>
+                    <div class="settings-actions">
+                        <button id="exportSyncBtn" class="settings-btn" type="button">⬆️ تصدير مزامنة مشفّرة</button>
+                        <button id="importSyncBtn" class="settings-btn" type="button">⬇️ استيراد مزامنة مشفّرة</button>
+                        <input id="syncFileInput" type="file" accept=".pasync,application/json,application/octet-stream" hidden>
+                    </div>
+                    <div id="syncStatus" class="backup-reminder-status">🔐 لا يتم تضمين كلمة المرور الرئيسية أو مفاتيح المصادقة أو مفاتيح البصمة في ملف المزامنة.</div>
+                </div>
+
+                <div class="settings-card" id="secureTransferCard">
+                    <div class="settings-card-header"><div class="settings-icon">🔐</div><div><h3>النقل الآمن — Zero-Knowledge</h3><p>يُشفّر PassAura الخزنة محليًا برمز تختاره. الخادم يستقبل الحزمة المشفّرة فقط، وتُحذف بعد الاسترداد أو تلقائيًا بعد ساعة.</p></div></div>
+                    <div class="settings-actions">
+                        <button id="secureTransferExportBtn" class="settings-btn" type="button">🔒 إنشاء نقل آمن</button>
+                        <button id="secureTransferImportBtn" class="settings-btn" type="button">📥 استرداد نقل آمن</button>
+                    </div>
+                    <div id="secureTransferStatus" class="backup-reminder-status">🛡️ رمز التشفير لا يُرسل إلى Supabase. المرفقات الموجودة داخل الحساب تُضمّن داخل الحزمة المشفّرة.</div>
+                </div>
+
+                <div id="autoLockCard" class="settings-card advanced-security-card">
+                    <div class="settings-card-header"><div class="settings-icon">🛡️</div><div><h3>الحماية المتقدمة</h3><p>تحكم في القفل التلقائي والحماية السريعة.</p></div></div>
+                    <div class="settings-row"><div><strong>القفل التلقائي</strong><p>يقفل الخزنة بعد فترة عدم نشاط.</p></div><select id="autoLockSelect" class="settings-select"><option value="0">إيقاف</option><option value="1">1 دقيقة</option><option value="5">5 دقائق</option><option value="15">15 دقيقة</option><option value="30">30 دقيقة</option><option value="60">ساعة</option></select></div>
+                    <div id="backupReminderStatus" class="backup-reminder-status">💾 تذكير النسخ الاحتياطي: يُحدّث تلقائيًا بعد كل نسخة مشفرة.</div><div class="settings-actions"><button id="emergencyLockBtn" class="settings-btn danger-soft" type="button">🚨 قفل طارئ الآن <span>›</span></button><button id="openHealthBtn" class="settings-btn" type="button">📊 فتح Security Dashboard <span>›</span></button></div>
+                    <div class="feature-grid compact-feature-grid"><article class="feature-item local-feature"><span class="feature-item-icon">📸</span><div><strong>حماية Screenshot</strong><p>الشاشات الحساسة محمية على Android باستخدام FLAG_SECURE.</p></div><span class="feature-local-badge">محلي</span></article><article class="feature-item local-feature"><span class="feature-item-icon">📋</span><div><strong>مسح الحافظة</strong><p>يتم مسح النسخ الحساسة تلقائيًا بواسطة SecureClipboard.</p></div><span class="feature-local-badge">محلي</span></article></div>
+                </div>
+
+                <!-- Competitor pricing reference -->
+                <div class="settings-card competitor-pricing-card" id="competitorPricingCard" hidden data-pa-removed="1">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">💳</div>
+                        <div><h3>أسعار تطبيقات إدارة كلمات المرور الأخرى</h3><p>مقارنة مرجعية سريعة بين الخطط المجانية والمدفوعة.</p></div>
+                    </div>
+                    <div class="competitor-price-list">
+                        <article class="competitor-price-item"><div><strong>Bitwarden</strong><p>خطة مجانية متاحة؛ Premium للأفراد</p></div><span class="competitor-price">19.80 دولار / سنة</span><a href="https://bitwarden.com/pricing/" target="_blank" rel="noopener noreferrer">السعر الرسمي ↗</a></article>
+                        <article class="competitor-price-item"><div><strong>1Password</strong><p>اشتراك مدفوع للأفراد والعائلات</p></div><span class="competitor-price">249.99 ج.م / شهر أو 2,499.99 ج.م / سنة*</span><a href="https://1password.com/pricing/" target="_blank" rel="noopener noreferrer">السعر الرسمي ↗</a></article>
+                        <article class="competitor-price-item"><div><strong>NordPass</strong><p>خطة مجانية وخطط Premium</p></div><span class="competitor-price">من 899 ج.م / سنة*</span><a href="https://nordpass.com/plans/" target="_blank" rel="noopener noreferrer">السعر الرسمي ↗</a></article>
+                        <article class="competitor-price-item"><div><strong>Dashlane</strong><p>خطط Premium وFriends &amp; Family</p></div><span class="competitor-price">من 1,999.99 ج.م / سنة*</span><a href="https://www.dashlane.com/plans" target="_blank" rel="noopener noreferrer">السعر الرسمي ↗</a></article>
+                        <article class="competitor-price-item"><div><strong>Proton Pass</strong><p>خطة مجانية وخطة Plus مدفوعة</p></div><span class="competitor-price">راجع السعر حسب البلد</span><a href="https://proton.me/pass/pricing" target="_blank" rel="noopener noreferrer">السعر الرسمي ↗</a></article>
+                    </div>
+                    <p class="competitor-pricing-note">* أسعار إرشادية رُصدت من صفحات المتاجر/الناشرين، وقد تتغير حسب البلد والضرائب والعروض وطريقة الاشتراك. اضغط «السعر الرسمي» للتحقق من السعر الحالي قبل اتخاذ قرار.</p>
+                </div>
+
+                <!-- Feedback and feature requests -->
+                <div class="settings-card feedback-center-card" id="feedbackCenterCard">
+                    <div class="settings-card-header">
+                        <div class="settings-icon">💬</div>
+                        <div><h3>ملاحظات حول التطبيق</h3><p>ساعدنا في تحسين PassAura بإبلاغنا عن مشكلة أو اقتراح ميزة جديدة.</p></div>
+                    </div>
+                    <div class="feedback-choice-grid">
+                        <button id="openBugReportBtn" class="feedback-choice feedback-bug" type="button"><span>🛠️</span><strong>الإبلاغ عن مشكلة</strong><small>حدد نوع هاتفك واشرح المشكلة</small><span class="feedback-arrow">›</span></button>
+                        <button id="openFeatureSuggestionBtn" class="feedback-choice feedback-idea" type="button"><span>💡</span><strong>اقتراح إضافة</strong><small>اقترح ميزة تتمنى وجودها</small><span class="feedback-arrow">›</span></button>
+                    </div>
+                    <section id="bugReportPanel" class="feedback-form-panel" hidden>
+                        <div class="feedback-panel-heading"><h4>🛠️ الإبلاغ عن مشكلة</h4><button class="feedback-close-btn" type="button" data-feedback-close="bugReportPanel" aria-label="إغلاق">×</button></div>
+                        <form id="bugReportForm" class="feedback-form">
+                            <label for="bugDeviceBrand">نوع الهاتف / الشركة</label>
+                            <select id="bugDeviceBrand" required><option value="">اختر نوع الهاتف</option><option>Samsung</option><option>Xiaomi / Redmi / POCO</option><option>OPPO</option><option>Realme</option><option>Huawei</option><option>Honor</option><option>Vivo</option><option>Infinix</option><option>Tecno</option><option>Google Pixel</option><option>iPhone</option><option>أخرى</option></select>
+                            <label for="bugDeviceModel">موديل الهاتف (اختياري)</label><input id="bugDeviceModel" type="text" maxlength="100" placeholder="مثال: Galaxy A21s">
+                            <label for="bugAndroidVersion">إصدار النظام (اختياري)</label><input id="bugAndroidVersion" type="text" maxlength="60" placeholder="مثال: Android 12">
+                            <label for="bugCategory">نوع المشكلة</label><select id="bugCategory" required><option value="">اختر نوع المشكلة</option><option>التطبيق لا يفتح / يتوقف</option><option>مشكلة في تسجيل الدخول أو البصمة</option><option>مشكلة في حفظ أو عرض كلمات المرور</option><option>مشكلة في الملء التلقائي</option><option>مشكلة في الاستيراد أو التصدير</option><option>مشكلة في التصميم أو اللغة</option><option>مشكلة أمنية محتملة</option><option>أخرى</option></select>
+                            <label for="bugDescription">اشرح المشكلة ومتى تحدث</label><textarea id="bugDescription" rows="4" maxlength="2500" required placeholder="اكتب الخطوات التي تؤدي إلى المشكلة وما الذي ظهر لك..."></textarea>
+                            <p class="feedback-privacy-note">لا تكتب كلمة مرورك الرئيسية أو أي كلمات مرور محفوظة أو رموز استرداد في البلاغ.</p>
+                            <button class="primary-btn feedback-submit-btn" type="submit">إرسال البلاغ عبر WhatsApp ↗</button>
+                        </form>
+                    </section>
+                    <section id="featureSuggestionPanel" class="feedback-form-panel" hidden>
+                        <div class="feedback-panel-heading"><h4>💡 اقتراح إضافة</h4><button class="feedback-close-btn" type="button" data-feedback-close="featureSuggestionPanel" aria-label="إغلاق">×</button></div>
+                        <form id="featureSuggestionForm" class="feedback-form">
+                            <label for="suggestionTitle">اسم الميزة المقترحة</label><input id="suggestionTitle" type="text" maxlength="120" required placeholder="مثال: تنظيم الحسابات في مجلدات">
+                            <label for="suggestionDetails">اشرح فكرتك وفائدتها</label><textarea id="suggestionDetails" rows="4" maxlength="2500" required placeholder="كيف تتخيل عمل الميزة؟ وما المشكلة التي ستحلها؟"></textarea>
+                            <button class="primary-btn feedback-submit-btn" type="submit">إرسال الاقتراح عبر WhatsApp ↗</button>
+                        </form>
+                    </section>
+                    <p class="feedback-contact-note">سيتم تجهيز الرسالة وفتح محادثة WhatsApp على الرقم المخصص لاستقبال الملاحظات. لن تُرسل تلقائيًا؛ راجع الرسالة واضغط إرسال بنفسك.</p>
+                </div>
+
+                <!-- Danger Zone -->
+                <div id="dangerZoneCard" class="settings-card danger-card">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-icon danger">
+                            ⚠️
+                        </div>
+
+                        <div>
+                            <h3>
+                                منطقة الخطر
+                            </h3>
+
+                            <p>
+                                هذه العمليات لا يمكن التراجع عنها.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        id="clearAllBtn"
+                        type="button"
+                        class="danger-btn"
+                    >
+                        🗑️
+                        حذف جميع بيانات PassAura
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer class="app-footer">
+
+        <div>
+            <strong>PassAura Enterprise</strong>
+            <span>Secure Password Management</span>
+        </div>
+
+        <div>
+            AES-256-GCM • Local First • Zero Knowledge
+        </div>
+
+    </footer>
+
+</main>
+
+
+
+<!-- =========================================================
+     ACCOUNT MODAL
+========================================================= -->
+
+<div
+    id="accountModal"
+    class="modal"
+>
+
+    <div class="modal-overlay"></div>
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <div>
+
+                <span class="section-eyebrow">
+                    SECURE ACCOUNT
+                </span>
+
+                <h2 id="modalTitle">
+                    إضافة حساب
+                </h2>
+
+            </div>
+
+            <button
+                id="closeModalBtn"
+                type="button"
+                class="modal-close"
+                aria-label="إغلاق"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="saveAccountForm">
+
+
+            <div class="form-grid">
+
+
+                <div class="input-group">
+
+                    <label for="platformName">
+                        اسم المنصة
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🌐
+                        </span>
+
+                        <input
+                            id="platformName"
+                            type="text"
+                            required
+                            placeholder="Facebook / Gmail / GitHub..."
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label for="accountEmail">
+                        البريد الإلكتروني / اسم المستخدم (اختياري)
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            👤
+                        </span>
+
+                        <input
+                            id="accountEmail"
+                            type="text"
+                            placeholder="example@email.com"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="input-group full-width">
+
+                    <label for="accountPassword">
+                        كلمة المرور
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🔑
+                        </span>
+
+                        <input
+                            id="accountPassword"
+                            type="password"
+                            placeholder="أدخل كلمة المرور"
+                        >
+
+                    </div>
+
+
+                    <div id="accGenBox" class="acc-gen">
+<div class="acc-gen-row"><button id="accGenBtn" class="acc-gen-btn" type="button">🎲 مولّد كلمات المرور</button><span id="accGenNote" class="acc-gen-note"></span></div>
+<div id="accGenPanel" class="acc-gen-panel" hidden>
+<div class="acc-gen-preview" id="accGenPreview" dir="ltr"></div>
+<label class="acc-gen-len">الطول: <b id="accGenLenVal">20</b><input id="accGenLen" type="range" min="8" max="64" value="20"></label>
+<div class="acc-gen-opts">
+<label><input id="accGenUpper" type="checkbox" checked> A-Z</label>
+<label><input id="accGenLower" type="checkbox" checked> a-z</label>
+<label><input id="accGenNum" type="checkbox" checked> 0-9</label>
+<label><input id="accGenSym" type="checkbox" checked> !@#</label>
+<label><input id="accGenAmb" type="checkbox" checked> تجنب الحروف المتشابهة</label>
+</div>
+<div class="acc-gen-actions"><button id="accGenRegen" class="acc-gen-btn" type="button">🔄 توليد جديد</button><button id="accGenUse" class="acc-gen-btn use" type="button">✔ استخدام</button></div>
+</div>
+</div>
+<div class="password-strength">
+
+                        <div class="strength-track">
+                            <div
+                                id="strengthBar"
+                                class="strength-bar"
+                            ></div>
+                        </div>
+
+                        <span id="strengthText">
+                            ضعيفة جدًا
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        id="weakPasswordWarning"
+                        class="password-warning"
+                        style="display:none;"
+                    ></div>
+
+
+                    <button
+                        id="checkBreachedBtn"
+                        type="button"
+                        class="check-breach-btn"
+                    >
+                        🛡️ فحص كلمة المرور ضد التسريبات
+                    </button>
+                    <button id="passwordHistoryBtn" type="button" class="settings-btn" hidden style="margin-top:8px;width:100%">🕘 عرض آخر 5 كلمات مرور سابقة</button>
+
+                </div>
+
+
+                <div class="input-group full-width">
+
+                    <label for="totpSecret">
+                        TOTP / 2FA Secret
+                        <span class="optional">
+                            اختياري
+                        </span>
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🛡️
+                        </span>
+
+                        <input
+                            id="totpSecret"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="أدخل Secret Key إذا كان متاحًا"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="input-group full-width advanced-account-fields">
+                <label for="accountUrl">🌐 الموقع / النطاق (اختياري)</label>
+                <input id="accountUrl" type="text" placeholder="https://example.com" autocomplete="off">
+                <label for="accountPackage">📱 اسم الحزمة / التطبيق (اختياري)</label>
+                <input id="accountPackage" type="text" placeholder="com.example.app" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr">
+                <p class="permission-note" data-for="accountPackage">الموقع واسم الحزمة كلاهما اختياري: املأ ما يناسب حسابك (موقع، أو تطبيق على الهاتف، أو الاثنين). اسم الحزمة يساعد الملء التلقائي على التعرف على التطبيق.</p>
+                <label for="accountNotes">📝 ملاحظات آمنة</label>
+                <textarea id="accountNotes" rows="3" placeholder="ملاحظات مشفرة داخل الخزنة"></textarea>
+                <label for="accountTags">🏷️ Tags</label>
+                <input id="accountTags" type="text" placeholder="work, important, personal">
+                <label for="accountCategory">📂 التصنيف</label>
+                <select id="accountCategory"><option value="">تلقائي</option><option>التواصل</option><option>البريد</option><option>التسوق</option><option>المدفوعات</option><option>البنوك</option><option>البنوك والمحافظ</option><option>برمجة</option><option>العمل</option><option>التخزين السحابي</option><option>الإنتاجية</option><option>أخرى</option></select>
+                <label for="accountCustomFields">🧩 حقول مخصصة — كل سطر: الاسم=القيمة</label>
+                <textarea id="accountCustomFields" rows="3" placeholder="رقم العميل=12345&#10;PIN=••••"></textarea>
+                <label class="permission-note" style="display:flex;align-items:center;gap:10px;margin-top:12px">
+                    <input id="accountSafeForTravel" type="checkbox" style="width:18px;height:18px">
+                    <span>✈️ آمن للسفر — اسمح بظهور هذا الحساب أثناء تفعيل Travel Mode</span>
+                </label>
+            </div>
+
+            <label class="favorite-check">
+
+                <input
+                    id="isFavorite"
+                    type="checkbox"
+                >
+
+                <span class="custom-check">
+                    ⭐
+                </span>
+
+                <span>
+                    إضافة إلى المفضلة
+                </span>
+
+            </label>
+
+
+            <div class="passphrase-box">
+                <strong>🧠 مولّد Passphrase</strong>
+                <select id="passphraseWords"><option value="4">4 كلمات</option><option value="5">5 كلمات</option><option value="6" selected>6 كلمات</option><option value="7">7 كلمات</option><option value="8">8 كلمات</option></select>
+                <button id="generatePassphraseBtn" type="button" class="secondary-btn">توليد Passphrase</button>
+            </div>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    id="openGeneratorBtn"
+                    class="secondary-btn"
+                >
+                    ⚡ مولد كلمات المرور
+                </button>
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                >
+                    💾 حفظ الحساب
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     PASSWORD GENERATOR MODAL
+========================================================= -->
+
+<div
+    id="generatorModal"
+    class="modal"
+>
+
+    <div class="modal-overlay"></div>
+
+    <div class="modal-card generator-card">
+
+        <div class="modal-header">
+
+            <div>
+
+                <span class="section-eyebrow">
+                    PASSWORD GENERATOR
+                </span>
+
+                <h2>
+                    مولد كلمة مرور قوية
+                </h2>
+
+            </div>
+
+            <button
+                id="closeGeneratorBtn"
+                type="button"
+                class="modal-close"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="generated-password">
+
+            <span id="generatedPassText">
+                Loading...
+            </span>
+
+            <button
+                id="copyGeneratedBtn"
+                type="button"
+                class="copy-generated-btn"
+            >
+                📋
+            </button>
+
+        </div>
+
+
+        <div class="generator-strength">
+
+            <div class="strength-track">
+                <div
+                    id="strengthBarGenerator"
+                    class="strength-bar"
+                ></div>
+            </div>
+
+            <span id="strengthText">
+                قوي
+            </span>
+
+        </div>
+
+
+        <div class="generator-option">
+
+            <div class="option-title">
+
+                <span>
+                    طول كلمة المرور
+                </span>
+
+                <strong id="lengthVal">
+                    16
+                </strong>
+
+            </div>
+
+            <input
+                id="passLength"
+                type="range"
+                min="8"
+                max="64"
+                value="16"
+            >
+
+        </div>
+
+
+        <div class="generator-options">
+
+            <label class="generator-check">
+
+                <input
+                    id="incUpper"
+                    type="checkbox"
+                    checked
+                >
+
+                <span>ABC</span>
+                أحرف كبيرة
+
+            </label>
+
+
+            <label class="generator-check">
+
+                <input
+                    id="incLower"
+                    type="checkbox"
+                    checked
+                >
+
+                <span>abc</span>
+                أحرف صغيرة
+
+            </label>
+
+
+            <label class="generator-check">
+
+                <input
+                    id="incNumbers"
+                    type="checkbox"
+                    checked
+                >
+
+                <span>123</span>
+                أرقام
+
+            </label>
+
+
+            <label class="generator-check">
+
+                <input
+                    id="incSymbols"
+                    type="checkbox"
+                    checked
+                >
+
+                <span>#$!</span>
+                رموز
+
+            </label>
+
+        </div>
+
+
+        <div class="modal-actions">
+
+            <button
+                id="generateNewPassBtn"
+                type="button"
+                class="secondary-btn"
+            >
+                🔄 إنشاء جديدة
+            </button>
+
+            <button
+                id="generatePassphraseModalBtn"
+                type="button"
+                class="secondary-btn"
+            >
+                🧠 Passphrase
+            </button>
+
+            <button
+                id="useThisPassBtn"
+                type="button"
+                class="primary-btn"
+            >
+                ✓ استخدام كلمة المرور
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     TOAST
+========================================================= -->
+
+<div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite"
+>
+
+    <div
+        id="toastIcon"
+        class="toast-icon"
+    >
+        ✓
+    </div>
+
+    <div
+        id="toastMessage"
+        class="toast-message"
+    >
+        تم بنجاح
+    </div>
+
+</div>
+
+
+
+<!-- Android Autofill / Save-login permission sheet (shown once on Android, after unlock) -->
+<div id="autofillSheet" class="modal ios-sheet" role="dialog" aria-modal="true" aria-labelledby="autofillSheetTitle">
+    <div class="modal-overlay"></div>
+    <div class="modal-card">
+        <div class="sheet-icon">🔑</div>
+        <h2 id="autofillSheetTitle">تفعيل الحفظ والملء التلقائي</h2>
+        <p class="sheet-text">اسمح لـ PassAura بملء كلمات المرور في التطبيقات والمتصفح، واقتراح حفظ أي تسجيل دخول جديد. سيفتح Android شاشة تطلب منك اختيار PassAura كخدمة الملء التلقائي.</p>
+        <button id="autofillSheetEnable" class="primary-btn" type="button">تفعيل الآن</button>
+        <button id="autofillSheetLater" class="secondary-btn" type="button">لاحقًا</button>
+    </div>
+</div>
+
+<script src="src/js/launcher-icon.js" defer></script>
+<script src="src/js/android-bridge.js"></script>
+<script src="src/js/ios-glass.js"></script>
+<script src="src/js/nav-glide.js" defer></script>
+    <script src="src/js/cookie-vault.js" defer></script>
+    <script src="src/js/settings-screens.js"></script>
+    <script src="src/js/update-log.js"></script>
+</body>
+</html>

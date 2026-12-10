@@ -1,0 +1,29 @@
+# Build output
+app/build/
+build/
+.gradle/
+*.apk
+*.aab
+
+# Signing material - never commit
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# Local machine config
+local.properties
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Backups and caches
+*.bak
+*.orig
+*.rej
+__pycache__/
+node_modules/
+captures/
+.externalNativeBuild/
+.cxx/

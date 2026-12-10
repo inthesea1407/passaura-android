@@ -1,0 +1,5 @@
+تشغيل قائمة تغيير الأيقونة من أي زر HTML:
+<button type="button" onclick="window.PassAuraAndroid && window.PassAuraAndroid.showLauncherIconPicker()">تغيير أيقونة التطبيق</button>
+
+ملاحظة: هذه القائمة Native Dialog من Java. قبل بناء APK استبدل الموارد launcher_icon_1.png ... بصورك ثم أعد البناء.
+

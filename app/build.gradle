@@ -1,0 +1,63 @@
+apply plugin: 'com.android.application'
+
+android {
+    // AGP 8 needs the namespace here (it used to come from the manifest package attribute). applicationId stays com.inthesea.passaura.
+    namespace "com.inthesea.passaura"
+    compileSdkVersion 34
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        applicationId "com.inthesea.passaura"
+        minSdkVersion 26
+        targetSdkVersion 34
+        // Override from the command line: -PverCode=234 -PverName=3.12 (defaults below)
+        versionCode 312
+        versionName '3.12'
+    }
+
+    // ONE fixed signing key for every build (debug + release). Credentials live in ../keystore.properties.
+    // If that file is missing, Gradle falls back to the default debug key / an unsigned release instead of failing.
+    def ksProps = new Properties()
+    def ksFile = rootProject.file('keystore.properties')
+    if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+    signingConfigs {
+        if (ksFile.exists()) {
+            passaura {
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (ksFile.exists()) signingConfig signingConfigs.passaura
+        }
+        release {
+            if (ksFile.exists()) signingConfig signingConfigs.passaura
+            // Wall 4: shrink + obfuscate release builds. Debug builds are untouched.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// androidx.autofill: keyboard (IME) inline suggestions for Gboard / Samsung Keyboard.
+// play-services-ads: Google Mobile Ads SDK (rewarded + interstitial, Free edition only).
+// Both need ONE online Gradle sync (AIDE: connect to the internet, then Sync).
+dependencies {
+    implementation 'androidx.autofill:autofill:1.1.0'
+    implementation 'com.google.android.gms:play-services-ads:23.3.0'
+}

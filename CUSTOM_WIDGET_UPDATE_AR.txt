@@ -1,0 +1,26 @@
+PassAura V3.12 — Widget and branding update (source changes)
+
+What changed
+1. Removed the Stealth Mode feature, including its blur behavior, floating control, and calculator disguise. On first launch, the app also clears the obsolete pa_stealth_v1 preference left by older installs.
+2. Added a Widget customization card in Settings:
+   - Neutral dark-red/black theme, original per-widget colors, blue, purple, teal, green, gold and orange.
+   - Show/hide the original PassAura logo inside widgets.
+   - Show details, compact mode, and three text-size presets.
+   - Hide widget statistic numbers behind a lock icon for privacy.
+   - Save and apply the selected style to all PassAura widgets.
+3. All 14 home-screen widget providers now advertise 70dp minimum resize bounds and horizontal/vertical resizing. Their contents collapse on small sizes to avoid clipping.
+4. The original PassAura logo remains available for widgets and launcher identity; no third-party game logo is used for app branding.
+5. Incremented the web service-worker cache so the updated settings code is picked up.
+
+How to use
+- Open PassAura > Settings > Widget customization, choose a theme/options, then press Save.
+- To resize the actual widget: long-press it on the Android home screen and drag its resize handles. The launcher determines the exact available size.
+
+Build note
+The web asset pack was regenerated successfully (pa.dat). An APK was not compiled in this environment because this project copy has no Android SDK configured and its Gradle wrapper JAR is absent. Open the project in AIDE/Android IDE and build there to produce the APK. App version metadata was left unchanged.
+
+
+V3.12.2 cleanup
+- Removed the third-party game emblem from widget art and the selectable app icon list. A compatibility-only launcher alias remains for older installs, but now displays the PassAura logo and is not selectable.
+- Removed the non-functional online feature-center buttons from Settings. The actual security scan, offline transfer, encrypted backup/import and security dashboard remain in their own working sections.
+- Added encrypted secure notes with create, search, view, edit, delete and secure-copy actions.

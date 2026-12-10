@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="finance_widget_description">الدرع المالي: عدد الحسابات والتنبيهات الأمنية فقط دون بيانات مالية حساسة</string>
+    <string name="widget_description">أرقام مركز الأمان في PassAura: المكررة والمخترقة وبدون 2FA والضعيفة</string>
+    <style name="PaWidgetTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="PaWidgetNum">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="PaWidgetLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#E6FFFFFF</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <string name="tile_weak_desc">عدد كلمات المرور الضعيفة فقط، دون أي بيانات دخول</string>
+    <string name="tile_reused_desc">عدد كلمات المرور المكررة فقط</string>
+    <string name="tile_no2fa_desc">عدد الحسابات التي لا تستخدم التحقق بخطوتين</string>
+    <string name="tile_breached_desc">عدد كلمات المرور التي ظهرت في تسريبات (من آخر فحص)</string>
+    <string name="tile_old_desc">عدد كلمات المرور القديمة التي تستحق التغيير</string>
+    <string name="tile_favorites_desc">عدد الحسابات في المفضلة</string>
+    <string name="tile_autofill_desc">حالة الملء التلقائي وزر تفعيله</string>
+    <string name="tile_quickadd_desc">اختصار لإضافة حساب جديد</string>
+    <string name="tile_generator_desc">اختصار لمولّد كلمات المرور</string>
+    <string name="tile_qr_desc">اختصار لماسح QR</string>
+    <string name="tile_quickcopy_desc">نسخ اسم المستخدم أو كلمة المرور بعد مصادقة الجهاز عند تعذر الملء التلقائي</string>
+    <string name="cookie_widget_description">فتح مدير Cookies المشفر في PassAura</string>
+    <string name="vault_widget_description">ملخص الخزنة ودرجة الأمان دون عرض بيانات الدخول</string>
+</resources>

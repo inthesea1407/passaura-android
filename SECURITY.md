@@ -6,7 +6,7 @@ Report it privately through the form on the project site: **https://passaura.ver
 
 Include the app version, the Android version and device, the steps you took, what happened, and the impact you think it has. Please do not open a public issue for a security problem, and do not test against devices or accounts that are not yours.
 
-Accepted reports are handled by the project maintainers and fixed in the next release.
+Accepted reports are handled by the project maintainers and fixed in the next release. We reply to most reports within 14 days, and the fix ships in the next release.
 
 ## How the app handles data
 

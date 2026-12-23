@@ -13,6 +13,8 @@ This repository holds the source of the Android app, version 3.12.
 
 Citation metadata is in [CITATION.cff](CITATION.cff), so GitHub and Zenodo show the same reference.
 
+To check the download yourself: [docs/reproducible-builds.md](docs/reproducible-builds.md) — or run `tools/verify_apk.sh`, which rebuilds the APK and compares it with the published file.
+
 
 ## What is in here
 
@@ -21,7 +23,8 @@ Citation metadata is in [CITATION.cff](CITATION.cff), so GitHub and Zenodo show 
 | `app/` | The Android app: native shell, Autofill service, widgets, quick-settings tiles, crypto and storage layers. |
 | `web_src/` | The user interface: plain HTML/CSS/JS, rendered inside an in-app WebView. This is the source of the screens. |
 | `tools/build_web.py` | Packs `web_src/` into `app/src/main/assets/pa.dat`, the encrypted asset pack the app reads at runtime. |
-| `docs/` | Cryptography notes, threat model and a security audit summary. |
+| `docs/` | Cryptography notes ([CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md), including known gaps), threat model, network behaviour, reproducible-build instructions and a security audit summary. |
+| `tools/verify_apk.sh` | Rebuilds the APK and compares it entry by entry with the published download. |
 | `*.md`, `*.txt` at the root | Development notes for each 3.x round (mostly Arabic). |
 
 ## Features

@@ -24,7 +24,7 @@ This repository holds the source of the Android app, version 3.12.
 - Home-screen widgets (vault summary, security, weak/reused/old passwords, 2FA gaps, financial accounts).
 - Local link checker: imitation-domain detection plus an on-device page analyzer.
 - Quick Settings tiles for copy and quick-save.
-- 200+ interface languages.
+- Interface in Arabic and English, switched in settings. More languages are planned for 3.13.
 
 ## Build
 

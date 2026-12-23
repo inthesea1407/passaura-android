@@ -44,8 +44,7 @@
     <script src="src/js/app-analysis.js" defer></script>
     <script src="src/js/license.js" defer></script>
 <script src="src/js/edition.js" defer></script>
-<script src="src/js/coins.js" defer></script>
-<script src="src/js/ads.js" defer></script>
+<script src="src/js/link-quota.js" defer></script>
 <script src="src/js/edition-picker.js" defer></script>
 <script src="src/js/emergency.js" defer></script>
 <script src="src/js/icons.js" defer></script>
@@ -112,24 +111,12 @@
             <button id="editionPickerClose" class="edition-picker-close" type="button" aria-label="إغلاق" hidden>✕</button>
             <h2 id="epTitle">اختر نسخة PassAura</h2>
             <p id="epSub" class="edition-picker-sub">يمكنك تغيير النسخة لاحقًا من الإعدادات.</p>
-            <button type="button" class="edition-card" data-ed="free"><b id="ep-free-t" class="edition-card-title">مجاني</b><span id="ep-free-d" class="edition-card-desc">بدون أكواد تفعيل. يحتوي التطبيق على إعلانات.</span></button>
-            <button type="button" class="edition-card" data-ed="plus"><b id="ep-plus-t" class="edition-card-title">Plus</b><span id="ep-plus-d" class="edition-card-desc">بدون أكواد تفعيل. بعض الميزات مغلقة.</span></button>
-            <button type="button" class="edition-card" data-ed="premium"><b id="ep-premium-t" class="edition-card-title">بريميوم</b><span id="ep-premium-d" class="edition-card-desc">بكود تفعيل. كل الميزات مفتوحة ولا يحتوي على إعلانات.</span></button>
+            <button type="button" class="edition-card" data-ed="free"><b id="ep-free-t" class="edition-card-title">مجاني</b><span id="ep-free-d" class="edition-card-desc">بدون كود. فحص روابط مرتين يوميًا. تقدر تفتح باقي الميزات مجانًا باختيار Plus.</span></button>
+            <button type="button" class="edition-card" data-ed="plus"><b id="ep-plus-t" class="edition-card-title">Plus</b><span id="ep-plus-d" class="edition-card-desc">مجاني دلوقتي وبدون كود. يفتح متصفح الكوكيز وأدوات المطورين وتغيير الأيقونة وفحص تسريبات كلمات المرور و٥٠ فحص روابط شهريًا.</span></button>
+            <button type="button" class="edition-card" data-ed="premium"><b id="ep-premium-t" class="edition-card-title">بريميوم</b><span id="ep-premium-d" class="edition-card-desc">بكود تفعيل. كل الميزات مفتوحة وفحص الروابط غير محدود.</span></button>
             <p id="epNote" class="edition-picker-note"></p>
         </div>
     </section>
-    <div id="coinSheet" class="coin-sheet" hidden>
-        <div class="coin-sheet-card" role="dialog" aria-modal="true">
-            <button id="coinSheetClose" class="coin-sheet-close" type="button" aria-label="إغلاق">✕</button>
-            <div class="coin-sheet-head"><span class="coin-sheet-icon">🪙</span><div><h3>العملات</h3><p>شاهد إعلانًا لتربح عملات، ثم افتح بها الميزات.</p></div></div>
-            <div class="coin-sheet-balance"><b id="coinSheetBalance">0</b><span>عملة</span></div>
-            <div class="settings-actions"><button id="coinSheetAdBtn" class="settings-btn coin-sheet-ad" type="button"><span>▶️</span><span>شاهد إعلانًا واربح 5 عملات</span><span>›</span></button></div>
-            <p id="coinSheetMsg" class="permission-note"></p>
-            <h4 class="coin-sheet-sub">افتح ميزة بعملاتك</h4>
-            <div id="coinSheetUnlockList" class="settings-actions"></div>
-            <p class="permission-note coin-sheet-privacy">لمنع التلاعب بالعملات، يسجّل التطبيق عنوان IP ومعلومات أساسية عن الجهاز (الطراز، إصدار أندرويد، اللغة).</p>
-        </div>
-    </div>
     <div id="licenseBanner" class="license-banner" hidden>
         <span id="licenseBannerText"></span>
         <button id="licenseBannerBtn" type="button">تفعيل / تغيير الكود</button>
@@ -294,6 +281,16 @@
                 </button>
 
 
+                <!-- Reachable without unlocking: a restore can leave the user outside the vault. -->
+                <button
+                    type="button"
+                    id="safetyCopyLink"
+                    class="safety-link"
+                    hidden
+                >
+                    مش عارف كلمة المرور؟ ارجع لنسخة الأمان
+                </button>
+
                 <!-- Biometric -->
                 <div
                     id="biometricGroup"
@@ -428,7 +425,6 @@
         ================================================== -->
 
         <section class="dashboard-hero premium-hero">
-            <div class="coins-chip-row"><button id="coinsChipBtn" type="button" class="coins-chip" aria-label="العملات"><svg class="coin-mini" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#paGold)" stroke="#c98300" stroke-width="1.4"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#c98300" stroke-width="1.2" opacity=".8"/><path d="M12 8.6v6.8" stroke="#a96d00" stroke-width="1.6" stroke-linecap="round"/></svg><b id="coinsChipBalance">0</b></button></div>
             <div class="premium-topbar">
                 <button id="notifBellBtn" type="button" class="premium-icon-btn" aria-label="الإشعارات">🔔<span id="notifDot" class="premium-notify-dot" style="display:none"></span></button>
                 <div class="premium-brand">
@@ -473,7 +469,7 @@
 
             <div id="homeScoreCard" class="home-score-card"></div>
 
-            <section class="settings-card" id="passAuraTransferCard" style="margin:16px 0;padding:18px;border-radius:18px;background:linear-gradient(135deg,#eaf3ff,#ffffff);border:1px solid #c9dcff;">
+            <section class="settings-card pa-transfer-card" id="passAuraTransferCard">
                 <div class="settings-card-header">
                     <div class="settings-icon">📡</div>
                     <div><h3>PassAura Transfer</h3><p>انقل الملفات وملفات APK مباشرة بين أجهزة أندرويد بدون إنترنت، مع تشفير AES-GCM وعبارة سرية مشتركة.</p></div>
@@ -693,6 +689,7 @@
                 <button id="phishingCheckBtn" class="settings-btn permission-primary" type="button">🔎 افحص الرابط</button>
                 <p id="phishingPrivacyNote" class="permission-note">كل الفحص يتم محليًا: قواعد ذكية + نموذج ذكاء اصطناعي مدمج (اختياري). يقارن الرابط أيضًا بالمواقع المحفوظة في خزنتك لكشف التقليد. النتيجة تقديرية وليست ضمانًا.</p>
                 <p id="phishingEngineStatus" class="permission-note"></p>
+                <p id="linkQuotaNote" class="permission-note"></p>
                 <p id="resourceProtectionStatus" class="permission-note"></p>
                 <div id="phishingCheckResult" class="phishing-result" role="status" aria-live="polite" hidden></div>
                 <label id="phishingDeepRow" class="ss-check" hidden style="margin:8px 0;"><input id="phishingDeepToggle" type="checkbox" checked> فتح الرابط في الخلفية تلقائيًا وتحليل ما يرسله (يرى الموقع عنوان IP الخاص بك)</label>
@@ -775,25 +772,10 @@
                     </p>
                 </div>
 
-                <button id="closeSettingsBtn" class="settings-close-btn" type="button" aria-label="إغلاق الإعدادات">
-                    <span>×</span>
-                    <small>إغلاق</small>
-                </button>
-
             </div>
 
 
             <div class="settings-grid">
-                <div class="settings-card" id="launcherIconSettingsCard" style="margin-bottom:16px;">
-                    <div class="settings-card-header">
-                        <div class="settings-icon">🎨</div>
-                        <div><h3>أيقونة التطبيق</h3><p>غيّر الأيقونة التي تظهر خارج PassAura على شاشة الهاتف، أو ارجع إلى اللوجو الأصلي.</p></div>
-                    </div>
-                    <div class="settings-card-body">
-                        <p>اختر اللوجو الأصلي أو واحدة من 20 أيقونة. قد يحتاج الهاتف لحظات لتحديث الأيقونة على الشاشة الرئيسية.</p>
-                        <button id="chooseLauncherIconBtn" class="primary-btn" type="button">تغيير أيقونة التطبيق</button>
-                    </div>
-                </div>
                 <div class="settings-card" id="travelModeCard" style="margin-bottom:16px;">
                     <div class="settings-card-header">
                         <div class="settings-icon">✈️</div>
@@ -1004,20 +986,6 @@
 <label class="permission-note"><input type="checkbox" data-ff="accountCategory"> الفئة</label>
 <label class="permission-note"><input type="checkbox" data-ff="accountCustomFields"> حقول مخصصة</label>
 </div>
-</div>
-<div class="settings-card coins-card" id="coinsCard" style="margin-bottom:16px;">
-<div class="settings-card-header"><div class="settings-icon">🪙</div><div><h3>العملات</h3><p>اربح عملات بمشاهدة إعلان، واستخدمها لفتح الميزات 24 ساعة.</p></div></div>
-<p class="permission-note">رصيدك: <b id="coinsBalance">0</b> عملة</p>
-<div class="settings-actions">
-<button id="coinsAdBtn" class="settings-btn" type="button"><span>▶️</span><span>شاهد إعلانًا واربح 5 عملات</span><span>›</span></button>
-</div>
-<div id="coinsUnlockList" class="settings-actions"></div>
-<div class="settings-actions" style="margin-top:8px">
-<input id="coinsReqAmount" type="number" min="1" max="100000" inputmode="numeric" placeholder="عدد العملات المطلوبة">
-<input id="coinsReqMsg" type="text" maxlength="300" placeholder="رسالة للمسؤول (اختياري)">
-<button id="coinsReqBtn" class="settings-btn" type="button"><span>📨</span><span>اطلب عملات من المسؤول</span><span>›</span></button>
-</div>
-<p id="coinsMsg" class="permission-note"></p>
 </div>
 
 
@@ -1279,6 +1247,29 @@
                         >
                             <span>🔓</span>
                             <span>استيراد من .pax</span>
+                            <span>›</span>
+                        </button>
+
+                        <button
+                            id="restorePaxBtn"
+                            class="settings-btn danger"
+                            type="button"
+                        >
+                            <span>♻️</span>
+                            <span>استعادة نسخة — تستبدل الخزنة الحالية</span>
+                            <span>›</span>
+                        </button>
+
+                        <p class="restore-hint" id="restorePaxHint">الاستعادة بتمسح حساباتك الحالية وتجيب اللي في النسخة.</p>
+
+                        <button
+                            id="safetyCopiesBtn"
+                            class="settings-btn"
+                            type="button"
+                            hidden
+                        >
+                            <span>🛟</span>
+                            <span>نسخ الأمان: <span id="safetyCopiesCount">0</span></span>
                             <span>›</span>
                         </button>
 

@@ -39,97 +39,22 @@ public final class PassAuraBridge {
         storage = PassAuraStorage.get(activity.getApplicationContext());
     }
 
-    private static final String PKG = "com.inthesea.passaura";
-
-    private ComponentName launcherAlias(int index) {
-        return new ComponentName(activity, PKG + (index == 0 ? ".LauncherIconDefault" : ".LauncherIcon" + index));
-    }
-
-    private int launcherDrawable(int index) {
-        String name = index == 0 ? "ic_passaura_launcher" : "launcher_icon_" + index;
-        return activity.getResources().getIdentifier(name, "drawable", activity.getPackageName());
-    }
-
-    /** Which launcher alias is enabled right now (0 = original logo). */
-    private int currentLauncherIcon() {
-        PackageManager pm = activity.getPackageManager();
-        try {
-            for (int i = 1; i <= 21; i++) {
-                if (pm.getComponentEnabledSetting(launcherAlias(i)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return i == 21 ? 0 : i;
-            }
-        } catch (Exception ignored) { }
-        return 0;
-    }
-
-    /** Show the built-in launcher icon picker with a thumbnail for every icon. */
+    /**
+     * Icon switching was removed: PassAura ships one fixed launcher icon. The method stays so a
+     * page bundled in an older build cannot fail, but it no longer offers a choice.
+     */
     @JavascriptInterface public void showLauncherIconPicker() {
         activity.runOnUiThread(new Runnable() {
             @Override public void run() {
                 try {
-                    final int current = currentLauncherIcon();
-                    final String[] labels = new String[21];
-                    labels[0] = "اللوجو الأصلي";
-                    for (int i = 1; i <= 20; i++) labels[i] = "الأيقونة " + i;
-                    final int pad = (int) (12 * activity.getResources().getDisplayMetrics().density);
-                    final int thumb = (int) (48 * activity.getResources().getDisplayMetrics().density);
-
-                    android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(activity, 0, labels) {
-                        @Override public android.view.View getView(int position, android.view.View convertView, android.view.ViewGroup parent) {
-                            android.widget.LinearLayout row = new android.widget.LinearLayout(activity);
-                            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-                            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-                            row.setPadding(pad, pad / 2, pad, pad / 2);
-                            android.widget.ImageView img = new android.widget.ImageView(activity);
-                            int res = launcherDrawable(position);
-                            if (res != 0) img.setImageResource(res);
-                            img.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-                            row.addView(img, new android.widget.LinearLayout.LayoutParams(thumb, thumb));
-                            android.widget.TextView tv = new android.widget.TextView(activity);
-                            tv.setText(labels[position] + (position == current ? "  " : ""));
-                            tv.setTextSize(16f);
-                            tv.setPadding(pad, 0, pad, 0);
-                            row.addView(tv, new android.widget.LinearLayout.LayoutParams(-2, -2));
-                            return row;
-                        }
-                    };
-
                     new AlertDialog.Builder(activity)
-                        .setTitle("تغيير أيقونة PassAura")
-                        .setAdapter(adapter, new android.content.DialogInterface.OnClickListener() {
-                            @Override public void onClick(android.content.DialogInterface dialog, int which) {
-                                boolean ok = setLauncherIcon(which);
-                                android.widget.Toast.makeText(activity,
-                                    ok ? "تم تغيير الأيقونة. قد يحتاج المشغّل لحظات لتحديثها." : "تعذر تغيير الأيقونة",
-                                    android.widget.Toast.LENGTH_LONG).show();
-                            }
-                        })
-                        .setNegativeButton("إلغاء", null)
-                        .show();
-                } catch (Exception e) {
-                    android.widget.Toast.makeText(activity, "تعذر فتح قائمة الأيقونات", android.widget.Toast.LENGTH_LONG).show();
-                }
+                            .setTitle("أيقونة PassAura")
+                            .setMessage("أيقونة التطبيق بقت واحدة ثابتة. تغيير الأيقونة اتشال.")
+                            .setPositiveButton("تمام", null)
+                            .show();
+                } catch (Exception ignored) { }
             }
         });
-    }
-
-    /**
-     * index 0 restores the original logo; 1..20 select the supported alternate icons.
-     * The new alias is enabled FIRST and the others are disabled afterwards, so the app
-     * never ends up with zero launcher entries (which made the icon vanish on some launchers).
-     */
-    private boolean setLauncherIcon(int index) {
-        if (index < 0 || index > 20) return false;
-        PackageManager pm = activity.getPackageManager();
-        try {
-            pm.setComponentEnabledSetting(launcherAlias(index),
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
-            for (int i = 0; i <= 21; i++) {
-                if (i == index) continue;
-                pm.setComponentEnabledSetting(launcherAlias(i),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-            }
-            return true;
-        } catch (Exception e) { return false; }
     }
 
     /** Opens the native offline transfer center. The page is bundled locally; no remote URL is involved. */
@@ -263,45 +188,15 @@ public final class PassAuraBridge {
         try {
             com.inthesea.passaura.AppIcons.fetchSite(activity, domain, new com.inthesea.passaura.AppIcons.Callback() {
                 @Override public void done(String d, String dataUrl) {
-                    adJs("window.__paIcon&&window.__paIcon(" + JSONObject.quote(d == null ? "" : d) + "," + JSONObject.quote(dataUrl == null ? "" : dataUrl) + ");");
+                    uiJs("window.__paIcon&&window.__paIcon(" + JSONObject.quote(d == null ? "" : d) + "," + JSONObject.quote(dataUrl == null ? "" : dataUrl) + ");");
                 }
             });
         } catch (Throwable ignored) { }
     }
 
-    // ---- ads (Free edition only; the web layer decides when to call these) ----
-    private void adJs(String js) {
+    /** Runs a small JS callback in the page (used by native features that finish in the background). */
+    private void uiJs(String js) {
         try { if (activity instanceof MainActivity) ((MainActivity) activity).runJs(js); } catch (Throwable ignored) { }
-    }
-    @JavascriptInterface public void adsInit() {
-        activity.runOnUiThread(new Runnable() { @Override public void run() {
-            try { com.inthesea.passaura.AdManager.start(activity); } catch (Throwable ignored) { }
-        } });
-    }
-    /** Result goes back to window.__passauraAdResult(ok, reason). */
-    @JavascriptInterface public void showRewardedAd() {
-        activity.runOnUiThread(new Runnable() { @Override public void run() {
-            try {
-                com.inthesea.passaura.AdManager.showRewarded(activity, new com.inthesea.passaura.AdManager.Result() {
-                    @Override public void done(boolean ok, String reason) {
-                        adJs("window.__passauraAdResult&&window.__passauraAdResult(" + ok + "," + JSONObject.quote(reason == null ? "" : reason) + ");");
-                    }
-                });
-            } catch (Throwable t) {
-                adJs("window.__passauraAdResult&&window.__passauraAdResult(false,\"sdk_missing\");");
-            }
-        } });
-    }
-    /** Free edition only (the web layer decides): pin / remove the banner at the top of the app. */
-    @JavascriptInterface public void setBannerVisible(final boolean show) {
-        activity.runOnUiThread(new Runnable() { @Override public void run() {
-            try { com.inthesea.passaura.AdManager.setBannerVisible(activity, show); } catch (Throwable ignored) { }
-        } });
-    }
-    @JavascriptInterface public void showInterstitialAd() {
-        activity.runOnUiThread(new Runnable() { @Override public void run() {
-            try { com.inthesea.passaura.AdManager.showInterstitial(activity); } catch (Throwable ignored) { }
-        } });
     }
 
     // ---- licensing (state is kept encrypted by Android Keystore; logic lives in license.js) ----
@@ -487,6 +382,12 @@ public final class PassAuraBridge {
 
     @JavascriptInterface public boolean saveVault(String payload) {
         return storage.writeVault(payload);
+    }
+
+    /** Only for writes that may legitimately leave the vault empty: erase-all and deleting the last
+     *  account. Everything else goes through saveVault(), which refuses to empty a non-empty vault. */
+    @JavascriptInterface public boolean saveVaultAllowEmpty(String payload) {
+        return storage.writeVault(payload, true);
     }
 
     @JavascriptInterface public boolean deleteVault() {
@@ -757,11 +658,41 @@ public final class PassAuraBridge {
         }
     }
 
+    /** Encrypted backups stay in app-private storage: shared external storage is readable by other apps on Android 10 and below. */
+    private File backupDir() {
+        File dir = new File(activity.getFilesDir(), "backups");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    /** Builds up to 3.12.238 wrote .pax files to getExternalFilesDir("PassAura"); they stay listed and importable. */
+    private File legacyBackupDir() {
+        try {
+            return activity.getExternalFilesDir("PassAura");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Resolves a backup name inside the private or the legacy directory, refusing anything that escapes it. */
+    private File resolveBackup(String fileName) {
+        if (fileName == null || fileName.isEmpty()) return null;
+        File[] dirs = {backupDir(), legacyBackupDir()};
+        for (int i = 0; i < dirs.length; i++) {
+            File dir = dirs[i];
+            if (dir == null) continue;
+            try {
+                File candidate = new File(dir, fileName);
+                if (!candidate.getCanonicalFile().getParentFile().equals(dir.getCanonicalFile())) return null;
+                if (candidate.exists()) return candidate;
+            } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
     @JavascriptInterface public String exportPax(String password) {
         try {
-            File dir = new File(
-                    activity.getExternalFilesDir(null), "PassAura");
-            if (!dir.exists() && !dir.mkdirs()) return "";
+            File dir = backupDir();
 
             File file = new File(
                     dir,
@@ -785,50 +716,213 @@ public final class PassAuraBridge {
     @JavascriptInterface public String listBackups() {
         JSONArray array = new JSONArray();
         try {
-            File dir = new File(
-                    activity.getExternalFilesDir(null), "PassAura");
+            java.util.List<File> found = new java.util.ArrayList<File>();
+            java.util.Set<String> seen = new java.util.HashSet<String>();
+            File[] dirs = {backupDir(), legacyBackupDir()};
+            for (int i = 0; i < dirs.length; i++) {
+                File dir = dirs[i];
+                if (dir == null) continue;
+                File[] files = dir.listFiles(new java.io.FilenameFilter() {
+                    @Override public boolean accept(File d, String name) {
+                        return name != null && name.endsWith(".pax");
+                    }
+                });
+                if (files == null) continue;
+                for (int j = 0; j < files.length; j++) {
+                    if (seen.add(files[j].getName())) found.add(files[j]);
+                }
+            }
 
-            File[] files = dir.listFiles(new java.io.FilenameFilter() {
-                @Override public boolean accept(File d, String name) {
-                    return name != null && name.endsWith(".pax");
+            java.util.Collections.sort(found, new java.util.Comparator<File>() {
+                @Override public int compare(File a, File b) {
+                    long x = b.lastModified(), y = a.lastModified();
+                    return x < y ? -1 : (x == y ? 0 : 1);
                 }
             });
 
-            if (files != null) {
-                Arrays.sort(files, new java.util.Comparator<File>() {
-                    @Override public int compare(File a, File b) {
-                        long x = b.lastModified(), y = a.lastModified();
-                        return x < y ? -1 : (x == y ? 0 : 1);
-                    }
-                });
-
-                for (File file : files) {
-                    JSONObject o = new JSONObject();
-                    o.put("name", file.getName());
-                    o.put("modified", file.lastModified());
-                    o.put("size", file.length());
-                    array.put(o);
-                }
+            for (int i = 0; i < found.size(); i++) {
+                File file = found.get(i);
+                JSONObject o = new JSONObject();
+                o.put("name", file.getName());
+                o.put("modified", file.lastModified());
+                o.put("size", file.length());
+                array.put(o);
             }
         } catch (Exception ignored) {}
 
         return array.toString();
     }
 
+    /** Checks a backup password WITHOUT writing anything, so the screen can tell the user the
+     *  password is wrong at the password step instead of after they typed the confirmation.
+     *  Returns: ok | bad-file | wrong-password | not-a-vault. */
+    @JavascriptInterface public String checkBackup(String fileName, String password) {
+        try {
+            File file = resolveBackup(fileName);
+            if (file == null || !file.exists()) return "bad-file";
+            String json;
+            try {
+                json = PassAuraExport.decrypt(readAll(file), password);
+            } catch (Exception e) {
+                return "wrong-password";
+            }
+            return isVaultJson(json) ? "ok" : "not-a-vault";
+        } catch (Exception e) {
+            return "bad-file";
+        }
+    }
+
+    /** Restores a .pax backup over the current vault. Order matters: decrypt and validate first,
+     *  take a safety copy of the current vault, and only then write. Any failure returns before a
+     *  single byte is written, so a wrong password or a damaged file can never cost the user data.
+     *  Returns: ok:<accounts> | bad-file | wrong-password | not-a-vault | safety-failed | write-failed | verify-failed. */
+    @JavascriptInterface public String restoreFromPax(String fileName, String password) {
+        try {
+            File file = resolveBackup(fileName);
+            if (file == null || !file.exists()) return "bad-file";
+
+            String json;
+            try {
+                json = PassAuraExport.decrypt(readAll(file), password);
+            } catch (Exception e) {
+                return "wrong-password";
+            }
+            if (!isVaultJson(json)) return "not-a-vault";
+
+            String current = storage.readVault();
+            boolean hadCurrent = current != null && current.trim().length() > 2;
+            if (hadCurrent && !writeSafetyCopy(current)) return "safety-failed";
+            // The user confirmed the restore, so an empty backup file means an empty vault: the
+            // "never replace accounts with nothing" guard is lifted here, the safety copy covers it.
+            if (!storage.writeVault(json, true)) return "write-failed";
+            // Read it back from disk, not from the RAM cache: a write that reported success but did not
+            // land would otherwise look fine. A count that does not match puts the old vault back.
+            int expected = vaultAccountCount(json);
+            int actual = readBackAccountCount();
+            if (actual != expected) {
+                if (hadCurrent) storage.writeVault(current, true);
+                storage.clearCache();
+                return "verify-failed";
+            }
+            return "ok:" + actual;
+        } catch (Exception e) {
+            return "write-failed";
+        }
+    }
+
+    /** Names of the pre-restore safety copies, newest first. */
+    @JavascriptInterface public String listSafetyCopies() {
+        JSONArray out = new JSONArray();
+        try {
+            File[] files = backupDir().listFiles(new java.io.FilenameFilter() {
+                @Override public boolean accept(File d, String name) {
+                    return name != null && name.startsWith("pre-restore-") && name.endsWith(".json");
+                }
+            });
+            if (files == null) return out.toString();
+            java.util.List<File> sorted = new java.util.ArrayList<File>(java.util.Arrays.asList(files));
+            java.util.Collections.sort(sorted, new java.util.Comparator<File>() {
+                @Override public int compare(File a, File b) { return b.getName().compareTo(a.getName()); }
+            });
+            for (int i = 0; i < sorted.size() && i < 5; i++) out.put(sorted.get(i).getName());
+        } catch (Exception ignored) { }
+        return out.toString();
+    }
+
+    /** Puts one of the safety copies back - a full replace, verified and rolled back on a mismatch. */
+    @JavascriptInterface public String restoreSafetyCopy(String fileName) {
+        try {
+            if (fileName == null || !fileName.startsWith("pre-restore-") || !fileName.endsWith(".json")) return "bad-file";
+            File dir = backupDir();
+            File file = new File(dir, fileName);
+            if (!file.getCanonicalFile().getParentFile().equals(dir.getCanonicalFile()) || !file.exists()) return "bad-file";
+            String json = new String(readAll(file), java.nio.charset.StandardCharsets.UTF_8);
+            if (!isVaultJson(json)) return "not-a-vault";
+            String current = storage.readVault();
+            boolean hadCurrent = current != null && current.trim().length() > 2;
+            if (hadCurrent && !writeSafetyCopy(current)) return "safety-failed";
+            if (!storage.writeVault(json, true)) return "write-failed";
+            int expected = vaultAccountCount(json);
+            int actual = readBackAccountCount();
+            if (actual != expected) {
+                if (hadCurrent) storage.writeVault(current, true);
+                storage.clearCache();
+                return "verify-failed";
+            }
+            return "ok:" + actual;
+        } catch (Exception e) {
+            return "write-failed";
+        }
+    }
+
+    private static byte[] readAll(File file) throws Exception {
+        try (FileInputStream in = new FileInputStream(file);
+             ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
+            byte[] bytes = new byte[8192];
+            int n;
+            while ((n = in.read(bytes)) != -1) buffer.write(bytes, 0, n);
+            return buffer.toByteArray();
+        }
+    }
+
+    /** A restore target has to look like a vault: records plus the auth record that holds the key salts. */
+    private static boolean isVaultJson(String json) {
+        try {
+            JSONObject root = new JSONObject(json);
+            if (root.optJSONArray("vault") == null) return false;
+            JSONArray settings = root.optJSONArray("settings");
+            if (settings == null) return false;
+            for (int i = 0; i < settings.length(); i++) {
+                JSONObject rec = settings.optJSONObject(i);
+                if (rec != null && "auth_record".equals(rec.optString("key"))) return true;
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Accounts in a vault JSON, or -1 when it cannot be parsed. */
+    private static int vaultAccountCount(String json) {
+        try {
+            JSONArray vault = new JSONObject(json).optJSONArray("vault");
+            return vault == null ? 0 : vault.length();
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    /** Reads the vault back from disk (bypassing the RAM cache) and counts its accounts. -1 = unreadable. */
+    private int readBackAccountCount() {
+        try {
+            storage.clearCache();
+            return vaultAccountCount(storage.readVault());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private boolean writeSafetyCopy(String vaultJson) {
+        try {
+            File dir = backupDir();
+            File target = new File(dir, "pre-restore-" + System.currentTimeMillis() + ".json");
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
+                out.write(vaultJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                out.getFD().sync();
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     @JavascriptInterface public String importPaxPreview(
             String fileName, String password) {
         try {
-            File dir = new File(
-                    activity.getExternalFilesDir(null), "PassAura");
-            File file = new File(dir, fileName);
-
-            // Prevent path traversal from a WebView-controlled file name.
-            if (!file.getCanonicalFile().getParentFile()
-                    .equals(dir.getCanonicalFile())) {
-                return "";
-            }
-
-            if (!file.exists()) return "";
+            // Resolved inside the app's own backup folders; a WebView-controlled name
+            // can never point outside them (path traversal is refused).
+            File file = resolveBackup(fileName);
+            if (file == null || !file.exists()) return "";
 
             byte[] all;
             try (FileInputStream in = new FileInputStream(file);

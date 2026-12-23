@@ -4,7 +4,6 @@
    Primary: #1F51AE
    ========================================================================== */
 
-
 /* ==========================================================================
    1. FONT
    ========================================================================== */
@@ -56,7 +55,6 @@
     font-style: normal;
 }
 
-
 /* ==========================================================================
    2. VARIABLES
    ========================================================================== */
@@ -106,7 +104,6 @@
     --transition:
         180ms ease;
 }
-
 
 /* ==========================================================================
    3. RESET
@@ -159,7 +156,6 @@ button:disabled {
 img {
     max-width: 100%;
 }
-
 
 /* ==========================================================================
    4. BACKGROUND
@@ -237,7 +233,6 @@ img {
 
     background: #5E8FEA;
 }
-
 
 /* ==========================================================================
    5. AUTH
@@ -348,7 +343,6 @@ img {
     letter-spacing: 1.4px;
 }
 
-
 /* ==========================================================================
    6. AUTH CARD
    ========================================================================== */
@@ -407,7 +401,6 @@ img {
     font-size: 12px;
     margin-top: 2px;
 }
-
 
 /* ==========================================================================
    7. INPUTS
@@ -483,7 +476,6 @@ html[dir="ltr"] .input-icon {
 .input-wrapper input::placeholder {
     color: #A8B2C1;
 }
-
 
 /* ==========================================================================
    8. BUTTONS
@@ -562,7 +554,6 @@ html[dir="ltr"] .input-icon {
     transform: translateY(-1px);
 }
 
-
 /* ==========================================================================
    9. BIOMETRIC
    ========================================================================== */
@@ -598,7 +589,6 @@ html[dir="ltr"] .input-icon {
     justify-content: center;
     gap: 8px;
 }
-
 
 /* ==========================================================================
    10. AUTH SECURITY INFO
@@ -639,7 +629,6 @@ html[dir="ltr"] .input-icon {
 
     font-size: 10px;
 }
-
 
 /* ==========================================================================
    11. MAIN APP
@@ -785,7 +774,6 @@ html[dir="ltr"] .input-icon {
     background: var(--danger-soft);
 }
 
-
 /* ==========================================================================
    12. APP SHELL
    ========================================================================== */
@@ -797,7 +785,6 @@ html[dir="ltr"] .input-icon {
 
     padding: 30px 0 50px;
 }
-
 
 /* ==========================================================================
    13. HERO
@@ -936,7 +923,6 @@ html[dir="ltr"] .input-icon {
     transform: rotate(4deg);
 }
 
-
 /* ==========================================================================
    14. STATS
    ========================================================================== */
@@ -1021,7 +1007,6 @@ html[dir="ltr"] .input-icon {
     font-weight: 600;
 }
 
-
 /* ==========================================================================
    15. NAVIGATION
    ========================================================================== */
@@ -1093,7 +1078,6 @@ html[dir="ltr"] .input-icon {
         0 5px 14px rgba(31, 81, 174, .2);
 }
 
-
 /* ==========================================================================
    16. TABS
    ========================================================================== */
@@ -1120,7 +1104,6 @@ html[dir="ltr"] .input-icon {
         transform: translateY(0);
     }
 }
-
 
 /* ==========================================================================
    17. SECTION HEADER
@@ -1159,7 +1142,6 @@ html[dir="ltr"] .input-icon {
 
     font-size: 11px;
 }
-
 
 /* ==========================================================================
    18. TOOLBAR
@@ -1237,7 +1219,6 @@ html[dir="ltr"] .input-icon {
 
     cursor: pointer;
 }
-
 
 /* ==========================================================================
    19. ACCOUNTS
@@ -1399,7 +1380,6 @@ html[dir="ltr"] .input-icon {
     background: var(--danger-soft);
 }
 
-
 /* ==========================================================================
    20. EMPTY / LOADING
    ========================================================================== */
@@ -1447,7 +1427,6 @@ html[dir="ltr"] .input-icon {
     }
 }
 
-
 /* ==========================================================================
    21. SECURITY
    ========================================================================== */
@@ -1488,7 +1467,6 @@ html[dir="ltr"] .input-icon {
 
     background: var(--success-soft);
 }
-
 
 /* ==========================================================================
    21.5 SECURITY OVERVIEW
@@ -1606,7 +1584,6 @@ html[dir="ltr"] .input-icon {
 
     font-size: 9px;
 }
-
 
 /* ==========================================================================
    23. SETTINGS
@@ -1764,7 +1741,6 @@ html[dir="ltr"] .input-icon {
     font-size: 9px;
 }
 
-
 /* ==========================================================================
    24. SWITCH
    ========================================================================== */
@@ -1823,7 +1799,6 @@ html[dir="ltr"] .input-icon {
     transform: translateX(-21px);
 }
 
-
 /* ==========================================================================
    25. DANGER
    ========================================================================== */
@@ -1855,7 +1830,6 @@ html[dir="ltr"] .input-icon {
 
     transform: translateY(-1px);
 }
-
 
 /* ==========================================================================
    26. MODALS
@@ -1971,7 +1945,6 @@ html[dir="ltr"] .input-icon {
     border-color: #FECACA;
 }
 
-
 /* ==========================================================================
    27. FORM GRID
    ========================================================================== */
@@ -1995,7 +1968,6 @@ html[dir="ltr"] .input-icon {
     font-size: 9px;
     font-weight: 400;
 }
-
 
 /* ==========================================================================
    28. PASSWORD STRENGTH
@@ -2089,7 +2061,6 @@ html[dir="ltr"] .input-icon {
     font-weight: 800;
 }
 
-
 /* ==========================================================================
    29. FAVORITE
    ========================================================================== */
@@ -2136,7 +2107,6 @@ html[dir="ltr"] .input-icon {
     background: #FFF8E7;
 }
 
-
 /* ==========================================================================
    30. MODAL ACTIONS
    ========================================================================== */
@@ -2154,7 +2124,6 @@ html[dir="ltr"] .input-icon {
 .modal-actions .secondary-btn {
     min-width: 150px;
 }
-
 
 /* ==========================================================================
    31. GENERATOR
@@ -2304,7 +2273,6 @@ html[dir="ltr"] .input-icon {
     font-weight: 900;
 }
 
-
 /* ==========================================================================
    32. TOAST
    ========================================================================== */
@@ -2382,7 +2350,6 @@ html[dir="ltr"] .input-icon {
     font-weight: 700;
 }
 
-
 /* ==========================================================================
    33. FOOTER
    ========================================================================== */
@@ -2415,7 +2382,6 @@ html[dir="ltr"] .input-icon {
     color: var(--text-secondary);
 }
 
-
 /* ==========================================================================
    34. SCROLLBAR
    ========================================================================== */
@@ -2439,7 +2405,6 @@ html[dir="ltr"] .input-icon {
     background: #94A3B8;
 }
 
-
 /* ==========================================================================
    35. SELECTION
    ========================================================================== */
@@ -2449,7 +2414,6 @@ html[dir="ltr"] .input-icon {
 
     background: var(--primary);
 }
-
 
 /* ==========================================================================
    36. RESPONSIVE
@@ -2498,148 +2462,88 @@ html[dir="ltr"] .input-icon {
     }
 }
 
-
-@media (max-width: 600px) {
-
-    .auth-screen {
+@media (max-width: 600px) {.auth-screen{
         padding: 20px 13px;
-    }
-
-    .auth-card {
+    }.auth-card{
         padding: 22px 17px;
 
         border-radius: 21px;
-    }
-
-    .brand-logo {
+    }.brand-logo{
         width: 72px;
         height: 72px;
 
         border-radius: 20px;
-    }
-
-    .brand-logo img {
+    }.brand-logo img{
         width: 57px;
         height: 57px;
-    }
-
-    .brand-area h1 {
+    }.brand-area h1{
         font-size: 27px;
-    }
-
-    .header-status .vault-status span:last-child {
+    }.header-status .vault-status span:last-child{
         display: none;
-    }
-
-    .dashboard-hero {
+    }.dashboard-hero{
         padding: 24px 20px;
-    }
-
-    .hero-shield {
+    }.hero-shield{
         display: none;
-    }
-
-    .stats-grid {
+    }.stats-grid{
         grid-template-columns: 1fr;
-    }
-
-    .section-header {
+    }.section-header{
         align-items: stretch;
 
         flex-direction: column;
-    }
-
-    .section-header .primary-btn {
+    }.section-header .primary-btn{
         width: 100%;
-    }
-
-    .toolbar {
+    }.toolbar{
         flex-direction: column;
-    }
-
-    .sort-select {
+    }.sort-select{
         width: 100%;
-    }
-
-    .account-item {
+    }.account-item{
         align-items: flex-start;
 
         flex-direction: column;
-    }
-
-    .account-actions {
+    }.account-actions{
         width: 100%;
 
         justify-content: flex-end;
-    }
-
-    .form-grid {
+    }.form-grid{
         grid-template-columns: 1fr;
-    }
-
-    .full-width {
+    }.full-width{
         grid-column: auto;
-    }
-
-    .modal {
+    }.modal{
         padding: 10px;
-    }
-
-    .modal-card {
+    }.modal-card{
         max-height: calc(100vh - 20px);
 
         padding: 19px;
 
         border-radius: 19px;
-    }
-
-    .modal-actions {
+    }.modal-actions{
         flex-direction: column-reverse;
-    }
-
-    .modal-actions .primary-btn,
-    .modal-actions .secondary-btn {
+    }.modal-actions .primary-btn, .modal-actions .secondary-btn{
         width: 100%;
-    }
-
-    .generator-options {
+    }.generator-options{
         grid-template-columns: 1fr;
-    }
-
-    .app-footer {
+    }.app-footer{
         flex-direction: column;
 
         text-align: center;
-    }
-
-    .app-footer > div:first-child {
+    }.app-footer > div:first-child{
         justify-content: center;
     }
 }
 
-
-@media (max-width: 400px) {
-
-    .main-navigation {
+@media (max-width: 400px) {.main-navigation{
         margin-left: -1px;
         margin-right: -1px;
-    }
-
-    .nav-tab {
+    }.nav-tab{
         min-width: 95px;
 
         font-size: 10px;
-    }
-
-    .dashboard-hero h1 {
+    }.dashboard-hero h1{
         font-size: 25px;
-    }
-
-    .account-detail {
+    }.account-detail{
         max-width: 230px;
     }
 }
-
 
 /* ==========================================================================
    37. REDUCED MOTION
@@ -2674,8 +2578,6 @@ html[dir="ltr"] .input-icon {
 .integration-points { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .integration-points span { padding: 5px 7px; border-radius: 999px; background: var(--blue-light); color: var(--primary); font-size: 8px; font-weight: 800; }
 
-
-
 /* Modern password-manager feature center */
 .feature-center-card { grid-column: 1 / -1; }
 .network-status { display:flex; align-items:center; gap:8px; padding:9px 11px; margin:10px 0; border:1px solid var(--border-color, rgba(255,255,255,.08)); border-radius:12px; background:var(--surface-2, rgba(255,255,255,.03)); font-size:11px; }
@@ -2688,7 +2590,7 @@ html[dir="ltr"] .input-icon {
 .feature-item strong { display:block; font-size:11px; }
 .feature-item p { margin:4px 0 0; color:var(--text-secondary); font-size:9px; line-height:1.55; }
 .feature-local-badge { white-space:nowrap; padding:5px 7px; border-radius:999px; background:rgba(16,185,129,.1); color:#059669; font-size:8px; font-weight:800; }
-@media (max-width: 760px) { .feature-grid { grid-template-columns:1fr; } .feature-item { grid-template-columns:auto 1fr; } .feature-item .mini-action-btn, .feature-local-badge { grid-column:2; justify-self:start; } }
+@media (max-width: 760px) {.feature-grid{ grid-template-columns:1fr; }.feature-item{ grid-template-columns:auto 1fr; }.feature-item .mini-action-btn, .feature-local-badge{ grid-column:2; justify-self:start; } }
 
 /* ========================================================================
    Identity / portability center (V1.0.13)
@@ -2700,8 +2602,7 @@ html[dir="ltr"] .input-icon {
 .identity-item strong { display:block; margin-bottom:4px; }
 .identity-item p { margin:0; font-size:12px; line-height:1.55; opacity:.72; }
 .identity-note { margin-top:14px; padding:12px 14px; border-radius:12px; background:rgba(31,81,174,.12); border:1px solid rgba(31,81,174,.28); font-size:12px; line-height:1.6; }
-@media (max-width:760px){ .identity-grid { grid-template-columns:1fr; } .identity-item { grid-template-columns:auto 1fr; } .identity-item .mini-action-btn, .identity-item .feature-local-badge { grid-column:2; justify-self:start; } }
-
+@media (max-width:760px){.identity-grid{ grid-template-columns:1fr; }.identity-item{ grid-template-columns:auto 1fr; }.identity-item .mini-action-btn, .identity-item .feature-local-badge{ grid-column:2; justify-self:start; } }
 
 /* ================================================================
    PassAura V2 visual refresh — reference-style vault
@@ -2747,25 +2648,19 @@ body { background: linear-gradient(180deg,#2f63c9 0 245px,#eaf3ff 410px,#f7faff 
 .account-actions-hidden { display:none; gap:4px; }
 .account-item.actions-open .account-actions-hidden { display:flex; }
 .account-item.actions-open .account-chevron { display:none; }
+/* One tap anywhere on an account card opens it: only real controls inside the card catch taps,
+   so the empty part of the actions row and the chevron fall through to the card. */
+.account-actions { pointer-events: none; }
+.account-actions button, .account-actions a, .account-actions input, .account-actions select { pointer-events: auto; }
+.account-chevron { pointer-events: none; }
 .btn-more { font-size:22px; border:0; background:transparent; }
 .action-btn { border-radius:12px; }
 .primary-btn { background:linear-gradient(135deg,#2f63c9,#2051b0); border-radius:17px; box-shadow:0 8px 20px rgba(40,88,180,.22); }
 /* floating add button like the reference */
 #openAddModalBtn { position:fixed; z-index:30; right:22px; bottom:82px; width:58px; height:58px; padding:0; border-radius:50%; font-size:0; box-shadow:0 12px 28px rgba(28,75,160,.28); }
 #openAddModalBtn span { font-size:30px; }
-@media (max-width:640px){
-  .app-shell { padding-inline:10px; }
-  .dashboard-hero { margin-inline:-10px; padding-inline:18px; }
-  .dashboard-hero h1 { font-size:23px; }
-  .hero-shield { display:none; }
-  .main-navigation { border-radius:19px; }
-  .nav-tab { min-width:96px; font-size:11px; }
-  .toolbar { flex-direction:column; }
-  .account-item { border-radius:19px; }
-  .platform-icon { width:44px; height:44px; }
-  .account-detail { margin-right:55px; }
+@media (max-width:640px){.app-shell{ padding-inline:10px; }.dashboard-hero{ margin-inline:-10px; padding-inline:18px; }.dashboard-hero h1{ font-size:23px; }.hero-shield{ display:none; }.main-navigation{ border-radius:19px; }.nav-tab{ min-width:96px; font-size:11px; }.toolbar{ flex-direction:column; }.account-item{ border-radius:19px; }.platform-icon{ width:44px; height:44px; }.account-detail{ margin-right:55px; }
 }
-
 
 .vault-topbar { display:flex; align-items:center; justify-content:space-between; position:relative; z-index:3; margin-bottom:10px; }
 .vault-brand { display:flex; align-items:center; gap:9px; direction:ltr; }
@@ -2781,11 +2676,7 @@ body { background: linear-gradient(180deg,#2f63c9 0 245px,#eaf3ff 410px,#f7faff 
 .vault-chip span { margin-inline-start:5px; color:#71829d; }
 .vault-chip.active { background:#2f63c9; color:#fff; border-color:#2f63c9; box-shadow:0 7px 18px rgba(47,99,201,.20); }
 .vault-chip.active span { color:#fff; }
-@media (max-width:760px){
-  .main-navigation { position:fixed; left:0; right:0; bottom:0; z-index:50; margin:0; border-radius:26px 26px 0 0; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); justify-content:space-around; box-shadow:0 -8px 30px rgba(35,70,125,.15); }
-  .nav-tab { min-width:0; flex:1; padding:8px 5px; }
-  .app-shell { padding-bottom:115px; }
-  .dashboard-hero { padding-top:17px; }
+@media (max-width:760px){.main-navigation{ position:fixed; left:0; right:0; bottom:0; z-index:50; margin:0; border-radius:26px 26px 0 0; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); justify-content:space-around; box-shadow:0 -8px 30px rgba(35,70,125,.15); }.nav-tab{ min-width:0; flex:1; padding:8px 5px; }.app-shell{ padding-bottom:115px; }.dashboard-hero{ padding-top:17px; }
 }
 
 /* ==========================================================================\
@@ -2937,46 +2828,7 @@ html.dark .premium-bottom-nav .nav-tab.active { background:#172c50 !important; }
 html.dark .premium-search-shell input, html.dark .platform-name, html.dark .home-welcome-row h1, html.dark .panel-heading h3, html.dark .score-card-copy h2, html.dark .score-ring-large span, html.dark .privacy-grid strong, html.dark .generator-mode-grid h3 { color:#f2f6ff !important; }
 html.dark .home-recent-item,html.dark .home-action-row,html.dark .privacy-grid>div,html.dark .score-mini-grid div,html.dark .vault-chip:not(.active),html.dark #vaultTab .sort-select { background:#15233d !important; }
 html.dark .home-recent-icon,html.dark .platform-icon { background:#f8fbff !important; }
-@media (max-width:760px) {
-  .app-shell { padding-inline:10px !important; }
-  .premium-hero { margin-inline:-10px !important; padding:15px 15px 22px !important; border-radius:0 0 27px 27px !important; }
-  .premium-brand strong { font-size:25px; }
-  .premium-brand span { font-size:11px; }
-  .premium-logo-wrap { width:55px; height:55px; }
-  .premium-logo-wrap img { width:49px; height:49px; }
-  .premium-icon-btn,.premium-mode-btn,.premium-lang-btn { min-width:42px; height:42px; border-radius:15px; }
-  .premium-lang-btn { padding:0 10px; }
-  .premium-search-shell { height:62px; border-radius:19px; margin-top:16px; }
-  .premium-search-shell kbd { display:none; }
-  .premium-bottom-nav { width:calc(100% - 12px); bottom:6px; border-radius:24px !important; }
-  .premium-bottom-nav .nav-tab { min-height:57px; font-size:10px; border-radius:16px !important; }
-  .premium-bottom-nav .nav-tab .nav-icon { font-size:21px; }
-  .home-welcome-row h1 { font-size:22px; }
-  .home-welcome-row p { font-size:11px; }
-  .security-orb { width:68px; height:68px; }
-  .home-score-card { grid-template-columns:92px 1fr; gap:14px; padding:15px; border-radius:22px; }
-  .score-ring-large { width:88px; height:88px; }
-  .score-ring-large::after { inset:8px; }
-  .score-ring-large span { font-size:23px; }
-  .score-ring-large small { margin-top:24px; }
-  .score-card-copy h2 { font-size:16px; }
-  .score-card-copy p { font-size:10px; }
-  .score-mini-grid { grid-column:1 / -1; grid-template-columns:repeat(4,1fr); min-width:0; }
-  .score-mini-grid div { padding:7px 3px; }
-  .score-mini-grid strong { font-size:16px; }
-  .quick-actions-grid { grid-template-columns:repeat(3,1fr); }
-  .quick-action-card { min-height:91px; }
-  .home-grid-two,.generator-mode-grid { grid-template-columns:1fr; }
-  .privacy-grid { grid-template-columns:repeat(2,1fr); }
-  .privacy-grid > div:last-child { grid-column:1 / -1; }
-  .generator-feature-card { grid-template-columns:58px 1fr; padding:16px; }
-  .generator-feature-card .primary-btn { grid-column:1 / -1; width:100%; }
-  .generator-hero-icon { width:56px; height:56px; }
-  .account-item { min-height:86px !important; padding:11px 12px !important; }
-  .platform-icon { width:50px !important; height:50px !important; }
-  .brand-logo-img { width:33px !important; height:33px !important; }
-  .platform-name { font-size:15px !important; }
-  .account-detail { font-size:11px !important; }
+@media (max-width:760px) {.app-shell{ padding-inline:10px !important; }.premium-hero{ margin-inline:-10px !important; padding:15px 15px 22px !important; border-radius:0 0 27px 27px !important; }.premium-brand strong{ font-size:25px; }.premium-brand span{ font-size:11px; }.premium-logo-wrap{ width:55px; height:55px; }.premium-logo-wrap img{ width:49px; height:49px; }.premium-icon-btn, .premium-mode-btn, .premium-lang-btn{ min-width:42px; height:42px; border-radius:15px; }.premium-lang-btn{ padding:0 10px; }.premium-search-shell{ height:62px; border-radius:19px; margin-top:16px; }.premium-search-shell kbd{ display:none; }.premium-bottom-nav{ width:calc(100% - 12px); bottom:6px; border-radius:24px !important; }.premium-bottom-nav .nav-tab{ min-height:57px; font-size:10px; border-radius:16px !important; }.premium-bottom-nav .nav-tab .nav-icon{ font-size:21px; }.home-welcome-row h1{ font-size:22px; }.home-welcome-row p{ font-size:11px; }.security-orb{ width:68px; height:68px; }.home-score-card{ grid-template-columns:92px 1fr; gap:14px; padding:15px; border-radius:22px; }.score-ring-large{ width:88px; height:88px; }.score-ring-large::after{ inset:8px; }.score-ring-large span{ font-size:23px; }.score-ring-large small{ margin-top:24px; }.score-card-copy h2{ font-size:16px; }.score-card-copy p{ font-size:10px; }.score-mini-grid{ grid-column:1 / -1; grid-template-columns:repeat(4,1fr); min-width:0; }.score-mini-grid div{ padding:7px 3px; }.score-mini-grid strong{ font-size:16px; }.quick-actions-grid{ grid-template-columns:repeat(3,1fr); }.quick-action-card{ min-height:91px; }.home-grid-two, .generator-mode-grid{ grid-template-columns:1fr; }.privacy-grid{ grid-template-columns:repeat(2,1fr); }.privacy-grid > div:last-child{ grid-column:1 / -1; }.generator-feature-card{ grid-template-columns:58px 1fr; padding:16px; }.generator-feature-card .primary-btn{ grid-column:1 / -1; width:100%; }.generator-hero-icon{ width:56px; height:56px; }.account-item{ min-height:86px !important; padding:11px 12px !important; }.platform-icon{ width:50px !important; height:50px !important; }.brand-logo-img{ width:33px !important; height:33px !important; }.platform-name{ font-size:15px !important; }.account-detail{ font-size:11px !important; }
 }
 
 /* =========================================================
@@ -3153,10 +3005,7 @@ html.dark .premium-bottom-nav {
   background: rgba(13,25,48,.70) !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .liquid-glass,
-  .liquid-glass::before,
-  .liquid-glass::after { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {.liquid-glass, .liquid-glass::before, .liquid-glass::after{ transition: none !important; }
 }
 
 /* ==========================================================================\n   PASSAURA 2.21 — SETTINGS + ANDROID AUTOFILL AUTHORIZATION\n   ========================================================================== */
@@ -3169,24 +3018,6 @@ html.dark .premium-bottom-nav {
   border-radius:26px 26px 0 0 !important;
   padding:8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
 }
-
-.settings-close-btn {
-  flex:0 0 auto;
-  min-width:68px;
-  min-height:48px;
-  border:1px solid rgba(90,125,185,.16);
-  border-radius:16px;
-  background:rgba(255,255,255,.72);
-  color:#31598f;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  cursor:pointer;
-  box-shadow:0 7px 20px rgba(35,70,125,.10), inset 0 1px 0 rgba(255,255,255,.8);
-}
-.settings-close-btn span { font-size:27px; line-height:1; }
-.settings-close-btn small { font-size:10px; font-weight:800; }
 
 .android-permission-card {
   grid-column:1 / -1;
@@ -3234,19 +3065,12 @@ body.settings-fullscreen #settingsTab .section-header {
 }
 body.settings-fullscreen #settingsTab .settings-grid { grid-template-columns:minmax(0,1fr) !important; max-width:1100px; margin:0 auto; }
 body.settings-fullscreen #settingsTab .settings-card { border-radius:24px; }
-
-html.dark .settings-close-btn { background:rgba(18,30,53,.82); color:#dce9ff; border-color:rgba(157,184,231,.16); }
 html.dark .android-permission-card { background:linear-gradient(135deg,rgba(18,43,78,.96),rgba(18,30,53,.96)); }
 html.dark .permission-state { background:rgba(18,30,53,.70); }
 html.dark .permission-note { color:#a8b9d3; background:rgba(80,130,220,.10); }
 
-@media (max-width:760px) {
-  .main-navigation.premium-bottom-nav { width:100% !important; bottom:0 !important; border-radius:25px 25px 0 0 !important; }
-  .android-permission-status { grid-template-columns:1fr; }
-  body.settings-fullscreen #settingsTab { padding:8px 12px calc(24px + env(safe-area-inset-bottom)) !important; }
-  body.settings-fullscreen #settingsTab .section-header { padding-top:calc(8px + env(safe-area-inset-top)); }
+@media (max-width:760px) {.main-navigation.premium-bottom-nav{ width:100% !important; bottom:0 !important; border-radius:25px 25px 0 0 !important; }.android-permission-status{ grid-template-columns:1fr; }body.settings-fullscreen #settingsTab{ padding:8px 12px calc(120px + env(safe-area-inset-bottom)) !important; }body.settings-fullscreen #settingsTab .section-header{ padding-top:calc(8px + env(safe-area-inset-top)); }
 }
-
 
 /* ==========================================================================
    PASSAURA 2.22 — iOS "Liquid Glass" + bottom navigation + bottom sheets
@@ -3401,25 +3225,19 @@ body.settings-fullscreen .app-shell { padding-bottom: 0 !important; }
 }
 html.dark .modal-card { background: rgba(22,32,54,.78) !important; box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 .5px rgba(170,200,255,.22) !important; }
 
-@media (max-width: 760px) {
-  .modal { align-items: flex-end !important; padding: 0 !important; }
-  .modal-card {
+@media (max-width: 760px) {.modal{ align-items: flex-end !important; padding: 0 !important; }.modal-card{
     width: 100% !important; max-height: 90vh !important;
     border-radius: 32px 32px 0 0 !important;
     padding: 30px 20px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
     animation: iosSheetUp .45s var(--ios-ease) both !important;
-  }
-  .modal-card::before {                      /* grabber */
+  }.modal-card::before{                      /* grabber */
     content: ""; position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
     width: 40px; height: 5px; border-radius: 3px; background: rgba(110,125,155,.38);
-  }
-  html body nav.main-navigation.premium-bottom-nav { width: calc(100% - 20px) !important; bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
-  html body nav.premium-bottom-nav .nav-tab { font-size: 10px !important; }
+  }html body nav.main-navigation.premium-bottom-nav{ width: calc(100% - 20px) !important; bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }html body nav.premium-bottom-nav .nav-tab{ font-size: 10px !important; }
 }
 @keyframes iosSheetUp { from { transform: translateY(100%); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) {
-  nav.premium-bottom-nav > .nav-lens, html body nav.premium-bottom-nav .nav-tab, .modal-card { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {nav.premium-bottom-nav > .nav-lens, html body nav.premium-bottom-nav .nav-tab, .modal-card{ transition: none !important; animation: none !important; }
 }
 
 /* Primary buttons keep a solid tint so white labels stay readable on glass */
@@ -3428,7 +3246,6 @@ html.dark .modal-card { background: rgba(22,32,54,.78) !important; box-shadow: 0
   color: #fff !important;
   border-color: rgba(255,255,255,.35) !important;
 }
-
 
 /* Temporary AI phishing URL checker */
 .phishing-check-card{margin-top:18px;display:flex;flex-direction:column;gap:12px}.phishing-check-heading{display:flex;align-items:center;gap:12px}.phishing-check-heading h3{margin:0 0 5px}.phishing-check-heading p{margin:0;opacity:.78;font-size:.9rem}.phishing-check-icon{font-size:1.8rem}.phishing-check-card input{width:100%;box-sizing:border-box;direction:ltr;text-align:left;padding:13px;border-radius:12px;border:1px solid var(--border-color,rgba(127,127,127,.3));background:var(--card-bg,transparent);color:inherit}.phishing-result{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:12px;line-height:1.7;border:1px solid rgba(127,127,127,.3)}.phishing-result[hidden]{display:none}.phishing-low{border-color:#16a34a;background:rgba(22,163,74,.08)}.phishing-medium{border-color:#d97706;background:rgba(217,119,6,.09)}.phishing-high,.phishing-risk{border-color:#dc2626;background:rgba(220,38,38,.09)}.phishing-unknown,.phishing-pending{border-color:#64748b;background:rgba(100,116,139,.08)}
@@ -3460,7 +3277,6 @@ html[data-perf="mid"] .privacy-grid > div{
 }
 html[data-perf="low"] .account-item,
 html[data-perf="mid"] .account-item{content-visibility:auto;contain-intrinsic-size:auto 88px}
-
 
 /* ======================================================================
    PASSAURA UI POLISH — clear sections, readable text, consistent surfaces
@@ -3675,15 +3491,7 @@ html.dark #phishingUrlInput::placeholder { color: #bdc9dc !important; }
 html.dark .settings-card-header p,
 html.dark .permission-state p { color: #bdc9dc !important; opacity: 1 !important; }
 
-@media (max-width: 760px) {
-  .quick-actions-section { padding: 14px; border-radius: 22px; }
-  .home-section-heading h2 { font-size: 16px; }
-  .home-section-heading p { font-size: 11px; }
-  .home-section-mark { width: 38px; height: 38px; flex-basis: 38px; }
-  .premium-panel { padding: 15px !important; }
-  .privacy-grid > div { min-height: 78px; justify-content: center; }
-  .privacy-grid strong { font-size: 11px !important; }
-  .privacy-grid small { font-size: 9px !important; }
+@media (max-width: 760px) {.quick-actions-section{ padding: 14px; border-radius: 22px; }.home-section-heading h2{ font-size: 16px; }.home-section-heading p{ font-size: 11px; }.home-section-mark{ width: 38px; height: 38px; flex-basis: 38px; }.premium-panel{ padding: 15px !important; }.privacy-grid > div{ min-height: 78px; justify-content: center; }.privacy-grid strong{ font-size: 11px !important; }.privacy-grid small{ font-size: 9px !important; }
 }
 
 /* Fine contrast fixes for accent surfaces and severity states. */
@@ -3812,13 +3620,8 @@ html.dark .advanced-account-fields select,
 html.dark .advanced-account-fields textarea,
 html.dark .passphrase-box select,
 html.dark .csv-guide-select { background: var(--surface, #151b28); color: var(--text, #eef3ff); border-color: var(--border, #30394b); }
-@media (min-width: 560px) {
-    .passphrase-box { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-    .passphrase-box > strong { grid-column: 1 / -1; }
-    .passphrase-box .secondary-btn { width: auto; }
+@media (min-width: 560px) {.passphrase-box{ grid-template-columns: minmax(0, 1fr) auto; align-items: center; }.passphrase-box > strong{ grid-column: 1 / -1; }.passphrase-box .secondary-btn{ width: auto; }
 }
-
-
 
 /* Competitor pricing and user feedback center */
 .competitor-price-list { display: grid; gap: 10px; margin-top: 12px; }
@@ -3849,9 +3652,17 @@ html.dark .csv-guide-select { background: var(--surface, #151b28); color: var(--
 .feedback-submit-btn { width: 100%; margin-top: 7px; }
 html.dark .competitor-price-item, html.dark .feedback-choice, html.dark .feedback-form-panel { background: var(--surface, #151b28); border-color: var(--border, #30394b); }
 html.dark .feedback-form input, html.dark .feedback-form select, html.dark .feedback-form textarea, html.dark .feedback-close-btn { background: #101521; color: #eef3ff; border-color: #30394b; }
-@media (max-width: 420px) { .feedback-choice-grid { grid-template-columns: minmax(0,1fr); } .competitor-price-item { grid-template-columns: minmax(0,1fr); } .competitor-price { text-align: start; } }
+@media (max-width: 420px) {.feedback-choice-grid{ grid-template-columns: minmax(0,1fr); }.competitor-price-item{ grid-template-columns: minmax(0,1fr); }.competitor-price{ text-align: start; } }
 
 /* ===== Settings: sections as full screens (V3.7) ===== */
+/* Transfer card: layout only. Its colours come from the themed .settings-card rule, which used to be
+   overridden by hard-coded light colours written inline on the element itself. */
+.pa-transfer-card {
+  margin: 16px 0;
+  padding: 18px;
+  border-radius: 18px;
+}
+
 #settingsTab .sp-menu-list { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 110px; }
 #settingsTab .sp-row {
     width: 100%; display: grid; grid-template-columns: 46px 1fr 20px; align-items: center; gap: 12px;
@@ -3892,7 +3703,6 @@ html.dark .feedback-form input, html.dark .feedback-form select, html.dark .feed
 #settingsTab .sp-title { font-size: 17px; font-weight: 800; flex: 1; min-width: 0; }
 #settingsTab.sp-page .sp-card.sp-open { border-radius: 18px; padding-bottom: 28px; margin-bottom: 110px; }
 
-
 /* ---- activation / export-only mode ---- */
 .license-gate { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px;
   background: radial-gradient(circle at 15% 10%, rgba(122,215,255,.55), transparent 45%), radial-gradient(circle at 90% 90%, rgba(179,140,255,.45), transparent 45%), linear-gradient(135deg, #081a40, #1b4fb0 55%, #2a8fc4); }
@@ -3921,7 +3731,6 @@ body.license-limited { padding-top: 44px; }
 body.license-limited #openAddModalBtn, body.license-limited #csvImportBtn, body.license-limited #importBtnTrigger,
 body.license-limited #importPaxBtn, body.license-limited #importSyncBtn, body.license-limited #secureTransferImportBtn { display: none !important; }
 
-
 /* ================= Fixes from device screenshots ================= */
 /* Home orb: liquid glass replaced its blue background, so the white numbers vanished. Keep it blue. */
 .security-orb, .security-orb.liquid-glass { background: linear-gradient(145deg, #1f5fc8, #5b8de8) !important; color: #fff !important; }
@@ -3939,7 +3748,7 @@ body.license-limited #importPaxBtn, body.license-limited #importSyncBtn, body.li
 .score-ring-large small { margin: 0 !important; font-size: 11px; line-height: 1; color: #5b6b86; }
 .score-ring-large.good { --ring: #16a36a; } .score-ring-large.medium { --ring: #e08a1e; } .score-ring-large.low { --ring: #d64545; }
 html.dark .score-ring-large span { color: #e8f0ff; } html.dark .score-ring-large small { color: #a9b8d6; }
-@media (max-width: 640px) { .score-ring-large { width: 92px; height: 92px; } .score-ring-large::after { inset: 9px; } .score-ring-large span { font-size: 25px; } }
+@media (max-width: 640px) {.score-ring-large{ width: 92px; height: 92px; }.score-ring-large::after{ inset: 9px; }.score-ring-large span{ font-size: 25px; } }
 
 /* Security tab ring: the number inherited white from the blue card and disappeared on the light ring */
 .security-score-ring { background: #fff !important; direction: ltr; }
@@ -3950,7 +3759,6 @@ html.dark .score-ring-large span { color: #e8f0ff; } html.dark .score-ring-large
 /* Add-account button: centred above the bottom bar */
 #openAddModalBtn { left: 0 !important; right: 0 !important; margin-inline: auto !important; transform: none !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
 #openAddModalBtn:hover, #openAddModalBtn:active { transform: none !important; }
-
 
 /* ---- notification centre ---- */
 .premium-icon-btn { position: relative; }
@@ -3970,10 +3778,13 @@ html.dark .score-ring-large span { color: #e8f0ff; } html.dark .score-ring-large
 .notif-act { border: 0; border-radius: 12px; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #1f5fc8, #4f83df); cursor: pointer; }
 .toggle-setting select { max-width: 120px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--premium-line, #cfdcf0); background: var(--premium-card, #fff); color: inherit; font: inherit; }
 
-
 /* ---- account full page ---- */
 .account-page { position: fixed; inset: 0; z-index: 1150; display: flex; flex-direction: column; background: var(--premium-bg, #f2f6ff); overflow: hidden; }
 .account-page[hidden] { display: none !important; }
+/* While the details page covers the list, the cards behind are invisible: their glass costs nothing to drop. */
+html.ap-open .account-item, html.ap-open .account-item::before, html.ap-open .account-item::after {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
 .ap-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; background: linear-gradient(135deg, #1f5fc8, #4f83df); color: #fff; }
 .ap-btn { flex: none; width: 42px; height: 42px; border-radius: 14px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.18); color: #fff; font-size: 20px; cursor: pointer; }
 .ap-btn.on { color: #ffd34d; }
@@ -4029,13 +3840,6 @@ html.dark .score-ring-large span { color: #e8f0ff; } html.dark .score-ring-large
 
 #passwordHistoryBtn[hidden]{display:none!important}
 
-/* coins (Free edition only) */
-.coins-card{display:none}
-html.ed-free .coins-card{display:block}
-.coins-ad-overlay{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px}
-.coins-ad-overlay .coins-ad-n{font-size:44px;font-weight:800;margin:8px 0}
-
-
 /* ================= Edition picker (first screen) — frosted glass ================= */
 .edition-picker { position: fixed; inset: 0; z-index: 2100; overflow-y: auto; display: flex; justify-content: center; color: #fff;
   background: radial-gradient(circle at 15% 10%, #3a7bff 0%, rgba(58,123,255,0) 45%), radial-gradient(circle at 90% 25%, #b04bff 0%, rgba(176,75,255,0) 42%),
@@ -4061,33 +3865,7 @@ html.ed-free .coins-card{display:block}
   background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 18px; color: #fff; }
 .edition-picker-close[hidden] { display: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .edition-card { background: rgba(30,50,110,.82); } }
-body.picker-open { overflow: hidden; }
-
-/* ================= Coin chip (home, top right, Free only) + coin sheet ================= */
-.coins-chip-row { display: none; }
-html.ed-free .coins-chip-row { display: flex; justify-content: flex-end; direction: ltr; margin: -6px 0 12px; }
-.coins-chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 0; border-radius: 19px; color: #5a3b00; font-weight: 800; font-size: 15px;
-  background: linear-gradient(135deg, #ffd45a, #ffb21e); box-shadow: 0 6px 16px rgba(120,70,0,.28), inset 0 0 0 1px rgba(255,255,255,.45); }
-.coins-chip b { font-size: 16px; min-width: 14px; text-align: center; }
-.coins-chip-go { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.55); border-radius: 12px; padding: 3px 8px; }
-.coins-chip:active { transform: scale(.97); }
-.coin-sheet { position: fixed; inset: 0; z-index: 1950; background: rgba(8,16,32,.55); display: flex; align-items: flex-end; justify-content: center; }
-.coin-sheet[hidden] { display: none !important; }
-.coin-sheet-card { position: relative; width: min(560px, 100%); max-height: 88vh; overflow-y: auto; background: #fff; color: #1b315d; border-radius: 26px 26px 0 0;
-  padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(0,0,0,.25); }
-.coin-sheet-close { position: absolute; top: 14px; inset-inline-start: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(0,0,0,.07); font-size: 16px; color: inherit; }
-.coin-sheet-head { display: flex; align-items: center; gap: 12px; margin: 0 40px 12px 0; }
-.coin-sheet-head h3 { margin: 0; font-size: 20px; } .coin-sheet-head p { margin: 2px 0 0; font-size: 13px; color: #6b7a95; }
-.coin-sheet-icon { font-size: 34px; }
-.coin-sheet-balance { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 8px 0 14px; }
-.coin-sheet-balance b { font-size: 46px; color: #d98a00; line-height: 1; } .coin-sheet-balance span { font-size: 15px; color: #6b7a95; }
-.coin-sheet-ad { background: linear-gradient(135deg, #245cc1, #4b80dc) !important; color: #fff !important; font-weight: 800; }
-.coin-sheet-ad:disabled { opacity: .6; }
-.coin-sheet-sub { margin: 16px 0 8px; font-size: 14px; color: #6b7a95; }
-.coin-sheet-privacy { font-size: 11.5px; opacity: .8; margin-top: 14px; }
-html.dark .coin-sheet-card { background: #14213a; color: #f2f6ff; }
-html.dark .coin-sheet-head p, html.dark .coin-sheet-sub, html.dark .coin-sheet-balance span { color: #9db0d3; }
-
+body.picker-open { overflow: hidden; }/* ================= Coin chip (home, top right{ display: none; }
 
 /* ================= Emergency system editor ================= */
 .em-editor { position: fixed; inset: 0; z-index: 2050; display: flex; flex-direction: column; background: #f2f4f8; color: #1b315d; }
@@ -4136,7 +3914,6 @@ html.dark .auth-card { background: linear-gradient(135deg, rgba(24,38,70,.70), r
 .auth-screen .brand-badge { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .auth-screen .auth-container > :last-child:not(.auth-card) { color: rgba(255,255,255,.7); }
 
-
 /* ================= PassAura icons (SVG replacing emoji) ================= */
 .pa-ic { width: 1.18em; height: 1.18em; vertical-align: -0.24em; display: inline-block; flex: none; overflow: visible; }
 .pa-ic-dot { width: .9em; height: .9em; vertical-align: -0.12em; }
@@ -4146,21 +3923,8 @@ button > .pa-ic, .settings-icon > .pa-ic, .primary-btn > .pa-ic { vertical-align
 /* add-account button: the plus is an SVG, centred exactly in the circle */
 #openAddModalBtn { display: flex !important; align-items: center; justify-content: center; line-height: 0; }
 #openAddModalBtn .pa-plus { width: 28px; height: 28px; display: block; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
-#openAddModalBtn span { display: none; }
-
-/* coins: just the small coin and the number */
-html.ed-free .coins-chip-row { margin: -4px 0 8px; }
-.coins-chip { height: 28px; gap: 5px; padding: 0 11px 0 6px; border-radius: 14px; font-size: 13px; box-shadow: 0 3px 9px rgba(120,70,0,.22), inset 0 0 0 1px rgba(255,255,255,.45); }
-.coins-chip .coin-mini { width: 19px; height: 19px; display: block; }
-.coins-chip b { font-size: 13.5px; min-width: 8px; line-height: 1; }
-.coins-chip-go { display: none; }
-
-/* icons on blue / dark surfaces: white version of the PassAura icon */
-.primary-btn .pa-ic g, .premium-hero .pa-ic g, .coin-sheet-ad .pa-ic g, .em-primary .pa-ic g, .edition-card .pa-ic g, .edition-picker .pa-ic g, .auth-screen .brand-area .pa-ic g { stroke: #fff; }
-.primary-btn .pa-ic path[fill^="rgba"], .premium-hero .pa-ic path[fill^="rgba"], .coin-sheet-ad .pa-ic path[fill^="rgba"], .edition-picker .pa-ic path[fill^="rgba"],
-.primary-btn .pa-ic circle[fill^="rgba"], .premium-hero .pa-ic circle[fill^="rgba"], .primary-btn .pa-ic rect[fill^="rgba"], .premium-hero .pa-ic rect[fill^="rgba"] { fill: rgba(255,255,255,.22); }
-.premium-hero .coins-chip .pa-ic g { stroke: inherit; }
-
+#openAddModalBtn span { display: none; }/* icons on blue / dark surfaces: white version of the PassAura icon */
+.primary-btn .pa-ic g, .premium-hero .pa-ic g, .em-primary .pa-ic g, .edition-card .pa-ic g, .edition-picker .pa-ic g, .auth-screen .brand-area .pa-ic g{ stroke: #fff; }.primary-btn .pa-ic path[fill^="rgba"], .premium-hero .pa-ic path[fill^="rgba"], .edition-picker .pa-ic path[fill^="rgba"], .primary-btn .pa-ic circle[fill^="rgba"], .premium-hero .pa-ic circle[fill^="rgba"], .primary-btn .pa-ic rect[fill^="rgba"], .premium-hero .pa-ic rect[fill^="rgba"]{ fill: rgba(255,255,255,.22); }
 
 /* eye button next to every password field */
 .pa-eye-wrap { position: relative; display: block; flex: 1 1 auto; min-width: 0; width: 100%; }
@@ -4172,8 +3936,7 @@ html.ed-free .coins-chip-row { margin: -4px 0 8px; }
 
 /* SVG icons: crisper at small sizes (a thin 1.75 stroke is ~1.2 px at 16 px), lighter on big hero / card icons */
 .pa-ic { shape-rendering: geometricPrecision; }
-.pa-ic g { stroke-width: 2; }
-.settings-icon .pa-ic g, .generator-hero-icon .pa-ic g, .edition-card .pa-ic g, .coin-sheet-icon .pa-ic g, .home-hero .pa-ic g { stroke-width: 1.6; }
+.pa-ic g { stroke-width: 2; }.settings-icon .pa-ic g, .generator-hero-icon .pa-ic g, .edition-card .pa-ic g, .home-hero .pa-ic g{ stroke-width: 1.6; }
 .toast .pa-ic g, button .pa-ic g, .nav-tab .pa-ic g { stroke-width: 2.1; }
 .pa-ic path[stroke-width="2"], .pa-ic path[stroke-width="2.1"] { stroke-width: 2.3; }
 
@@ -4190,8 +3953,6 @@ html.ed-free .coins-chip-row { margin: -4px 0 8px; }
 .primary-btn .pa-ic [fill^="#"], .orb-shield .pa-ic [fill^="#"], .premium-hero .pa-ic [fill^="#"] { fill: #fff; }
 .settings-icon .pa-ic [stroke]:not(g), .sp-row-icon .pa-ic [stroke]:not(g), .license-icon .pa-ic [stroke]:not(g), .security-icon .pa-ic [stroke]:not(g),
 .primary-btn .pa-ic [stroke]:not(g), .orb-shield .pa-ic [stroke]:not(g), .premium-hero .pa-ic [stroke]:not(g) { stroke: rgba(255,255,255,.8); }
-.premium-hero .coins-chip .pa-ic g, .premium-hero .coins-chip .coin-mini * { stroke: unset; }
-
 
 /* PassAura motion scenes */
 .pm-logo { width: 132px; height: 132px; margin: 0 auto 6px; }
@@ -4204,7 +3965,7 @@ html.ed-free .coins-chip-row { margin: -4px 0 8px; }
 @keyframes paMoOut { from { opacity: 1; } to { opacity: 0; } }
 .pa-btn-loader { display: inline-block; width: 22px; height: 22px; vertical-align: middle; }
 .pa-btn-loader svg { display: block; }
-@media (prefers-reduced-motion: reduce) { .pa-motion-overlay, .pa-motion-overlay.out { animation: none; } }
+@media (prefers-reduced-motion: reduce) {.pa-motion-overlay, .pa-motion-overlay.out{ animation: none; } }
 
 /* ===== PassAura Authenticator (2FA) ===== */
 [data-pa-removed]{display:none!important}
@@ -4418,7 +4179,7 @@ html.dark .auth-screen {
 nav.premium-bottom-nav { touch-action: none; user-select: none; -webkit-user-select: none; }
 html body nav.premium-bottom-nav .nav-tab.glide-hover { color: var(--nav-active) !important; }
 html body nav.premium-bottom-nav .nav-tab.glide-hover .nav-icon svg { transform: translateY(-2px) scale(1.14); }
-@media (min-width: 761px) { .quick-actions-grid { grid-template-columns: repeat(6, 1fr); } }
+@media (min-width: 761px) {.quick-actions-grid{ grid-template-columns: repeat(6, 1fr); } }
 html:not(.dark) .auth-screen .auth-footer, html:not(.dark) .auth-screen .auth-footer * { color: #8A9BB8 !important; }
 html.dark .pv-more { color: #8DBBFF; }
 
@@ -4431,19 +4192,7 @@ html.dark .pv-more { color: #8DBBFF; }
 .egg-layer.out .egg-card { transform: translateY(-20px) scale(.7); opacity: 0; transition: transform .4s ease, opacity .4s ease; }
 .egg-card img { width: 132px; height: auto; display: block; user-select: none; -webkit-user-drag: none; }
 @keyframes eggWobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-4px); } }
-.egg-gift { align-items: flex-end; }
-.egg-sheet { width: min(100%, 460px); box-sizing: border-box; margin: 0 12px calc(14px + env(safe-area-inset-bottom, 0px)); padding: 22px 20px 16px; border-radius: 26px; background: #fff; color: #0B1B3F; text-align: center; box-shadow: 0 24px 60px rgba(0, 8, 32, .5); transform: translateY(40px); opacity: 0; transition: transform .45s cubic-bezier(.2, 1, .3, 1), opacity .3s ease; display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.egg-gift.in .egg-sheet { transform: none; opacity: 1; }
-.egg-gift-ico { font-size: 44px; line-height: 1; }
-.egg-sheet strong { font-size: 20px; }
-.egg-sheet p { margin: 0; font-size: 15px; line-height: 1.8; color: #44557A; }
-.egg-btn { margin-top: 6px; width: 100%; border: 0; border-radius: 16px; padding: 14px; font: inherit; font-weight: 800; color: #fff; background: linear-gradient(135deg, #2563D6, #4B82E0); box-shadow: 0 10px 22px rgba(37, 99, 214, .3); cursor: pointer; }
-.egg-btn:disabled { opacity: .6; }
-.egg-later { border: 0; background: transparent; color: #6B7C9C; font: inherit; padding: 8px 14px; cursor: pointer; }
-html.dark .egg-sheet { background: #0F1C38; color: #E6EEFF; }
-html.dark .egg-sheet p { color: #A9BBDD; }
-html.dark .egg-later { color: #8FA3C9; }
-@media (prefers-reduced-motion: reduce) { .egg-layer.in .egg-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) {.egg-layer.in .egg-card{ animation: none; } }
 
 /* ===== Form layout customizer ===== */
 .fl-list { display: flex; flex-direction: column; gap: 8px; }
@@ -4543,3 +4292,157 @@ html.dark .sp-row.danger strong { color: #FF9B9B; }
 html.dark .sp-row.danger .sp-count { background: rgba(255, 123, 123, .16); color: #FF9B9B; }
 #settingsTab.sp-section > .section-header { display: none !important; }
 .sp-row-arrow { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ==========================================================================
+   Dark theme: surfaces that still carried a hard-coded light background.
+   Found by measuring every element's computed background with html.dark on;
+   each one now takes its colour from the theme variables instead.
+   ========================================================================== */
+html.dark .premium-search-shell,
+html.dark .auth-card,
+html.dark .competitor-price-item,
+html.dark .feedback-choice,
+html.dark .sp-back,
+html.dark .integration-status,
+html.dark .mini-action-btn,
+html.dark .identity-action,
+html.dark .generator-feature-card .primary-btn {
+  background: var(--premium-card) !important;
+  color: var(--premium-ink) !important;
+  border-color: var(--premium-line) !important;
+}
+
+html.dark select.settings-select,
+html.dark select.csv-guide-select,
+html.dark .settings-select,
+html.dark .input-wrapper,
+html.dark .input-wrapper input,
+html.dark #searchInput,
+html.dark .search-box,
+html.dark .sort-select {
+  background: rgba(20, 33, 57, .92) !important;
+  color: var(--premium-ink) !important;
+  border-color: var(--premium-line) !important;
+}
+
+html.dark .vault-status,
+html.dark .security-icon,
+html.dark .privacy-lock,
+html.dark .trashBinCount,
+html.dark .home-recent-icon {
+  background: rgba(30, 48, 80, .92) !important;
+  color: var(--premium-ink) !important;
+  border-color: var(--premium-line) !important;
+}
+
+/* Form fields, switches and small controls in the dark theme: the same surfaces, themed once. */
+html.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea,
+html.dark .input-wrapper,
+html.dark .custom-check,
+html.dark .modal-close,
+html.dark #authScreen .auth-card {
+  background: rgba(20, 33, 57, .92) !important;
+  color: var(--premium-ink) !important;
+  border-color: var(--premium-line) !important;
+}
+
+html.dark .slider,
+html.dark .strength-track {
+  background: rgba(120, 140, 175, .35) !important;
+}
+
+html.dark .danger-btn,
+html.dark .settings-btn.danger {
+  background: rgba(214, 69, 69, .18) !important;
+  color: #ffb3b3 !important;
+  border-color: rgba(255, 123, 123, .32) !important;
+}
+
+/* Last pass for the dark theme: the same surfaces, with a selector strong enough to beat the
+   older hard-coded rules that were written for the light theme only. */
+html.dark body .auth-card,
+html.dark body #authScreen .auth-card,
+html.dark body .input-wrapper,
+html.dark body .input-wrapper input {
+  background: rgba(20, 33, 57, .92) !important;
+  color: var(--premium-ink) !important;
+  border-color: var(--premium-line) !important;
+}
+html.dark body .security-icon,
+html.dark body #trashBinCount,
+html.dark body #toastIcon,
+html.dark body .vault-status,
+html.dark body .privacy-lock {
+  background: rgba(30, 48, 80, .92) !important;
+  color: var(--premium-ink) !important;
+}
+html.dark body .toast {
+  background: rgba(18, 30, 53, .96) !important;
+  color: var(--premium-ink) !important;
+  border-color: var(--premium-line) !important;
+}
+
+/* The glass sheen itself is white (::before/::after highlights). On a dark surface that reads as a
+   white card - the quick-access tiles were the visible case. Tint the sheen cool and dim it. */
+html.dark .liquid-glass::before {
+  opacity: .22;
+  background:
+    radial-gradient(ellipse at var(--glass-x) var(--glass-y), rgba(140, 185, 255, .22) 0, rgba(140, 185, 255, .06) 13%, transparent 35%),
+    linear-gradient(115deg, rgba(140, 185, 255, .10), transparent 23%, transparent 69%, rgba(140, 185, 255, .05));
+}
+html.dark .liquid-glass::after {
+  opacity: .5;
+  background: linear-gradient(180deg, rgba(160, 200, 255, .10), transparent 26%, transparent 74%, rgba(160, 200, 255, .03));
+}
+
+/* Empty / loading states: the grey-on-grey box was unreadable in the dark theme. */
+html.dark .empty-state,
+html.dark .loading-state {
+  background: rgba(20, 33, 57, .55) !important;
+  border-color: var(--premium-line) !important;
+  color: var(--premium-ink) !important;
+}
+html.dark .empty-state *,
+html.dark .loading-state * {
+  color: var(--premium-ink) !important;
+  opacity: 1 !important;
+}
+
+/* Bottom navigation: its glass rim is drawn with white inset shadows, which is the light frame
+   still visible around the bar in the dark theme. Same treatment as the card sheen. */
+html.dark body nav.main-navigation.premium-bottom-nav,
+html.dark body nav.premium-bottom-nav {
+  background: rgba(16, 27, 48, .92) !important;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .55),
+    0 2px 6px rgba(0, 0, 0, .35),
+    inset 0 0 0 .5px rgba(160, 190, 240, .22),
+    inset 1px 1px 1px -.5px rgba(180, 210, 255, .28),
+    inset -1px -1px 1px -.5px rgba(140, 175, 235, .18) !important;
+  border: 1px solid rgba(150, 180, 235, .18) !important;
+}
+html.dark body nav.premium-bottom-nav .nav-lens,
+html.dark body nav.premium-bottom-nav > .nav-lens {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(120, 165, 245, .30), rgba(70, 110, 190, .10) 60%, transparent 80%) !important;
+}
+
+/* Restore: a quiet line under the lock screen, shown only when a safety copy exists. */
+.safety-link {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--premium-muted);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  opacity: .85;
+}
+.safety-link:hover { opacity: 1; }
+.restore-hint { margin: 6px 2px 2px; color: var(--premium-muted); font-size: 11.5px; line-height: 1.7; }
+html.dark .safety-link { color: #9fb0ca; }

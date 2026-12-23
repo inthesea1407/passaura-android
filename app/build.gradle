@@ -20,8 +20,8 @@ android {
         minSdkVersion 26
         targetSdkVersion 34
         // Override from the command line: -PverCode=234 -PverName=3.12 (defaults below)
-        versionCode 312
-        versionName '3.12'
+        versionCode 328
+        versionName '3.12.2'
     }
 
     // ONE fixed signing key for every build (debug + release). Credentials live in ../keystore.properties.
@@ -55,9 +55,12 @@ android {
 }
 
 // androidx.autofill: keyboard (IME) inline suggestions for Gboard / Samsung Keyboard.
-// play-services-ads: Google Mobile Ads SDK (rewarded + interstitial, Free edition only).
-// Both need ONE online Gradle sync (AIDE: connect to the internet, then Sync).
+// Free-software dependencies only: no Google Mobile Ads, Play services, Firebase or Crashlytics (F-Droid requirement).
+// Needs ONE online Gradle sync (AIDE: connect to the internet, then Sync).
 dependencies {
     implementation 'androidx.autofill:autofill:1.1.0'
-    implementation 'com.google.android.gms:play-services-ads:23.3.0'
+    // Ads removed in 3.12.1: no play-services-ads, no GMS.
+    // Guava pinned: still pulled transitively by other AndroidX deps; 31.1-android carries
+    // CVE-2026-102554 / CVE-2023-2976 / CVE-2020-8908.
+    implementation 'com.google.guava:guava:33.7.2-android'
 }

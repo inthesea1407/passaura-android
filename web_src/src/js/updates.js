@@ -113,11 +113,36 @@
     });
     $('checkUpdateBtn') && $('checkUpdateBtn').addEventListener('click', async () => {
       const btn = $('checkUpdateBtn'); btn.disabled = true;
-      await check();
-      btn.disabled = false;
       const msg = $('checkUpdateMsg');
-      if (msg) msg.textContent = current ? ('يوجد إصدار جديد: ' + current.versionName) : 'أنت على أحدث إصدار.';
-      if (current) showSheet(current);
+      const ver = appVersion();
+      // Plain GET of the public version file: no cookies, no referrer, nothing about the user.
+      // It never downloads or installs anything; the download page opens in the phone's browser.
+      let text = 'مش قادر أتحقق دلوقتى. اتأكد من الإنترنت وجرب تانى.';
+      let link = null;
+      try {
+        const r = await fetch('https://passaura.vercel.app/version.json',
+                              { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (r.ok) {
+          const j = await r.json();
+          const st = String((j && j.status) || '');
+          if (st === 'available' && Number(j.versionCode) > ver.code) {
+            text = 'فيه إصدار جديد ' + String(j.versionName || '') + '.';
+            link = safeUrl(j.downloadUrl);
+          } else if (st === 'paused') {
+            text = String(j.message || 'التنزيل متوقف مؤقتًا.');
+          } else if (st === 'latest' || (st === 'available' && Number(j.versionCode) <= ver.code)) {
+            text = 'أنت على أحدث إصدار.';
+          }
+        }
+      } catch (_) { }
+      if (msg) msg.textContent = text;
+      btn.disabled = false;
+      if (link) {
+        const host = new URL(link).hostname;
+        if (confirm('سيتم فتح صفحة التنزيل في المتصفح:\n' + host + '\n\nمتابعة؟')) {
+          try { if (bridge() && bridge().openUpdateUrl) bridge().openUpdateUrl(link); else window.open(link, '_blank', 'noopener,noreferrer'); } catch (_) { }
+        }
+      }
     });
     loadCache();
   });

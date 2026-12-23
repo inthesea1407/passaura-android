@@ -10,3 +10,13 @@
 -dontwarn android.**
 # Hide file names / line numbers in stack traces of release builds
 -renamesourcefileattribute SourceFile
+
+# MobSF "The App logs information": release builds keep no Log calls at all.
+-assumenosideeffects class android.util.Log {
+    public static *** v(...);
+    public static *** d(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+    public static *** wtf(...);
+}

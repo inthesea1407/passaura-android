@@ -1,0 +1,6 @@
+* Importing a locked vault now asks for the master password instead of failing with "vault-locked".
+  A wrong password writes nothing.
+* A failed or interrupted write can no longer leave an empty vault: the storage layer refuses to
+  replace a vault that still holds accounts with one that holds none.
+* Importing a backup merges the accounts into your vault instead of replacing it.
+* Version 3.12.2 (versionCode 318).

@@ -284,6 +284,33 @@
       const json = window.PassAuraAndroid.importPaxPreview(
         fileName, password);
       return json || null;
+    },
+
+    /** Checks a backup password without writing anything: ok | bad-file | wrong-password | not-a-vault. */
+    checkBackup(fileName, password) {
+      if (!native || typeof window.PassAuraAndroid.checkBackup !== 'function') return 'unsupported';
+      return window.PassAuraAndroid.checkBackup(fileName, password) || 'bad-file';
+    },
+
+    /** Replaces the whole vault with a .pax backup. The native side takes a safety copy first and
+     *  returns a status code; nothing is written on a wrong password or a damaged file. */
+    restoreFromPax(fileName, password) {
+      if (!native || typeof window.PassAuraAndroid.restoreFromPax !== 'function') return 'unsupported';
+      return window.PassAuraAndroid.restoreFromPax(fileName, password) || 'write-failed';
+    },
+
+    listSafetyCopies() {
+      if (!native || typeof window.PassAuraAndroid.listSafetyCopies !== 'function') return [];
+      try {
+        return JSON.parse(window.PassAuraAndroid.listSafetyCopies());
+      } catch (_) {
+        return [];
+      }
+    },
+
+    restoreSafetyCopy(fileName) {
+      if (!native || typeof window.PassAuraAndroid.restoreSafetyCopy !== 'function') return 'unsupported';
+      return window.PassAuraAndroid.restoreSafetyCopy(fileName) || 'write-failed';
     }
   };
 })();

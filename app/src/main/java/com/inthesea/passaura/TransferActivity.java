@@ -634,8 +634,8 @@ public final class TransferActivity extends Activity {
                             }
                             publishReceivedFile(temp, name);
                             if (name.toLowerCase(Locale.ROOT).endsWith(".apk")) {
-                                File keep = new File(getCacheDir(), "pa_install_" + System.nanoTime() + ".apk");
-                                if (temp.renameTo(keep)) offerInstall(keep, name);
+                                addLog("📥 تم حفظ التطبيق: " + name
+                                        + " — افتحه من «التنزيلات ← PassAura Received» لتثبيته.");
                             }
                         } finally {
                             try { temp.delete(); } catch (Exception ignored) { }
@@ -815,12 +815,15 @@ public final class TransferActivity extends Activity {
 
     // ============================================================ INSTALL APKs
 
+    /**
+     * Installing an APK from inside the app needs REQUEST_INSTALL_PACKAGES, which PassAura no longer
+     * declares: the received file stays in Downloads and the user installs it from there.
+     */
     private void offerInstall(final File apk, final String name) {
+        if (apk != null) { try { apk.delete(); } catch (Exception ignored) { } }
         runOnUiThread(new Runnable() {
             @Override public void run() {
-                installQueue.add(apk);
-                installNames.add(name);
-                showNextInstall();
+                addLog("📥 تم حفظ التطبيق: " + name + " — افتحه من «التنزيلات ← PassAura Received» لتثبيته.");
             }
         });
     }
@@ -1015,8 +1018,9 @@ public final class TransferActivity extends Activity {
         super.onActivityResult(req, result, data);
         if (req == REQ_QR_SCAN) { handleQrResult(result, data); return; }
         if (req == REQ_UNKNOWN_SOURCES) {
-            if (Build.VERSION.SDK_INT >= 26 && getPackageManager().canRequestPackageInstalls()) runInstall();
-            else { addLog("ℹ️ لم يُسمح بالتثبيت من PassAura."); finishInstall(); }
+            // PassAura no longer declares REQUEST_INSTALL_PACKAGES, so it never installs anything itself.
+            addLog("ℹ️ التثبيت بقى من متصفح الهاتف أو من «التنزيلات».");
+            finishInstall();
             return;
         }
         if (req != REQ_FILES || result != RESULT_OK || data == null) return;

@@ -62,10 +62,23 @@ public class MainActivity extends Activity {
     private static final String KEY_DRIVE_TREE = "drive_tree_uri";
 
     private boolean secBlocked;
+    /** Logcat is readable over adb; only debug builds echo the web console there. */
+    private boolean debugLogs;
     private boolean startupErrorShown;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        debugLogs = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        // Icon switching was removed; re-enable the one remaining launcher entry for installs
+        // that had a different icon selected (otherwise the app can vanish from the launcher).
+        try {
+            android.content.ComponentName icon = new android.content.ComponentName(this, getPackageName() + ".LauncherIconDefault");
+            if (getPackageManager().getComponentEnabledSetting(icon) != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                getPackageManager().setComponentEnabledSetting(icon,
+                        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+            }
+        } catch (Throwable ignored) { }
         // Wall 10 v2: stop immediately on a debugger / hooking framework / forged (re-signed) APK. Nothing below runs when blocked.
         com.inthesea.passaura.security.IntegrityGuard.warmUp(this);
         if (com.inthesea.passaura.security.SecurityPolicy.enforce(this)) { secBlocked = true; return; }
@@ -80,16 +93,8 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setFilterTouchesWhenObscured(true);   // tapjacking: ignore taps while another app draws over us
-        // Layout: [ banner holder (Free edition, hidden until an ad loads) ] above [ WebView ]
-        android.widget.LinearLayout root = new android.widget.LinearLayout(this);
-        root.setOrientation(android.widget.LinearLayout.VERTICAL);
-        FrameLayout bannerHolder = new FrameLayout(this);
-        bannerHolder.setVisibility(android.view.View.GONE);
-        bannerHolder.setBackgroundColor(0xFFF1F5FB);
-        root.addView(bannerHolder, new android.widget.LinearLayout.LayoutParams(-1, -2));
-        root.addView(webView, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
-        setContentView(root, new FrameLayout.LayoutParams(-1, -1));
-        com.inthesea.passaura.AdManager.bindBannerHolder(bannerHolder);
+        // Layout: the WebView fills the window. PassAura shows no ads, so nothing sits above it.
+        setContentView(webView, new FrameLayout.LayoutParams(-1, -1));
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -98,6 +103,8 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setSaveFormData(false);
+        settings.setSavePassword(false);   // deprecated, kept explicit: the WebView must never store credentials
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         if (android.os.Build.VERSION.SDK_INT >= 26) settings.setSafeBrowsingEnabled(true);
         WebView.setWebContentsDebuggingEnabled(false);
@@ -170,7 +177,9 @@ public class MainActivity extends Activity {
         // and file inputs, which breaks backups, CSV import and delete confirmations.
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
-                if (message != null) {
+                // A page error can echo what the user typed, so release builds never copy the
+                // web console into logcat (readable over adb).
+                if (message != null && debugLogs) {
                     String line = message.message() + " (" + message.sourceId() + ":" + message.lineNumber() + ")";
                     if (message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
                         android.util.Log.e("PassAuraWeb", line);
@@ -367,6 +376,9 @@ public class MainActivity extends Activity {
     };
     private static final String TRANSFER_HOST = "qdjwtcvnixlhjchddeva.supabase.co";
     private static final String TRANSFER_PATH = "/functions/v1/transfer-api";
+    /** Public update manifest for the in-app "check for update" button (read-only, no identifiers). */
+    private static final String SITE_HOST = "passaura.vercel.app";
+    private static final String SITE_VERSION_PATH = "/version.json";
 
     private static boolean isAllowedTransferRequest(Uri uri) {
         if (uri == null || !"https".equals(uri.getScheme())) return false;
@@ -375,6 +387,7 @@ public class MainActivity extends Activity {
         String path = uri.getPath();
         if (host == null || path == null) return false;
         if (TRANSFER_HOST.equals(host)) return TRANSFER_PATH.equals(path);
+        if (SITE_HOST.equals(host)) return SITE_VERSION_PATH.equals(path);
         if ("api.pwnedpasswords.com".equals(host)) return path.matches("/range/[0-9A-Fa-f]{5}");   // k-anonymity breach check
         if (LICENSE_HOST.equals(host)) {
             for (String p : LICENSE_PATHS) { if (p.equals(path)) return true; }
@@ -614,12 +627,10 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
-        try { com.inthesea.passaura.AdManager.bannerPause(); } catch (Throwable ignored) { }
     }
 
     @Override protected void onResume() {
         super.onResume();
-        try { com.inthesea.passaura.AdManager.bannerResume(); } catch (Throwable ignored) { }
         if (secBlocked || com.inthesea.passaura.security.SecurityPolicy.enforce(this)) { secBlocked = true; return; }
         try { com.inthesea.passaura.notify.Notifier.touchLastOpen(this); } catch (Throwable ignored) { }
         try { com.inthesea.passaura.widget.PaWidgets.refreshAll(this); } catch (Throwable ignored) { }
@@ -720,7 +731,6 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        try { com.inthesea.passaura.AdManager.bannerDestroy(); } catch (Throwable ignored) { }
         pendingSaveContent = null;
         if (webView != null) {
             webView.removeJavascriptInterface("PassAuraAndroid");

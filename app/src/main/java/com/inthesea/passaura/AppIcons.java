@@ -266,7 +266,7 @@ public final class AppIcons {
     }
 
     private static String key(String domain) throws Exception {
-        MessageDigest md = MessageDigest.getInstance("SHA-1");
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
         byte[] h = md.digest(domain.getBytes("UTF-8"));
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < h.length; i++) sb.append(String.format("%02x", h[i] & 0xff));

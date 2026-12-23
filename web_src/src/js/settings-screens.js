@@ -15,7 +15,7 @@
     { id: 'android', icon: '🤖', title: 'الملء التلقائي وتكامل Android', desc: 'الصلاحيات والملء التلقائي والكيبورد.', items: [
       'androidAutofillPermissionCard', 'androidNativePermissionsCard', { link: 'autofillAuth' }, 'paKeyboardCard'] },
     { id: 'vaults', icon: '🔐', title: 'الخزائن والأدوات الآمنة', desc: 'ملاحظات وملفات وجهات اتصال وCookies.', items: [
-      'paSecureNotesCard', 'paFileVaultCard', 'paContactsCard', 'paClipboardCard', 'cookieVaultCard', 'paSubsCard', 'coinsCard'] },
+      'paSecureNotesCard', 'paFileVaultCard', 'paContactsCard', 'paClipboardCard', 'cookieVaultCard', 'paSubsCard'] },
     { id: 'look', icon: '🎨', title: 'التخصيص وتجربة الاستخدام', desc: 'الأيقونة والودجت والمظهر والإشعارات.', items: [
       'launcherIconSettingsCard', 'paWidgetStyleCard', 'themeCard', 'notificationsCard'] },
     { id: 'app', icon: '👤', title: 'الحساب والتطبيق والدعم', desc: 'الترخيص والتحديثات والتواصل والمطورين.', items: [
@@ -153,16 +153,16 @@
       var syncDark = function () { dark.checked = document.documentElement.classList.contains('dark'); };
       syncDark();
       dark.addEventListener('change', function () {
+        if (window.PassAuraTheme) { window.PassAuraTheme.setTheme(dark.checked ? 'dark' : 'light'); return; }
         document.documentElement.classList.toggle('dark', dark.checked);
         try { localStorage.setItem('passaura_premium_dark', dark.checked ? '1' : '0'); } catch (e) { }
-        try { if (window.PassAuraTheme) window.PassAuraTheme.setTheme(dark.checked ? 'dark' : 'light'); } catch (e) { }
       });
       new MutationObserver(syncDark).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     }
 
     showMenu();
     window.PassAuraSettingsScreens = {
-      open: function (id) {                                   // e.g. notifications / coins open a specific item directly
+      open: function (id) {                                   // e.g. notifications open a specific item directly
         var c = byId(id); if (!c) return;
         var sec = resolved().filter(function (s) { return s.items.some(function (it) { return it.card === c; }); })[0];
         if (sec) { push(1); curSection = sec.def.id; }

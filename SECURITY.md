@@ -6,7 +6,7 @@ Report it privately through the form on the project site: **https://passaura.ver
 
 Include the app version, the Android version and device, the steps you took, what happened, and the impact you think it has. Please do not open a public issue for a security problem, and do not test against devices or accounts that are not yours.
 
-Accepted reports are handled by the project maintainers and fixed in the next release. We reply to most reports within 14 days, and the fix ships in the next release.
+Accepted reports are handled by the project maintainers and fixed in the next release.
 
 ## How the app handles data
 
@@ -28,3 +28,37 @@ These are by design or by platform, not bugs:
 ## Supported versions
 
 The latest 3.x release. Older builds are not patched.
+
+## Hardening in 3.12 (22 December 2026)
+
+The 3.12 build was reviewed with MobSF 4.7.2, an OSV dependency audit and a manual pass over the WebView, backup and signing code. These are the fixes in this release:
+
+- The QR scanner WebView no longer loads arbitrary `file://` URLs and no longer stores form data or passwords.
+- The main WebView disables form-data and password saving, logs to the console only in debug builds, and exposes a single launcher alias.
+- The icon picker was removed from the interface and the JavaScript bridge.
+- Backups are written to the app-private `filesDir/backups` directory instead of shared external storage. The previous directory is still read for restoring older backups.
+- `REQUEST_INSTALL_PACKAGES` was removed; the app opens the download page in the browser instead of installing packages itself.
+- The update check reads `https://passaura.vercel.app/version.json`; the WebView host allowlist and the content security policy are limited to that path.
+- `SYSTEM_ALERT_WINDOW` was removed, `ACCESS_FINE_LOCATION` is limited to `maxSdkVersion="32"`, and the camera is declared optional.
+- Asset hashing uses SHA-256 instead of SHA-1.
+- Guava is pinned to 33.7.2-android, which carries the fixes for CVE-2026-102554 and the older Guava issues.
+- Release builds strip `android.util.Log` calls and assemble the Supabase publishable keys at runtime.
+
+The static-analysis report for this build is published on the project site. Every finding in it is either fixed in this source tree or listed with a written reason for suppression; nothing was silenced without an explanation.
+
+## تقوية الأمان في 3.12 (22 ديسمبر 2026)
+
+بناء 3.12 اتراجع بـMobSF 4.7.2 ومراجعة مكتبات OSV ومراجعة يدوية لكود الـWebView والنسخ الاحتياطي والتوقيع. الإصلاحات اللي في الإصدار ده:
+
+- قارئ QR مبقتش صفحته تفتح روابط `file://` عشوائية ومبقتش تحفظ بيانات الفورم أو الباسوردات.
+- واجهة التطبيق الأساسية قافلة حفظ الفورم والباسورد، واللوج في نسخة الديبج بس، وفيه launcher alias واحد.
+- مبدّل الأيقونات اتشال من الواجهة ومن الـbridge.
+- النسخ الاحتياطي بقى في `filesDir/backups` الخاص بالتطبيق بدل التخزين المشترك، ولسه بيقرا المجلد القديم.
+- `REQUEST_INSTALL_PACKAGES` اتشالت، والتطبيق بيفتح صفحة التحميل في المتصفح بدل ما يثبّت باكدجات بنفسه.
+- فحص التحديث بيقرا `https://passaura.vercel.app/version.json`، والـallowlist والـCSP محدودين على المسار ده.
+- `SYSTEM_ALERT_WINDOW` اتشالت، `ACCESS_FINE_LOCATION` محدودة بـ`maxSdkVersion="32"`، والكاميرا اختيارية.
+- الهاش بقى SHA-256 بدل SHA-1.
+- Guava مثبّت على 33.7.2-android.
+- نسخة الريلز بتشيل نداءات `android.util.Log` وبتجمّع مفاتيح Supabase وقت التشغيل.
+
+تقرير التحليل الساكن للبناء ده منشور على موقع المشروع. كل ملاحظة فيه إما متصلّحة في السورس ده أو مكتوب جنبها سبب الاستبعاد؛ مفيش حاجة اتسكتت من غير تفسير.

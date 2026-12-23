@@ -1,4 +1,6 @@
-/* PassAura editions: Premium = all features; Plus = ad-free, no reward coins or ad-unlocks, and a 100-item limit; Free = ads + reward coins that can unlock eligible features, with a 100-item base limit.
+/* PassAura editions. Premium = every feature. Plus = cookie browser, developer tools, launcher icon, 50 link checks a
+ * month, 100 items. Free = the basics, 2 link checks a day, 100 items. There are no ads and no coins in any edition:
+ * nothing is unlocked by watching an ad any more.
  * Free / Plus: chosen on the first screen (no code). Premium: needs an activation code. Both come from license.js.
  * Every edition-dependent behaviour must ask PassAuraEdition.can('feature') / .limit('name')
  * instead of checking the edition name directly, so the table below is the single place to change.
@@ -8,10 +10,12 @@
   'use strict';
   // true = allowed, false = locked. Numbers are limits (Infinity = unlimited).
   const TABLE = {
-    premium: { ads: false, rewardedAds: false, coins: false, cookieBrowser: true, adBlocker: true, linkScanner: true, devTools: true, changeIcon: true, cloudSync: true, aiGenerator: true, vault3d: true, autofill: true, travelMode: true, maxItems: Infinity },
-    plus:    { ads: false, rewardedAds: false, coins: false, cookieBrowser: false, adBlocker: false, linkScanner: false, devTools: false, changeIcon: false, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, maxItems: 100 },
-    free:    { ads: true,  rewardedAds: true,  coins: true,  cookieBrowser: false, adBlocker: false, linkScanner: false, devTools: false, changeIcon: false, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, maxItems: 100 }
+    premium: { cookieBrowser: true, adBlocker: true, linkScanner: true, breachScan: true, devTools: true, changeIcon: true, cloudSync: true, aiGenerator: true, vault3d: true, autofill: true, travelMode: true, maxItems: Infinity },
+    plus:    { cookieBrowser: true, adBlocker: true, linkScanner: true, breachScan: true, devTools: true, changeIcon: true, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, maxItems: 100 },
+    free:    { cookieBrowser: false, adBlocker: false, linkScanner: true, breachScan: false, devTools: false, changeIcon: false, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, maxItems: 100 }
   };
+  // Link-check allowance (the on-device link checker): a fixed number per edition, never coins.
+  const LINKS = { premium: { n: Infinity, unit: '' }, plus: { n: 50, unit: 'month' }, free: { n: 2, unit: 'day' } };
   const NAMES = { premium: 'بريميوم', plus: 'بلس', free: 'مجاني' };
   function current() {
     try { const L = window.PassAuraLicense; const e = L && L.edition && L.edition(); return TABLE[e] ? e : 'premium'; } catch (_) { return 'premium'; }
@@ -25,8 +29,9 @@
   }
   window.PassAuraEdition = {
     current, name: () => NAMES[current()],
-    can: f => TABLE[current()][f] === true || !!(window.PassAuraCoins && window.PassAuraCoins.unlocked(f)),
+    can: f => TABLE[current()][f] === true,
     limit: f => TABLE[current()][f],
+    links: () => LINKS[current()] || LINKS.free,
     refresh: apply,
     _table: TABLE
   };

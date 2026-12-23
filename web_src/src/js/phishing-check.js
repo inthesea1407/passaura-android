@@ -19,6 +19,13 @@
     if (!out) return;
     out.hidden = false; out.className = 'phishing-result ' + (kind || ''); out.textContent = text;
   }
+  // Link-check allowance (Free 2 a day, Plus 50 a month, Premium unlimited): one check per scan.
+  function quotaTake() { try { return window.PassAuraLinkQuota ? window.PassAuraLinkQuota.take() : { ok: true }; } catch (_) { return { ok: true }; } }
+  function quotaBlocked() {
+    const q = window.PassAuraLinkQuota;
+    show('وصلت لحد فحص الروابط في نسختك.\nالمجاني: فحصان في اليوم — Plus: ٥٠ فحصًا في الشهر — Premium: بلا حدود.\n' +
+      'يمكنك الترقية من الإعدادات > الترخيص.' + (q ? '\n' + q.text() : ''), 'phishing-medium');
+  }
   function setEngine(text) {
     const el = document.getElementById('phishingEngineStatus');
     if (el) el.textContent = text;
@@ -31,6 +38,7 @@
     const input = document.getElementById('phishingUrlInput');
     const btn = document.getElementById('phishingCheckBtn');
     if (!input || !btn || !window.PassAuraUrlScanner) return;
+    if (!quotaTake().ok) return quotaBlocked();
     btn.disabled = true; btn.textContent = '⏳ جارٍ الفحص محليًا…';
     show('جارٍ فحص الرابط على جهازك…', 'phishing-pending');
     try {
@@ -145,7 +153,7 @@
       const tb = document.getElementById('phishingTraceBtn'), tn = document.getElementById('phishingTraceNote'), row = document.getElementById('phishingDeepRow'), cb = document.getElementById('phishingDeepToggle');
       if (row) row.hidden = false;
       if (cb) { cb.checked = deepEnabled(); cb.addEventListener('change', () => { try { localStorage.setItem('pa_deep_check', cb.checked ? '1' : '0'); } catch (_) { } }); }
-      if (tb) { tb.hidden = false; tb.textContent = '🔍 افتح في الخلفية وحلّل الآن'; tb.addEventListener('click', () => { const i = document.getElementById('phishingUrlInput'); let u = ((i && i.value) || '').trim(); if (!u) return; if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = 'https://' + u; deepCheck(u, null); }); }
+      if (tb) { tb.hidden = false; tb.textContent = '🔍 افتح في الخلفية وحلّل الآن'; tb.addEventListener('click', () => { const i = document.getElementById('phishingUrlInput'); let u = ((i && i.value) || '').trim(); if (!u) return; if (!quotaTake().ok) return quotaBlocked(); if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = 'https://' + u; deepCheck(u, null); }); }
       if (tn) tn.hidden = true;
     }
     document.getElementById('phishingUrlInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });

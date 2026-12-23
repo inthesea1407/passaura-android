@@ -15,13 +15,13 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var TABS = [['home', '🏠', 'الرئيسية', 'Home'], ['vault', '🔐', 'الخزنة', 'Vault'], ['generator', '🎲', 'المولّد', 'Generator'], ['security', '🛡️', 'الأمان', 'Security'], ['settings', '⚙️', 'الإعدادات', 'Settings']];
-  var TOOLS = [['cookieBrowser', '🍪', 'متصفح الكوكيز', 'Cookie browser'], ['linkScanner', '🔗', 'فحص الروابط', 'Link scanner'], ['changeIcon', '🎨', 'تغيير أيقونة التطبيق', 'Change app icon']];
+  var TOOLS = [['cookieBrowser', '🍪', 'متصفح الكوكيز', 'Cookie browser'], ['breachScan', '🔗', 'فحص تسريبات كلمات المرور', 'Password breach scan']];
   var ACTIONS = [['addAccount', '➕', 'إضافة حساب', 'Add account'], ['editAccount', '✏️', 'تعديل حساب', 'Edit account'], ['deleteAccount', '🗑️', 'حذف حساب', 'Delete account'],
                  ['favorite', '⭐', 'المفضلة', 'Favourites'], ['exportCSV', '📤', 'تصدير CSV (للحسابات الوهمية فقط)', 'CSV export (fake accounts only)']];
   var LOCKED = [['import', '📥', 'الاستيراد', 'Import'], ['export', '📦', 'النسخ الاحتياطي وتقرير الأمان', 'Backups & security report'], ['transfer', '🔁', 'النقل بين الأجهزة', 'Device transfer'],
                 ['trash', '♻️', 'سلة المحذوفات', 'Trash'], ['clearAll', '🧨', 'مسح كل البيانات', 'Erase all data'], ['panicSetup', '🚨', 'إعدادات الطوارئ', 'Emergency settings'],
                 ['changeMaster', '🔑', 'تغيير كلمة المرور الرئيسية', 'Change master password'], ['biometric', '🧬', 'فتح بالبصمة', 'Biometric unlock']];
-  var TOOL_BTN = { openCookieBrowserBtn: 'cookieBrowser', chooseLauncherIconBtn: 'changeIcon', breachScanBtn: 'linkScanner' };
+  var TOOL_BTN = { openCookieBrowserBtn: 'cookieBrowser', breachScanBtn: 'breachScan' };
 
   // ------------------------------------------------------------------ runtime: block tabs / tools inside the emergency vault
   function stop(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }

@@ -219,11 +219,12 @@ class PassAuraApp {
         }
         const modeBtn = document.querySelector('.premium-mode-btn');
         if (modeBtn) modeBtn.addEventListener('click', () => {
+            if (window.PassAuraTheme) { window.PassAuraTheme.toggle(); return; }
             document.documentElement.classList.toggle('dark');
             localStorage.setItem('passaura_premium_dark', document.documentElement.classList.contains('dark') ? '1' : '0');
         });
         const langBtn = document.querySelector('.premium-lang-btn');
-        if (langBtn) langBtn.addEventListener('click', () => window.PassAuraI18n?.toggleLanguage?.());
+        if (langBtn) langBtn.addEventListener('click', () => window.PassAuraI18n?.toggle?.());
         this.searchInput.addEventListener('input', (e) => {
             clearTimeout(this.searchTimeout);
             this.searchTimeout = setTimeout(() => this.performSearch(e.target.value), 300);
@@ -399,12 +400,6 @@ class PassAuraApp {
         if (sheetEnable) sheetEnable.addEventListener('click', () => { this.closeAutofillSheet(); window.PassAuraNative?.requestAutofillService(); });
         if (sheetLater) sheetLater.addEventListener('click', () => this.closeAutofillSheet(true));
 
-        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-        if (closeSettingsBtn) closeSettingsBtn.addEventListener('click', () => {
-            this.setSettingsFullscreen(false);
-            document.querySelector('[data-tab="home"]')?.click();
-        });
-
         const cameraBtn = document.getElementById('requestCameraBtn');
         const overlayBtn = document.getElementById('requestOverlayBtn');
         const autofillSaveBtn = document.getElementById('requestAutofillSaveBtn');
@@ -442,6 +437,11 @@ class PassAuraApp {
             const importPaxBtn = document.getElementById('importPaxBtn');
             if (exportPaxBtn) exportPaxBtn.addEventListener('click', () => this.exportPaxBackup());
             if (importPaxBtn) importPaxBtn.addEventListener('click', () => this.importPaxBackup());
+            const restorePaxBtn = document.getElementById('restorePaxBtn');
+            if (restorePaxBtn) restorePaxBtn.addEventListener('click', () => this.restoreFromPaxBackup());
+            const safetyCopiesBtn = document.getElementById('safetyCopiesBtn');
+            if (safetyCopiesBtn) safetyCopiesBtn.addEventListener('click', () => this.pickSafetyCopy());
+            this.refreshSafetyCopies();
             this.refreshAutofillStatus();
         } else {
             const statusText = document.getElementById('autofillStatusText');
@@ -551,7 +551,7 @@ class PassAuraApp {
             if (!authRecord) {
                 const confirmPass = this.confirmInput.value;
                 if (password !== confirmPass) return this.showToast('❌', t('passwordsMismatch'));
-                if (password.length < 8) return this.showToast('⚠️', t('passwordTooShort'));
+                if (password.length < 14) return this.showToast('⚠️', t('passwordTooShort'));
                 const newRecord = await CryptoManager.setupVault(password);
                 const keysToStore = { algoVersion: newRecord.algoVersion, hkdfSalt: newRecord.hkdfSalt, authSalt: newRecord.authSalt, iv: newRecord.iv, proof: newRecord.proof };
                 await DBManager.saveRecord('settings', { key: 'auth_record', ...keysToStore });
@@ -2182,6 +2182,7 @@ class PassAuraApp {
     async importBackup(e) {
         if (this.decoyBlocks('import')) return;
         if (window.PassAuraLicense && window.PassAuraLicense.blocks()) return window.PassAuraLicense.notifyBlocked();
+        if (!this.sessionKeys) { try { e.target.value = ''; } catch (_) { } if (!(await this._ensureUnlockedForImport())) return; }
         const file=e.target.files?.[0]; e.target.value=''; if(!file) return;
         try {
             const raw=await file.text(); let backup;
@@ -2197,11 +2198,11 @@ class PassAuraApp {
                 if(!confirm('هذه نسخة قديمة غير مشفّرة. هل تريد استيرادها الآن؟')) return;
             }
             if (backup.app !== 'PassAura Enterprise' || !backup.data || !Array.isArray(backup.data.vault) || !Array.isArray(backup.data.settings)) throw new Error('invalid');
-            if (!confirm(`سيتم استبدال بيانات الخزنة الحالية بـ ${backup.data.vault.length} حسابًا. متابعة؟`)) return;
-            await DBManager.clearDatabase();
-            for(const record of backup.data.settings) await DBManager.saveRecord('settings',record);
-            for(const record of backup.data.vault) await DBManager.saveRecord('vault',record);
-            for(const record of (backup.data.audit||[])) await DBManager.saveRecord('audit',record);
+            const guard = await this._importableBackup(backup.data);
+            if (guard.total > 0 && guard.payload.vault.length === 0) return this.showToast('❌', t('importWrongMaster'));
+            if (!confirm(`هيتم دمج ${guard.payload.vault.length} حسابًا من الملف مع حساباتك. الحسابات المكررة مش هتتضاعف. متابعة؟`)) return;
+            await DBManager.mergeAll(JSON.stringify(guard.payload));
+            if (guard.skipped > 0) alert(`${guard.skipped} ${t('importSkippedSuffix')}`);
             this.showToast('📥','تم استيراد النسخة الاحتياطية المشفّرة.');
             setTimeout(()=>window.location.reload(),1200);
         } catch(err) { console.error('[importBackup FAILED]',err); this.showToast('❌','كلمة المرور خاطئة أو النسخة تالفة.'); }
@@ -2215,9 +2216,9 @@ class PassAuraApp {
     async exportPaxBackup() {
         if (this.decoyBlocks('export')) return;
         const password = prompt(t('enterExportPassword'));
-        if (!password || password.length < 6) return this.showToast('⚠️', t('tooShortToast'));
+        if (!password || password.length < 6) return this.showToast('⚠️', t('exportPassTooShort'));
         const confirmPassword = prompt(t('confirmNewPassPrompt'));
-        if (password !== confirmPassword) return this.showToast('❌', t('notMatchingToast'));
+        if (password !== confirmPassword) return this.showToast('❌', t('exportPassMismatch'));
         try {
             const fileName = window.PassAuraNative.exportPax(password);
             if (!fileName) throw new Error('native export returned empty');
@@ -2230,9 +2231,188 @@ class PassAuraApp {
         }
     }
 
+    /** Import needs the session key to decrypt the incoming records, but the vault locks as soon as the
+     *  user leaves the vault tab - and import lives in Settings. So ask for the master password here,
+     *  derive the session keys for this operation only, and let the caller carry on. A wrong password
+     *  writes nothing. */
+    async _ensureUnlockedForImport() {
+        if (this.sessionKeys) return true;
+        const pass = prompt(t('importUnlockPrompt'));
+        if (!pass) return false;
+        try {
+            const authRecord = await DBManager.getRecord('settings', 'auth_record');
+            if (!authRecord) return false;
+            const keys = await CryptoManager.verifyPassword(pass, authRecord);
+            if (!keys || !keys.encryptionKey) { this.showToast('❌', t('wrongPassword')); return false; }
+            const raw = new Uint8Array(keys.encryptionKey);
+            await CryptoManager.sendToWorker('initSession', { rawKey: Array.from(raw) });
+            try { SecureMemory.wipe(raw); } catch (_) { }
+            keys.encryptionKey = null;
+            this.sessionKeys = keys;
+            return true;
+        } catch (err) {
+            console.error('[import unlock]', err && err.message);
+            this.showToast('❌', t('wrongPassword'));
+            return false;
+        }
+    }
+
+    /** Import guard: keeps only the records this vault can decrypt with the current session key.
+     *  A backup made under another master password decrypts to nothing here; adding those records would
+     *  put unreadable entries in the vault and make it look broken, so they are dropped and counted.
+     *  When anything is dropped the backup is treated as a foreign key: no settings/security records either. */
+    async _importableBackup(parsed) {
+        const vault = Array.isArray(parsed && parsed.vault) ? parsed.vault : [];
+        // CryptoManager is a top-level const in crypto.js, not a window property: window.CryptoManager was
+        // always undefined, so this threw 'vault-locked' even with a live session. Check the session only.
+        if (!this.sessionKeys) throw new Error(t('importVaultLocked'));
+        const ok = [];
+        for (const rec of vault) {
+            try { await CryptoManager.sendToWorker('decryptWithSession', { encrypted: rec }); ok.push(rec); }
+            catch (_) { /* different master password */ }
+        }
+        const skipped = vault.length - ok.length;
+        const payload = Object.assign({}, parsed, { vault: ok });
+        if (skipped > 0) { payload.settings = []; payload.security = []; }
+        return { payload, skipped, total: vault.length };
+    }
+
+    /** Turns the raw storage codes thrown by the write/merge path into Arabic the user can act on. */
+    _importErrorText(err) {
+        const code = err && err.message;
+        const map = {
+            'storage-write-failed': t('importErrStorageWrite'),
+            'storage-read-failed': t('importErrStorageRead'),
+            'storage-reloaded-retry': t('importErrReloaded'),
+            'invalid-vault-json': t('importErrInvalidVault'),
+        };
+        return map[code] || code || t('unexpectedErrorConsole');
+    }
+
+    /** True when the native side can restore a .pax over the current vault. */
+    _canRestore() {
+        return !!(window.PassAuraNative && typeof window.PassAuraNative.restoreFromPax === 'function'
+            && typeof window.PassAuraAndroid !== 'undefined' && window.PassAuraAndroid
+            && typeof window.PassAuraAndroid.restoreFromPax === 'function');
+    }
+
+    /** Shows the safety-copy row and the lock-screen link only when a copy actually exists. */
+    refreshSafetyCopies() {
+        let names = [];
+        try { names = (window.PassAuraNative && window.PassAuraNative.listSafetyCopies()) || []; } catch (_) { names = []; }
+        const btn = document.getElementById('safetyCopiesBtn');
+        const count = document.getElementById('safetyCopiesCount');
+        if (count) count.textContent = String(names.length);
+        if (btn) btn.hidden = names.length === 0;
+        const link = document.getElementById('safetyCopyLink');
+        if (link) {
+            const show = names.length > 0;
+            link.hidden = !show;
+            if (show && !link.dataset.wired) {
+                link.dataset.wired = '1';
+                link.addEventListener('click', () => this.pickSafetyCopy());
+            }
+        }
+        return names;
+    }
+
+    _restoreErrorText(status) {
+        const map = {
+            'bad-file': t('restoreErrBadFile'),
+            'wrong-password': t('restoreErrWrongPassword'),
+            'not-a-vault': t('restoreErrNotAVault'),
+            'safety-failed': t('restoreErrSafetyFailed'),
+            'write-failed': t('restoreErrWriteFailed'),
+            'verify-failed': t('restoreErrVerifyFailed'),
+            'unsupported': t('restoreErrUnsupported'),
+        };
+        return map[status] || t('restoreErrWriteFailed');
+    }
+
+    /** Accepts a typed confirmation word in either language: trimmed, case-insensitive, and never
+     *  tied to the keyboard the app happens to be showing. */
+    _typedConfirmationOk(typed, words) {
+        const value = String(typed == null ? '' : typed).trim().toLowerCase();
+        if (!value) return false;
+        return (words || []).some(w => String(w == null ? '' : w).trim().toLowerCase() === value);
+    }
+
+    /** Replaces the whole vault with a .pax backup. Nothing is written unless the native side
+     *  decrypted it, validated it and took a safety copy first. */
+    async restoreFromPaxBackup() {
+        if (this.decoyBlocks('restore')) return;
+        if (window.PassAuraLicense && window.PassAuraLicense.blocks()) return window.PassAuraLicense.notifyBlocked();
+        if (!this._canRestore()) return this.showToast('ℹ️', t('restoreErrUnsupported'));
+        try {
+            const backups = window.PassAuraNative.listBackups();
+            if (!backups || backups.length === 0) return this.showToast('⚠️', t('restoreNoBackups'));
+            let chosen = backups[0].name;
+            if (backups.length > 1) {
+                const list = backups.map((b, i) => `${i + 1}) ${b.name}`).join('\n');
+                const pick = prompt(`${list}\n\n${t('restorePickPrompt')}`, '1');
+                const idx = parseInt(pick, 10) - 1;
+                if (isNaN(idx) || !backups[idx]) return;
+                chosen = backups[idx].name;
+            }
+            const password = prompt(t('enterBackupPassword'));
+            if (!password) return;
+            // Check the password here, not after the confirmation: telling the user "wrong password"
+            // only after they typed the confirmation word reads like the restore failed.
+            const check = (window.PassAuraNative && typeof window.PassAuraNative.checkBackup === 'function')
+                ? window.PassAuraNative.checkBackup(chosen, password) : 'ok';
+            if (check !== 'ok' && check !== 'unsupported') return this.showToast('❌', this._restoreErrorText(check));
+            const hasAccounts = (this.decryptedAccounts || []).length > 0;
+            if (hasAccounts) {
+                const typed = prompt(t('restoreTypeConfirm'));
+                if (!this._typedConfirmationOk(typed, [t('restoreConfirmWord'), 'استعادة', 'restore'])) return this.showToast('ℹ️', t('restoreCancelled'));
+            }
+            // Log the intent BEFORE the swap: an audit write persists the whole in-memory state, so
+            // doing it afterwards would put the old vault back over the restored one.
+            try { await AuditManager.log('VAULT_RESTORE_REQUESTED', { file: chosen }, this.sessionKeys && this.sessionKeys.macKey); } catch (_) { }
+            const status = String(window.PassAuraNative.restoreFromPax(chosen, password));
+            if (status !== 'ok' && status.indexOf('ok:') !== 0) return this.showToast('❌', this._restoreErrorText(status));
+            const expected = status.indexOf(':') > 0 ? Number(status.split(':')[1]) : -1;
+            // The file is replaced: load it into memory too, or the next write undoes the restore.
+            const actual = await DBManager.reloadFromStorage();
+            if (expected >= 0 && actual !== expected) return this.showToast('❌', t('restoreErrVerifyFailed'));
+            alert(t('restoreDone'));
+            window.location.reload();
+        } catch (err) {
+            console.error('[restoreFromPaxBackup]', err);
+            this.showToast('❌', t('restoreErrWriteFailed'));
+        }
+    }
+
+    /** Puts a pre-restore safety copy back. Reachable from settings and from the lock screen. */
+    async pickSafetyCopy() {
+        let names = [];
+        try { names = window.PassAuraNative.listSafetyCopies() || []; } catch (_) { names = []; }
+        if (!names.length) return this.showToast('ℹ️', t('restoreNoSafetyCopies'));
+        let chosen = names[0];
+        if (names.length > 1) {
+            const list = names.map((n, i) => `${i + 1}) ${n}`).join('\n');
+            const pick = prompt(`${list}\n\n${t('restorePickPrompt')}`, '1');
+            const idx = parseInt(pick, 10) - 1;
+            if (isNaN(idx) || !names[idx]) return;
+            chosen = names[idx];
+        }
+        const typed = prompt(t('restoreSafetyConfirm'));
+        if (!this._typedConfirmationOk(typed, [t('restoreConfirmWord'), 'استعادة', 'restore'])) return this.showToast('ℹ️', t('restoreCancelled'));
+        const status = String(window.PassAuraNative.restoreSafetyCopy(chosen));
+        if (status !== 'ok' && status.indexOf('ok:') !== 0) return this.showToast('❌', this._restoreErrorText(status));
+        const expected = status.indexOf(':') > 0 ? Number(status.split(':')[1]) : -1;
+        const actual = await DBManager.reloadFromStorage();
+        if (expected >= 0 && actual !== expected) return this.showToast('❌', t('restoreErrVerifyFailed'));
+        alert(t('restoreDone'));
+        window.location.reload();
+    }
+
     async importPaxBackup() {
         if (this.decoyBlocks('import')) return;
         if (window.PassAuraLicense && window.PassAuraLicense.blocks()) return window.PassAuraLicense.notifyBlocked();
+        // Importing merges into the vault and decrypts every incoming record, so it needs the session key.
+        // The vault locks when the user leaves the vault tab, so unlock here rather than refusing.
+        if (!(await this._ensureUnlockedForImport())) return;
         try {
             const backups = window.PassAuraNative.listBackups();
             if (!backups || backups.length === 0) return this.showToast('⚠️', t('invalidBackupFile'));
@@ -2246,25 +2426,36 @@ class PassAuraApp {
                 chosen = backups[idx].name;
             }
 
-            const password = prompt(t('enterExportPassword'));
+            const password = prompt(t('enterBackupPassword'));
             if (!password) return;
 
             const json = window.PassAuraNative.importPaxPreview(chosen, password);
-            if (!json) { this.showToast('❌', t('invalidBackupFile')); return; }
+            if (!json) {
+                // An empty preview means either a wrong password or a damaged file; say which.
+                const st = (window.PassAuraNative && typeof window.PassAuraNative.checkBackup === 'function')
+                    ? window.PassAuraNative.checkBackup(chosen, password) : 'bad-file';
+                this.showToast('❌', st === 'wrong-password' ? t('importErrWrongPassword') : t('invalidBackupFile'));
+                return;
+            }
 
-            let accountCount = 0;
-            try { const parsed = JSON.parse(json); accountCount = Array.isArray(parsed?.vault) ? parsed.vault.length : 0; } catch (_) { /* opaque blob, count unknown */ }
+            let parsed = null;
+            try { parsed = JSON.parse(json); } catch (_) { /* opaque blob, count unknown */ }
+            const guard = await this._importableBackup(parsed || {});
+            if (guard.total > 0 && guard.payload.vault.length === 0) { this.showToast('❌', t('importWrongMaster')); return; }
+            const accountCount = guard.payload.vault.length;
 
-            const proceed = confirm(`${t('confirmImportOverwrite')}\n(${accountCount || '?'} ${t('totalAccountsLabel')})`);
+            const proceed = confirm(`${t('confirmImportOverwrite')}\n(${accountCount} ${t('totalAccountsLabel')})\n\n${t('importConfirmOk')}`);
             if (!proceed) return;
 
-            const applied = window.PassAuraNative.saveVault(json);
-            if (!applied) throw new Error('saveVault failed');
+            // Merge through DBManager, not with a bare saveVault(): the in-memory state has to change with the
+            // file, otherwise the next write (the lock audit entry fired on reload) puts the old vault back.
+            await DBManager.mergeAll(JSON.stringify(guard.payload));
+            if (guard.skipped > 0) alert(`${guard.skipped} ${t('importSkippedSuffix')}`);
             this.showToast('📥', t('importSuccessReload'));
-            setTimeout(() => window.location.reload(), 2000);
+            setTimeout(() => window.location.reload(), 600);
         } catch (err) {
-            console.error('[importPaxBackup FAILED]', err.message, '\n', err.stack);
-            this.showToast('❌', t('invalidBackupFile'));
+            console.error('[importPaxBackup FAILED]', err && err.message, '\n', err && err.stack);
+            this.showToast('❌', `${t('importFailed')}: ${this._importErrorText(err)}`);
         }
     }
 
@@ -2272,7 +2463,7 @@ class PassAuraApp {
         if (this.decoyBlocks('clearAll')) return;
         if (confirm(t('confirmClearAllWarning'))) {
             const confirmText = prompt(t('typeDeleteConfirm'));
-            if (confirmText === 'DELETE') {
+            if (this._typedConfirmationOk(confirmText, [t('deleteConfirmWord'), 'DELETE', 'delete', 'حذف'])) {
                 await DBManager.clearDatabase();
                 this.showToast('🗑️', t('allDataDestroyed'));
                 setTimeout(() => window.location.reload(), 1500);
@@ -2299,7 +2490,7 @@ class PassAuraApp {
         const travelRec = await DBManager.getRecord('settings', 'travel_mode_archive').catch(() => null);
         if (travelRec && ['active', 'preparing', 'restoring'].includes(travelRec.state)) return this.showToast('✈️', this.tv('أوقف وضع السفر أولًا قبل تغيير كلمة المرور الرئيسية، وإلا ستضيع الحسابات المخفية.', 'Turn Travel Mode off before changing the master password, or the hidden accounts would be lost.'));
         const newPass = prompt(t('enterNewMasterPass'));
-        if (!newPass || newPass.length < 8) return this.showToast('⚠️', t('tooShortToast'));
+        if (!newPass || newPass.length < 14) return this.showToast('⚠️', t('tooShortToast'));
         const confirmPass = prompt(t('confirmNewPassPrompt'));
         if (newPass !== confirmPass) return this.showToast('❌', t('notMatchingToast'));
 

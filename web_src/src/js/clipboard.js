@@ -30,3 +30,6 @@ const SecureClipboard = {
         }
     }
 };
+
+// Top-level const in a classic script: publish it, other files copy through window.SecureClipboard.
+if (typeof window !== 'undefined') window.SecureClipboard = SecureClipboard;

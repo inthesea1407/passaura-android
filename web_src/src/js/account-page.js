@@ -72,10 +72,13 @@
     body.append(row('اسم المستخدم / البريد', acc.email || '— لا يوجد —', acc.email ? [btn('نسخ', '', () => copy(acc.email, 'تم نسخ اسم المستخدم'))] : []));
 
     // password
-    const passBox = el('div', 'ap-pass'); const dots = el('span', 'ap-dots', '••••••••••••');
+    const hasPass = !!(acc.pass && String(acc.pass).length);
+    const passBox = el('div', 'ap-pass'); const dots = el('span', 'ap-dots', hasPass ? '••••••••••••' : '— لا توجد كلمة مرور محفوظة —');
     passBox.append(dots);
     const st = strengthOf(acc.pass); const chip = el('span', 'ap-chip', STRENGTH[st][0]); chip.style.background = STRENGTH[st][1];
     const eye = btn('👁 إظهار', '', () => {
+      // An account with no stored password would otherwise look like a dead button: nothing changes.
+      if (!hasPass) { if (app() && app().showToast) app().showToast('ℹ️', 'مفيش كلمة مرور محفوظة لهذا الحساب'); return; }
       revealed = !revealed; dots.textContent = revealed ? acc.pass : '••••••••••••'; dots.classList.toggle('shown', revealed); eye.textContent = revealed ? '🙈 إخفاء' : '👁 إظهار';
       clearTimeout(revealTimer); if (revealed) revealTimer = setTimeout(() => { revealed = false; dots.textContent = '••••••••••••'; dots.classList.remove('shown'); eye.textContent = '👁 إظهار'; }, 20000);
     });
@@ -140,16 +143,35 @@
     try { window.PassAuraAccountExtras && window.PassAuraAccountExtras.renderInto(body, acc); } catch (_) { }
   }
 
+  let pageVisibleAt = 0;
   function open(id) {
+    const t0 = performance.now();
     const a = app(); if (!a) return;
     const acc = (a.decryptedAccounts || []).find(x => x.id === id);
     if (!acc) return;
     currentId = id; render(acc);
     const p = $('apPage') || $('accountPage'); p.hidden = false; p.classList.add('open'); p.scrollTop = 0;
-    haptic();
+    pageVisibleAt = performance.now();
+    document.documentElement.classList.add('ap-open');   // the list behind is covered: stop paying for its glass
+    const th0 = performance.now(); haptic(); const th1 = performance.now();
+    const t1 = performance.now();
+    // Where a slow device loses the seconds: render() is pure DOM, so if the page still takes long the
+    // time is after this point (layout, blur, paint). Two frames later is the first painted frame.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const t2 = performance.now();
+      const marks = { render: Math.round(t1 - t0), haptic: Math.round(th1 - th0), paint: Math.round(t2 - t1), total: Math.round(t2 - t0) };
+      if (marks.total < 250) return;
+      try { if (window.AuditManager && AuditManager.log) AuditManager.log('ACCOUNT_PAGE_OPEN_SLOW', marks, null); } catch (_) { }
+      try { console.log('[openAccountPage]', JSON.stringify(marks)); } catch (_) { }
+      // Test build: the numbers on screen, so a screenshot carries the measurement.
+      try {
+        if (a.showToast) a.showToast('⏱', 'render ' + marks.render + ' · haptic ' + marks.haptic + ' · paint ' + marks.paint + ' · total ' + marks.total);
+      } catch (_) { }
+    }));
   }
   function close() {
-    stopTimers(); currentId = null; revealed = false;
+    stopTimers(); currentId = null; revealed = false; pageVisibleAt = 0;
+    try { document.documentElement.classList.remove('ap-open'); } catch (_) { }
     const p = $('accountPage'); if (p) { p.hidden = true; p.classList.remove('open'); }
     const b = $('apBody'); if (b) b.replaceChildren();
   }
@@ -197,12 +219,44 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     // list -> full page
+    // One tap anywhere on the card opens the details page.
+    // pointerup, not click: the press animation shrinks the card (scale .975), so a tap near the
+    // edge ends outside the card and its click lands on the list instead of the card.
+    // The tap that opens the page also emits a click, and that click lands on the page that has just
+    // appeared under the finger - on a slow device seconds later, so a time window is not enough. The
+    // flag is cleared by the next pointerdown instead: the opening gesture's click is always dropped,
+    // and the user's next tap is never eaten, however late the page shows up.
+    let pressCard = null, pressX = 0, pressY = 0, pressT = 0, pressScrolled = false, swallowNextClick = false;
     document.addEventListener('click', e => {
-      const item = e.target.closest && e.target.closest('#accountsContainer .account-item');
-      if (!item) return;
-      if (e.target.closest('button, a, input, .account-actions')) return;
+      if (!swallowNextClick) return;
+      swallowNextClick = false;
+      e.stopPropagation(); e.preventDefault();
+    }, true);
+    document.addEventListener('pointerdown', e => {
+      swallowNextClick = false;
+      pressCard = (e.target.closest && e.target.closest('#accountsContainer .account-item')) || null;
+      pressX = e.clientX; pressY = e.clientY; pressT = Date.now(); pressScrolled = false;
+    }, true);
+    document.addEventListener('scroll', () => { if (pressCard) pressScrolled = true; }, true);
+    document.addEventListener('pointercancel', () => { pressCard = null; }, true);
+    // A page that appears late makes the user tap again, and that second tap lands on whatever the page
+    // now shows under the finger - on the delete button, in the reported case. For 400ms after the page
+    // becomes visible every press inside it is swallowed, so nothing there can fire by accident.
+    document.addEventListener('pointerdown', e => {
+      if (!pageVisibleAt || performance.now() - pageVisibleAt > 400) return;
+      if (!e.target.closest || !e.target.closest('#accountPage')) return;
+      swallowNextClick = true;
+      e.stopPropagation(); e.preventDefault();
+    }, true);
+    document.addEventListener('pointerup', e => {
+      const item = pressCard; pressCard = null;
+      if (!item || pressScrolled) return;                                                     // the list scrolled: not a tap
+      if (Date.now() - pressT > 500) return;                                                  // held down: not a tap
+      if (Math.abs(e.clientX - pressX) > 12 || Math.abs(e.clientY - pressY) > 12) return;      // dragged: not a tap
+      if (e.target.closest && e.target.closest('button, a, input')) return;                    // real controls keep their own job
+      swallowNextClick = true;
       open(item.dataset.id);
-    });
+    }, true);
     $('apBack') && $('apBack').addEventListener('click', close);
     $('apFav') && $('apFav').addEventListener('click', async () => { const a = app(); if (!currentId) return; await a.toggleFavorite(currentId); const acc = current(); if (acc) render(acc); });
     $('apEdit') && $('apEdit').addEventListener('click', () => { const acc = current(); if (acc) { close(); app().openAccountModal(acc); } });

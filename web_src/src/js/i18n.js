@@ -72,7 +72,7 @@ const I18N = {
         // Toasts / prompts / confirms
         enterPasswordPrompt: 'الرجاء إدخال كلمة المرور',
         passwordsMismatch: 'كلمات المرور غير متطابقة',
-        passwordTooShort: 'يجب أن تكون 8 أحرف على الأقل',
+        passwordTooShort: 'كلمة المرور لازم ١٤ حرف على الأقل',
         wrongPassword: 'كلمة المرور غير صحيحة',
         unexpectedErrorConsole: 'حدث خطأ غير متوقع. راجع console للتفاصيل.',
         decoyPermissionPrompt: 'يجب منح هذه الأذونات للمتابعة',
@@ -104,8 +104,38 @@ const I18N = {
         strengthStrong: 'قوة كلمة المرور: قوية 🛡️',
         exportSuccess: 'تم تصدير النسخة الاحتياطية بنجاح',
         exportFailed: 'فشل تصدير النسخة الاحتياطية',
-        confirmImportOverwrite: 'الاستيراد سيقوم بمسح بياناتك الحالية واستبدالها. هل أنت متأكد؟',
+        confirmImportOverwrite: 'هيتم دمج حسابات الملف مع حساباتك. الحسابات المكررة مش هتتضاعف.',
+        importConfirmOk: 'اضغط «موافق» للاستيراد، أو «إلغاء» للرجوع.',
+        importWrongMaster: 'النسخة دي من خزنة تانية، فحساباتها مش بتتفك بكلمة المرور الرئيسية بتاعتك. مفيش حاجة اتستوردت.',
+        importUnlockFirst: 'افتح الخزنة الأول عشان نقدر ندمج الحسابات.',
+        importUnlockPrompt: 'الخزنة مقفولة — اكتب كلمة المرور الرئيسية عشان نستورد.',
+        importVaultLocked: 'الخزنة مقفولة. اكتب كلمة المرور الرئيسية عشان نستورد.',
+        restoreNoBackups: 'مفيش نسخ احتياطية على الجهاز.',
+        restorePickPrompt: 'اكتب الرقم لاختيار النسخة:',
+        restoreTypeConfirm: 'الاستعادة هتمسح حساباتك الحالية. اكتب كلمة «استعادة» للتأكيد:',
+        restoreConfirmWord: 'استعادة',
+        deleteConfirmWord: 'حذف',
+        restoreCancelled: 'اتلغت — مفيش حاجة اتغيّرت.',
+        restoreDone: 'تمت الاستعادة. التطبيق هيفتح من جديد — افتح بكلمة المرور الرئيسية الأصلية.',
+        restoreNoSafetyCopies: 'مفيش نسخ أمان محفوظة.',
+        restoreSafetyConfirm: 'ترجّع الخزنة لحالتها قبل الاستعادة؟ اكتب «استعادة» للتأكيد:',
+        restoreErrBadFile: 'الملف مش موجود أو مش مقروء — مفيش حاجة اتغيّرت.',
+        restoreErrWrongPassword: 'كلمة المرور غلط — مفيش حاجة اتغيّرت.',
+        restoreErrNotAVault: 'الملف مش نسخة خزنة صالحة — مفيش حاجة اتغيّرت.',
+        restoreErrSafetyFailed: 'مش قادرين نعمل نسخة أمان — مفيش حاجة اتغيّرت.',
+        restoreErrWriteFailed: 'الكتابة فشلت — الخزنة زي ما هي.',
+        restoreErrVerifyFailed: 'الاستعادة فشلت: عدد الحسابات بعد الكتابة مش مطابق للملف. رجّعنا نسخة الأمان — خزنتك زي ما كانت.',
+        restoreErrUnsupported: 'الاستعادة متاحة على تطبيق أندرويد بس.',
+        importErrWrongPassword: 'كلمة مرور النسخة غير صحيحة — الملف سليم. مفيش حاجة اتغيّرت.',
+        exportPassMismatch: 'كلمتا المرور غير متطابقتين — مفيش ملف اتصدّر.',
+        safetyCopiesLabel: 'نسخ الأمان',
+        importErrStorageWrite: 'الخزنة مش بتتحفظ على الجهاز. اتأكد من المساحة وحاول تاني.',
+        importErrStorageRead: 'مش قادرين نقرأ الخزنة من الجهاز.',
+        importErrReloaded: 'الخزنة اتقفلت وفتحت من جديد. جرّب الاستيراد تاني.',
+        importErrInvalidVault: 'ملف النسخة مش مقروء أو تالف.',
+        importSkippedSuffix: 'حساب لم يتم استيراده لأن النسخة من خزنة تانية ومفتاحها مختلف.',
         enterExportPassword: 'اختر كلمة مرور لهذه النسخة الاحتياطية:',
+        enterBackupPassword: 'اكتب كلمة مرور النسخة الاحتياطية:',
         importSuccessReload: 'تم الاستيراد بنجاح! سيتم إعادة تحميل التطبيق.',
         invalidBackupFile: 'ملف النسخة الاحتياطية غير صالح أو تالف',
         confirmClearAllWarning: '⚠️ تحذير خطير! هل أنت متأكد من حذف جميع بياناتك؟ لا يمكن التراجع عن هذا الإجراء!',
@@ -114,7 +144,9 @@ const I18N = {
         enterPanicPassword: 'أدخل كلمة مرور الطوارئ (لفتح الخزنة الوهمية):',
         panicModeEnabled: 'تم تفعيل وضع الطوارئ بأمان',
         enterNewMasterPass: 'أدخل كلمة المرور الرئيسية الجديدة:',
-        tooShortToast: 'قصيرة جداً',
+        tooShortToast: 'كلمة المرور قصيرة — لازم ١٤ حرف على الأقل',
+        importFailed: 'فشل الاستيراد',
+        exportPassTooShort: 'كلمة مرور النسخة قصيرة — لازم ٦ أحرف على الأقل',
         confirmNewPassPrompt: 'تأكيد كلمة المرور:',
         notMatchingToast: 'غير متطابقة',
         passChangedReenableBiometric: 'تم تغيير كلمة المرور. أعد تفعيل الدخول بالبصمة من الإعدادات.',
@@ -251,7 +283,7 @@ const I18N = {
         toastDefaultSuccess: 'Success',
         enterPasswordPrompt: 'Please enter your password',
         passwordsMismatch: 'Passwords do not match',
-        passwordTooShort: 'Must be at least 8 characters',
+        passwordTooShort: 'The master password must be at least 14 characters',
         wrongPassword: 'Incorrect password',
         unexpectedErrorConsole: 'An unexpected error occurred. Check the console for details.',
         decoyPermissionPrompt: 'These permissions must be granted to continue',
@@ -283,8 +315,38 @@ const I18N = {
         strengthStrong: 'Password strength: Strong 🛡️',
         exportSuccess: 'Backup exported successfully',
         exportFailed: 'Failed to export backup',
-        confirmImportOverwrite: 'Importing will erase and replace your current data. Are you sure?',
+        confirmImportOverwrite: 'The accounts in this file will be merged with yours. Duplicates will not be added twice.',
+        importConfirmOk: 'Press OK to import, or Cancel to go back.',
+        importWrongMaster: 'This backup comes from a different vault, so its accounts cannot be decrypted with your master password. Nothing was imported.',
+        importUnlockFirst: 'Unlock your vault first so we can merge the accounts.',
+        importUnlockPrompt: 'Your vault is locked - enter the master password to import.',
+        importVaultLocked: 'Your vault is locked. Enter the master password to import.',
+        restoreNoBackups: 'No backups on this device.',
+        restorePickPrompt: 'Type the number of the backup:',
+        restoreTypeConfirm: 'Restoring will erase your current accounts. Type "restore" to confirm:',
+        restoreConfirmWord: 'restore',
+        deleteConfirmWord: 'delete',
+        restoreCancelled: 'Cancelled - nothing changed.',
+        restoreDone: 'Restored. The app will reload - unlock with the original master password.',
+        restoreNoSafetyCopies: 'No safety copies saved.',
+        restoreSafetyConfirm: 'Roll the vault back to before the restore? Type "restore" to confirm:',
+        restoreErrBadFile: 'The file is missing or unreadable - nothing changed.',
+        restoreErrWrongPassword: 'Wrong password - nothing changed.',
+        restoreErrNotAVault: 'That file is not a valid vault backup - nothing changed.',
+        restoreErrSafetyFailed: 'Could not write a safety copy - nothing changed.',
+        restoreErrWriteFailed: 'The write failed - the vault is unchanged.',
+        restoreErrVerifyFailed: 'Restore failed: the account count after writing does not match the file. The safety copy was put back - your vault is unchanged.',
+        restoreErrUnsupported: 'Restore is available in the Android app only.',
+        importErrWrongPassword: 'The backup password is wrong - the file is fine. Nothing changed.',
+        exportPassMismatch: 'The two passwords do not match - nothing was exported.',
+        safetyCopiesLabel: 'Safety copies',
+        importErrStorageWrite: 'The vault could not be saved on this device. Check storage space and try again.',
+        importErrStorageRead: 'The vault could not be read from this device.',
+        importErrReloaded: 'The vault reloaded. Try the import again.',
+        importErrInvalidVault: 'The backup file is unreadable or damaged.',
+        importSkippedSuffix: 'accounts were skipped because the backup comes from a different vault with a different key.',
         enterExportPassword: 'Choose a password for this backup:',
+        enterBackupPassword: 'Enter the backup password:',
         importSuccessReload: 'Imported successfully! The app will reload.',
         invalidBackupFile: 'The backup file is invalid or corrupted',
         confirmClearAllWarning: '⚠️ Serious warning! Are you sure you want to delete all your data? This cannot be undone!',
@@ -293,7 +355,9 @@ const I18N = {
         enterPanicPassword: 'Enter the panic password (to open the decoy vault):',
         panicModeEnabled: 'Panic mode enabled securely',
         enterNewMasterPass: 'Enter the new master password:',
-        tooShortToast: 'Too short',
+        tooShortToast: 'Password is too short — at least 14 characters',
+        importFailed: 'Import failed',
+        exportPassTooShort: 'Backup password is too short — at least 6 characters',
         confirmNewPassPrompt: 'Confirm password:',
         notMatchingToast: "Doesn't match",
         passChangedReenableBiometric: 'Password changed. Re-enable fingerprint login from Settings.',
@@ -368,8 +432,18 @@ const I18N = {
     }
 };
 
+// The English interface is not finished: the dictionary covers JS messages, not the static text in
+// index.html (about 8% of it is tagged with data-i18n). Until that coverage is real, the language
+// switch stays off behind this flag, the interface stays Arabic/RTL, and a preference saved by an
+// earlier build is dropped instead of leaving a flipped layout with no way back.
+const LANG_UI_ENABLED = false;
+
 const PassAuraI18n = {
     current: (function () {
+        if (!LANG_UI_ENABLED) {
+            try { localStorage.removeItem('passaura_lang'); } catch (e) { }
+            return 'ar';
+        }
         try { return localStorage.getItem('passaura_lang') || 'ar'; } catch (e) { return 'ar'; }
     })(),
 
@@ -386,6 +460,12 @@ const PassAuraI18n = {
     applyStatic() {
         document.documentElement.lang = this.current;
         document.documentElement.dir = this.current === 'ar' ? 'rtl' : 'ltr';
+        // The switch is hidden, not removed: the handler and the flag stay for the day the
+        // translation is complete. With the flag off there is nothing to switch to.
+        document.querySelectorAll('.premium-lang-btn').forEach(el => {
+            el.style.display = LANG_UI_ENABLED ? '' : 'none';
+            el.setAttribute('aria-hidden', LANG_UI_ENABLED ? 'false' : 'true');
+        });
         document.querySelectorAll('[data-i18n]').forEach(el => {
             el.textContent = this.t(el.getAttribute('data-i18n'));
         });
@@ -400,6 +480,7 @@ const PassAuraI18n = {
     },
 
     setLanguage(lang) {
+        if (!LANG_UI_ENABLED) { this.current = 'ar'; this.applyStatic(); return; }
         this.current = lang;
         try { localStorage.setItem('passaura_lang', lang); } catch (e) {}
         this.applyStatic();
@@ -407,24 +488,33 @@ const PassAuraI18n = {
     },
 
     toggle() {
+        if (!LANG_UI_ENABLED) return;
         this.setLanguage(this.current === 'ar' ? 'en' : 'ar');
     }
 };
 
+// The dark theme is the html.dark class and nothing else: every dark style lives under html.dark,
+// so that is the single switch. (PassAuraTheme used to write a data-theme attribute that no CSS
+// rule read, which made the theme button look alive while changing nothing on screen.)
 const PassAuraTheme = {
     current: (function () {
-        try { return localStorage.getItem('passaura_theme') || 'dark'; } catch (e) { return 'dark'; }
+        try {
+            const saved = localStorage.getItem('passaura_premium_dark');
+            if (saved === '1') return 'dark';
+            if (saved === '0') return 'light';
+            return 'light';                       // first run: the default look, never dark by surprise
+        } catch (e) { return 'light'; }
     })(),
 
     applyStatic() {
-        document.documentElement.setAttribute('data-theme', this.current);
+        document.documentElement.classList.toggle('dark', this.current === 'dark');
         const themeBtn = document.getElementById('themeToggleBtn');
         if (themeBtn) themeBtn.textContent = this.current === 'dark' ? '🌙' : '☀️';
     },
 
     setTheme(theme) {
-        this.current = theme;
-        try { localStorage.setItem('passaura_theme', theme); } catch (e) {}
+        this.current = theme === 'dark' ? 'dark' : 'light';
+        try { localStorage.setItem('passaura_premium_dark', this.current === 'dark' ? '1' : '0'); } catch (e) {}
         this.applyStatic();
     },
 
@@ -443,3 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function t(key, ...args) { return PassAuraI18n.t(key, ...args); }
+
+// These are top-level consts in a classic script: reachable by name, but not as window properties.
+// Several screens check window.PassAuraI18n / window.PassAuraTheme, so publish them.
+if (typeof window !== 'undefined') { window.PassAuraI18n = PassAuraI18n; window.PassAuraTheme = PassAuraTheme; }

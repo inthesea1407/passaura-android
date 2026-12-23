@@ -133,6 +133,14 @@ const NativeBackend = {
         this.broken = false;
         let parsed = null;
         if (raw) { try { parsed = JSON.parse(raw); } catch (_) { parsed = null; } }
+        if (raw && !parsed) {
+            // Something came back but it is not a vault. Treat it as unreadable, never as an empty vault:
+            // the next write would otherwise persist that emptiness over the real data.
+            this.broken = true;
+            this.reportError('read');
+            if (!this.state) this.state = this.emptyState();
+            return this.state;
+        }
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) parsed = this.emptyState();
         for (const s of this.STORES) if (!Array.isArray(parsed[s])) parsed[s] = [];
         if (typeof parsed._auditSeq !== 'number') parsed._auditSeq = 1;
@@ -142,7 +150,7 @@ const NativeBackend = {
 
     keyField(storeName) { return storeName === 'settings' || storeName === 'security' ? 'key' : 'id'; },
 
-    async persist() {
+    async persist(allowEmpty) {
         if (this.broken) {
             // Try once more; if the vault became readable, reload it and ask the caller to retry.
             const raw = this.readRaw();
@@ -151,16 +159,24 @@ const NativeBackend = {
             await this.open();
             throw new Error('storage-reloaded-retry');
         }
+        const json = JSON.stringify(this.state);
+        const api = window.PassAuraAndroid;
+        // allowEmpty is only passed by the writes that may legitimately leave the vault empty (erase all,
+        // deleting the last account). Every other write goes through saveVault(), which the native layer
+        // refuses when it would replace a vault that still holds accounts with one that holds none.
+        const write = () => (allowEmpty && typeof api.saveVaultAllowEmpty === 'function')
+            ? !!api.saveVaultAllowEmpty(json)
+            : !!api.saveVault(json);
         let ok = false;
-        try { ok = !!window.PassAuraAndroid.saveVault(JSON.stringify(this.state)); } catch (_) { ok = false; }
-        if (!ok) { try { ok = !!window.PassAuraAndroid.saveVault(JSON.stringify(this.state)); } catch (_) { ok = false; } }
+        try { ok = write(); } catch (_) { ok = false; }
+        if (!ok) { try { ok = write(); } catch (_) { ok = false; } }
         if (!ok) { this.reportError('write'); throw new Error('storage-write-failed'); }
     },
 
-    async safePersist(storeName) {
+    async safePersist(storeName, allowEmpty) {
         // Audit-log writes must never break a user action; everything else must surface a failure.
-        if (storeName === 'audit') { try { await this.persist(); } catch (_) { /* best-effort */ } return; }
-        await this.persist();
+        if (storeName === 'audit') { try { await this.persist(allowEmpty); } catch (_) { /* best-effort */ } return; }
+        await this.persist(allowEmpty);
     },
 
     async saveRecord(storeName, data) {
@@ -190,14 +206,71 @@ const NativeBackend = {
         await this.open();
         const field = this.keyField(storeName);
         this.state[storeName] = this.state[storeName].filter(r => r[field] !== key);
-        await this.safePersist(storeName);
+        await this.safePersist(storeName, storeName === 'vault');
     },
 
     async clearDatabase() {
         await this.open();
         for (const s of this.STORES) this.state[s] = [];
         this.state._auditSeq = 1;
+        await this.persist(true);
+    },
+
+    /** Merges a parsed backup into the current vault instead of replacing it.
+     *  Accounts are added only when their id is not already present, so importing the same file
+     *  twice adds nothing. Settings and security records are added only for keys the vault does not
+     *  have yet - never the records that bind the master password or the local security state, and
+     *  never the audit log. Returns how many accounts were actually added. */
+    async mergeAll(json) {
+        const parsed = JSON.parse(json);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.vault)) {
+            throw new Error('invalid-vault-json');
+        }
+        await this.open();
+        const seen = new Set();
+        for (const r of this.state.vault) if (r && r.id !== undefined && r.id !== null) seen.add(String(r.id));
+        let added = 0;
+        for (const rec of parsed.vault) {
+            if (!rec || typeof rec !== 'object') continue;
+            if (rec.id !== undefined && rec.id !== null) {
+                const key = String(rec.id);
+                if (seen.has(key)) continue;
+                seen.add(key);
+            }
+            this.state.vault.push(rec);
+            added++;
+        }
+        const KEEP_LOCAL = ['auth_record', 'biometric_record', 'panic_record', 'travel_mode_archive', 'deleted_vault_items', 'db_metadata'];
+        for (const store of ['settings', 'security']) {
+            if (!Array.isArray(parsed[store])) continue;
+            const have = new Set(this.state[store].map(r => r && r.key));
+            for (const rec of parsed[store]) {
+                if (!rec || rec.key === undefined || rec.key === null) continue;
+                if (KEEP_LOCAL.indexOf(rec.key) >= 0 || have.has(rec.key)) continue;
+                this.state[store].push(rec);
+                have.add(rec.key);
+            }
+        }
         await this.persist();
+        return { added };
+    },
+
+    /** Replaces the whole vault with a parsed backup, IN MEMORY TOO, then writes it.
+     *  Writing the file behind the backend's back (a bare saveVault() call) is not enough: the next
+     *  persist() - the lock audit entry, a settings write, the reload itself - puts the old in-memory
+     *  state back, and the imported accounts are gone. */
+    async replaceAll(json) {
+        const parsed = JSON.parse(json);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
+                || !Array.isArray(parsed.vault) || !Array.isArray(parsed.settings)) {
+            throw new Error('invalid-vault-json');
+        }
+        for (const s of this.STORES) if (!Array.isArray(parsed[s])) parsed[s] = [];
+        if (typeof parsed._auditSeq !== 'number') parsed._auditSeq = 1;
+        this.state = parsed;
+        this.broken = false;
+        await this.persist();
+        return true;
     },
 
     async hasAnyData() {
@@ -256,6 +329,28 @@ const DBManager = {
     getAllRecords(storeName) { return this.backend.getAllRecords(storeName); },
     deleteRecord(storeName, key) { return this.backend.deleteRecord(storeName, key); },
     clearDatabase() { return this.backend.clearDatabase(); },
+    /** Used by the import: merge a backup into the current vault, in memory and on disk. */
+    mergeAll(json) {
+        if (typeof this.backend.mergeAll !== 'function') return Promise.reject(new Error('storage-backend-cannot-merge'));
+        return this.backend.mergeAll(json);
+    },
+    /** Used by the .pax import: swap the whole vault, in memory and on disk, in one step. */
+    replaceAll(json) {
+        if (typeof this.backend.replaceAll !== 'function') return Promise.reject(new Error('storage-backend-cannot-replace'));
+        return this.backend.replaceAll(json);
+    },
+    /** Re-reads the vault from storage into memory WITHOUT writing anything, and returns how many
+     *  accounts it holds. Needed after a native restore: the file is new, the in-memory copy is old,
+     *  and the next write (an audit entry, a settings save) would put the old vault back over it. */
+    async reloadFromStorage() {
+        if (isNative()) {
+            NativeBackend.state = null;
+            NativeBackend.broken = false;
+            await NativeBackend.open();
+            return (NativeBackend.state.vault || []).length;
+        }
+        return (await IndexedDBBackend.getAllRecords('vault')).length;
+    },
 
     async initMetadata() {
         const existing = await this.getRecord('settings', 'db_metadata');

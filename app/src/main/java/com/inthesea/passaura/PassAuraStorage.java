@@ -335,13 +335,44 @@ public final class PassAuraStorage {
     }
 
     public synchronized boolean writeVault(String json) {
+        return writeVault(json, false);
+    }
+
+    /** allowEmpty=false: refuses to replace a vault that still holds accounts with one that holds none.
+     *  Every legitimate empty write (erase all data, deleting the last account) passes allowEmpty=true.
+     *  This is the last line of defence: a web layer that lost its state, or a write that runs after a
+     *  failed import, can no longer wipe the user's accounts. */
+    public synchronized boolean writeVault(String json, boolean allowEmpty) {
         try {
+            if (!allowEmpty && isEmptyVaultJson(json) && currentHasAccounts()) {
+                lastError = "refused-empty-vault";
+                return false;
+            }
             save(json);
             lastError = "";
             return true;
         } catch (Exception e) {
             lastError = describe(e);
             return false;
+        }
+    }
+
+    private static boolean isEmptyVaultJson(String json) {
+        try {
+            JSONArray v = new JSONObject(json).optJSONArray("vault");
+            return v == null || v.length() == 0;
+        } catch (Exception e) {
+            return false;   // not parseable: save() rejects it anyway
+        }
+    }
+
+    /** true when the stored vault cannot be read: never overwrite what we cannot read with nothing. */
+    private boolean currentHasAccounts() {
+        try {
+            JSONArray v = new JSONObject(load()).optJSONArray("vault");
+            return v != null && v.length() > 0;
+        } catch (Exception e) {
+            return true;
         }
     }
 

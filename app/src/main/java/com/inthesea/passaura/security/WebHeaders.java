@@ -25,7 +25,7 @@ public final class WebHeaders {
             + "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
     private static final String CONNECT_APP =
-            "; connect-src 'self' https://oduuhfeqcthfkebyuyyi.supabase.co https://qdjwtcvnixlhjchddeva.supabase.co https://api.pwnedpasswords.com";
+            "; connect-src 'self' https://oduuhfeqcthfkebyuyyi.supabase.co https://qdjwtcvnixlhjchddeva.supabase.co https://api.pwnedpasswords.com https://passaura.vercel.app";
     private static final String CONNECT_NONE = "; connect-src 'none'";
 
     private static Map<String, String> build(String connect) {

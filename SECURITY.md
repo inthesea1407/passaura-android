@@ -28,30 +28,6 @@ These are targets for a small independent project, not a contractual SLA. If you
 
 We do not pay cash bounties. Reports that lead to a fix are rewarded with PassAura Premium licence keys, scaled by severity, at our discretion.
 
-## Bug bounty
-
-The program is free to take part in and open to anyone. There is no cash, no contract and no employment: the reward is PassAura licence keys, scaled by severity.
-
-Full rules, scope and the reward table: **https://passaura.vercel.app/security-report** (English: **https://passaura.vercel.app/en/security-report**).
-
-| Severity | Examples | Reward | Key value |
-| --- | --- | --- | --- |
-| Critical | Vault decryption or master-password extraction without authorisation, remote code execution, credential disclosure affecting many users | Premium key, lifetime | 2,700 EGP |
-| High | Bypassing the app lock or the signature check, unauthorised access to sensitive data, disabling a core protection | Plus key, one-time | 450 EGP |
-| Medium | XSS on a site page, limited information disclosure, partial bypass of a local check | Plus key, one year | 150 EGP |
-| Low | Hardening issues with no direct impact | Credit in [security/HALL_OF_FAME.md](security/HALL_OF_FAME.md) | No cash value |
-
-Key values are computed from the site's current prices (23 December 2026) and cannot be exchanged for cash.
-
-### Disclosure policy
-
-- Report privately first: by email, or through this repository's Security tab, "Report a vulnerability". Never a public issue.
-- Do not publish before the fix. The embargo is 90 days from our first reply; once the fix ships, or when the embargo ends, you are free to publish. Publishing earlier makes the report ineligible for a reward.
-- Do not access other users' data, test other people's devices or accounts, run denial of service, use social engineering, or test third-party services. The full list is on the program page.
-- The first complete, reproducible report gets the reward for a duplicate issue.
-- Accepted reports are published in full in [security/reports/](security/reports/), under the researcher's name or as "anonymous" if they ask.
-
-
 ## Supported versions
 
 | Version | Supported |
@@ -62,6 +38,8 @@ Key values are computed from the site's current prices (23 December 2026) and ca
 
 Only the official build from the project site (with its published SHA-256 checksum) is supported. Copies from third-party APK stores are mirrors: if the checksum does not match, that file is not ours.
 
+You do not have to take our word for the checksum either. The source tree rebuilds into the published APK; [docs/reproducible-builds.md](docs/reproducible-builds.md) gives the exact commands, the expected differences, and the result of the last real test — including the one part of that test that does not pass yet.
+
 ## Scope
 
 In scope: the Android app, its native code and the packed web interface, the encrypted vault format, backup and transfer formats, the Autofill service, the in-app browser and cookie vault, the link checker (PAG), and the licensing client.
@@ -70,7 +48,7 @@ Out of scope: the website's own infrastructure beyond the app's use of it, third
 
 ## How the app handles data
 
-Full detail, including every network connection and exactly what each one sends, is in [docs/encryption-and-network.md](docs/encryption-and-network.md).
+Full detail, including every network connection and exactly what each one sends, is in [docs/encryption-and-network.md](docs/encryption-and-network.md). The cryptographic parameters themselves — algorithm, key sizes, KDF settings, IV handling, and the places where the current design is weaker than a reader might assume — are in [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md), with a plain-language summary in Arabic at the top.
 
 - **The vault is offline.** Records are encrypted on the device with AES-256-GCM under keys derived from the master password (Argon2id, then HKDF-SHA-256), and the vault file itself is wrapped by an Android Keystore key. There is no cloud vault and no account to sign in to.
 - **Data leaves the device only when you ask it to:** an encrypted backup file you export, a device-to-device transfer you start, or a link you open in the isolated browser. A transfer package carries encrypted vault data only; the master password and plaintext credentials are never sent to a server.
@@ -139,4 +117,3 @@ This is an automated scan and a code review, not an independent human security a
 - **الإصلاح:** في أقرب إصدار، وهنبلغك برقم الإصدار قبل النشر وننسّق الإفصاح معاك.
 
 مفيش مكافآت نقدية. التقارير اللي بتوصل لإصلاح بتتكافئ بمفاتيح PassAura Premium حسب الشدة.
-

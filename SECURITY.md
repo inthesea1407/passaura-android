@@ -28,6 +28,30 @@ These are targets for a small independent project, not a contractual SLA. If you
 
 We do not pay cash bounties. Reports that lead to a fix are rewarded with PassAura Premium licence keys, scaled by severity, at our discretion.
 
+## Bug bounty
+
+The program is free to take part in and open to anyone. There is no cash, no contract and no employment: the reward is PassAura licence keys, scaled by severity.
+
+Full rules, scope and the reward table: **https://passaura.vercel.app/security-report** (English: **https://passaura.vercel.app/en/security-report**).
+
+| Severity | Examples | Reward | Key value |
+| --- | --- | --- | --- |
+| Critical | Vault decryption or master-password extraction without authorisation, remote code execution, credential disclosure affecting many users | Premium key, lifetime | 2,700 EGP |
+| High | Bypassing the app lock or the signature check, unauthorised access to sensitive data, disabling a core protection | Plus key, one-time | 450 EGP |
+| Medium | XSS on a site page, limited information disclosure, partial bypass of a local check | Plus key, one year | 150 EGP |
+| Low | Hardening issues with no direct impact | Credit in [security/HALL_OF_FAME.md](security/HALL_OF_FAME.md) | No cash value |
+
+Key values are computed from the site's current prices (23 December 2026) and cannot be exchanged for cash.
+
+### Disclosure policy
+
+- Report privately first: by email, or through this repository's Security tab, "Report a vulnerability". Never a public issue.
+- Do not publish before the fix. The embargo is 90 days from our first reply; once the fix ships, or when the embargo ends, you are free to publish. Publishing earlier makes the report ineligible for a reward.
+- Do not access other users' data, test other people's devices or accounts, run denial of service, use social engineering, or test third-party services. The full list is on the program page.
+- The first complete, reproducible report gets the reward for a duplicate issue.
+- Accepted reports are published in full in [security/reports/](security/reports/), under the researcher's name or as "anonymous" if they ask.
+
+
 ## Supported versions
 
 | Version | Supported |
@@ -115,3 +139,4 @@ This is an automated scan and a code review, not an independent human security a
 - **الإصلاح:** في أقرب إصدار، وهنبلغك برقم الإصدار قبل النشر وننسّق الإفصاح معاك.
 
 مفيش مكافآت نقدية. التقارير اللي بتوصل لإصلاح بتتكافئ بمفاتيح PassAura Premium حسب الشدة.
+

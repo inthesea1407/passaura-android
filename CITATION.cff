@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use PassAura, please cite it using the metadata below."
+title: "PassAura - Android password manager"
+abstract: "An Android password manager with a fully local, encrypted vault. Data is encrypted on the device with AES-256 and never leaves it: no server, no account and no telemetry. Includes fingerprint unlock, autofill, a TOTP authenticator, a password generator and an optional encrypted backup to the user's own cloud storage."
+authors:
+  - name: "In The Sea"
+version: "3.12.2"
+date-released: "2026-12-23"
+license: "GPL-3.0-or-later"
+repository-code: "https://github.com/inthesea1407/passaura-android"
+url: "https://passaura.vercel.app"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25571878"
+    description: "Zenodo archive of PassAura 3.12.2"
+keywords:
+  - android
+  - password-manager
+  - privacy
+  - encryption
+  - offline

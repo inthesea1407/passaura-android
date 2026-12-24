@@ -27,6 +27,7 @@ const sandbox = {
     Map: Map,
     Math: Math,
     console: console,
+    CompressionStream: globalThis.CompressionStream,
     DecompressionStream: globalThis.DecompressionStream,
     atob: (str) => Buffer.from(str, 'base64').toString('binary'),
     btoa: (str) => Buffer.from(str, 'binary').toString('base64'),
@@ -52,7 +53,7 @@ const chachaPath = path.join(rootDir, 'web_src/src/js/chacha20.js');
 const chachaCode = fs.readFileSync(chachaPath, 'utf-8');
 vm.runInContext(chachaCode, context);
 
-// 3. Load KDBX Reader implementation
+// 3. Load KDBX Reader & Writer implementation
 const readerPath = path.join(rootDir, 'web_src/src/js/kdbx-reader.js');
 const readerCode = fs.readFileSync(readerPath, 'utf-8');
 vm.runInContext(readerCode, context);
@@ -114,9 +115,11 @@ async function runTests() {
 
     const fileBytes = new Uint8Array(fs.readFileSync(fixturePath));
     const password = 'PassAura-Test-2026';
+    let fixtureResult = null;
 
     try {
         const result = await context.KdbxReader.read(fileBytes, password);
+        fixtureResult = result;
 
         const expectedEntries = [
             { title: 'بنك مصر', password: 'B@nk-2026!' },
@@ -169,6 +172,108 @@ async function runTests() {
         }
     } catch (err) {
         console.error('CORRUPTED FILE TEST FAIL:', err.message);
+        allPassed = false;
+    }
+
+    // === Test 4: KDBX 4.0 Writer Tests (Round-trip, Re-write, Corrupted) ===
+    try {
+        if (!context.KdbxWriter || typeof context.KdbxWriter.write !== 'function') {
+            throw new Error('KdbxWriter.write is not defined');
+        }
+
+        // 4.1 Round-trip: write(entries) -> read() -> exact 3 Arabic entries
+        const writerEntries = [
+            {
+                title: 'الحساب البنكي',
+                username: 'أحمد_محمد',
+                password: 'كلمة_سر_قوية_123!@#',
+                url: 'https://bank.example.com',
+                notes: 'ملاحظة: حساب جاري & توفير',
+                group: 'Root'
+            },
+            {
+                title: 'البريد الإلكتروني',
+                username: 'سارة.علي@example.com',
+                password: 'باسوورد_عربي_2026$',
+                url: 'https://mail.example.com',
+                notes: 'بريد العمل',
+                group: 'العمل'
+            },
+            {
+                title: 'بوابة الخدمات',
+                username: 'مستخدم_مصر',
+                password: 'P@ss<عربي>&2026',
+                url: 'https://services.example.eg',
+                notes: '',
+                group: ''
+            }
+        ];
+        const writerPassword = 'كلمة-المرور-السرية-2026';
+        const writtenBytes = await context.KdbxWriter.write(writerEntries, writerPassword, {
+            iterations: 3,
+            memoryKiB: 65536,
+            parallelism: 2
+        });
+
+        if (!(writtenBytes instanceof Uint8Array) || writtenBytes.length === 0) {
+            throw new Error('write() did not return a non-empty Uint8Array');
+        }
+
+        const roundTrip = await context.KdbxReader.read(writtenBytes, writerPassword);
+        if (roundTrip.entries.length !== writerEntries.length) {
+            throw new Error(`Round-trip entry count mismatch: expected ${writerEntries.length}, got ${roundTrip.entries.length}`);
+        }
+        for (const exp of writerEntries) {
+            const found = roundTrip.entries.find(e => e.title === exp.title);
+            if (!found) {
+                throw new Error(`Round-trip missing entry "${exp.title}"`);
+            }
+            if (found.username !== exp.username) {
+                throw new Error(`Round-trip username mismatch for "${exp.title}"`);
+            }
+            if (found.password !== exp.password) {
+                throw new Error(`Round-trip password mismatch for "${exp.title}"`);
+            }
+            if (found.url !== exp.url || found.notes !== exp.notes) {
+                throw new Error(`Round-trip url/notes mismatch for "${exp.title}"`);
+            }
+        }
+
+        // 4.2 Re-write existing fixture: read(fixture) -> write() -> read() -> same entries
+        const orig = fixtureResult || await context.KdbxReader.read(fileBytes, password);
+        const rewrittenBytes = await context.KdbxWriter.write(orig.entries, password);
+        const reread = await context.KdbxReader.read(rewrittenBytes, password);
+        if (reread.entries.length !== orig.entries.length) {
+            throw new Error(`Re-write entry count mismatch: expected ${orig.entries.length}, got ${reread.entries.length}`);
+        }
+        for (const exp of orig.entries) {
+            const found = reread.entries.find(e => e.title === exp.title);
+            if (!found) {
+                throw new Error(`Re-write missing entry "${exp.title}"`);
+            }
+            if (found.username !== exp.username || found.password !== exp.password || found.url !== exp.url || found.notes !== exp.notes) {
+                throw new Error(`Re-write field mismatch for "${exp.title}"`);
+            }
+        }
+
+        // 4.3 Corrupted written file (cut 100 bytes) -> throws clear error
+        const cutLen = Math.max(0, writtenBytes.length - 100);
+        const corruptedWritten = writtenBytes.subarray(0, cutLen);
+        let threwClearError = false;
+        try {
+            await context.KdbxReader.read(corruptedWritten, writerPassword);
+        } catch (err) {
+            if (err && typeof err.message === 'string' && err.message.trim().length > 0) {
+                threwClearError = true;
+            }
+        }
+        if (!threwClearError) {
+            throw new Error('Corrupted written file did not throw a clear error');
+        }
+
+        console.log('WRITER PASS');
+    } catch (err) {
+        console.error('WRITER FAIL:', err.message);
         allPassed = false;
     }
 

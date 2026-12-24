@@ -1,5 +1,5 @@
 /**
- * PassAura 3.13 — KDBX 4.0 / 4.1 Reader
+ * PassAura 3.13 — KDBX 4.0 / 4.1 Reader & Writer
  * Zero external libraries, ChaCha20 from RFC 8439, AES-256-CBC, Argon2d / AES-KDF.
  */
 (function (root) {
@@ -25,6 +25,33 @@
         return hex;
     }
 
+    function hexToBytes(hex) {
+        const clean = hex.replace(/\s+/g, '');
+        const out = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < out.length; i++) {
+            out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+    }
+
+    function u32LE(val) {
+        const buf = new Uint8Array(4);
+        new DataView(buf.buffer).setUint32(0, val >>> 0, true);
+        return buf;
+    }
+
+    function u64LE(val) {
+        const buf = new Uint8Array(8);
+        new DataView(buf.buffer).setBigUint64(0, BigInt(val), true);
+        return buf;
+    }
+
+    function randomBytes(len) {
+        const buf = new Uint8Array(len);
+        crypto.getRandomValues(buf);
+        return buf;
+    }
+
     function arraysEqual(a, b) {
         if (a.length !== b.length) return false;
         let diff = 0;
@@ -44,6 +71,44 @@
             offset += bufs[i].length;
         }
         return result;
+    }
+
+    function escapeXml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+    }
+
+    function bytesToBase64(bytes) {
+        const btoaFn = typeof btoa === 'function'
+            ? btoa
+            : (typeof root !== 'undefined' && typeof root.btoa === 'function' ? root.btoa : null);
+        if (btoaFn) {
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+                binary += String.fromCharCode.apply(null, chunk);
+            }
+            return btoaFn(binary);
+        }
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        let out = '';
+        for (let i = 0; i < bytes.length; i += 3) {
+            const b0 = bytes[i];
+            const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+            const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+            const triplet = (b0 << 16) | (b1 << 8) | b2;
+            out += alphabet[(triplet >> 18) & 0x3f];
+            out += alphabet[(triplet >> 12) & 0x3f];
+            out += (i + 1 < bytes.length) ? alphabet[(triplet >> 6) & 0x3f] : '=';
+            out += (i + 2 < bytes.length) ? alphabet[triplet & 0x3f] : '=';
+        }
+        return out;
     }
 
     // Decode all XML entities (&amp;, &lt;, &gt;, &quot;, &apos;, &#NNN;, &#xHH;)
@@ -136,6 +201,28 @@
         return dict;
     }
 
+    function buildVariantDictionary(items) {
+        const enc = new TextEncoder();
+        const parts = [new Uint8Array([0x00, 0x01])]; // Version 1.0 LE
+        for (const item of items) {
+            const keyBytes = enc.encode(item.key);
+            parts.push(
+                new Uint8Array([item.type]),
+                u32LE(keyBytes.length),
+                keyBytes,
+                u32LE(item.value.length),
+                item.value
+            );
+        }
+        parts.push(new Uint8Array([0x00])); // End of dictionary (type 0 = end)
+        return concatBuffers(...parts);
+    }
+
+    function tlvField(id, data) {
+        const payload = data || new Uint8Array(0);
+        return concatBuffers(new Uint8Array([id & 0xff]), u32LE(payload.length), payload);
+    }
+
     async function hmacSha256(keyBytes, dataBytes) {
         const key = await crypto.subtle.importKey(
             'raw',
@@ -154,6 +241,36 @@
         view.setBigUint64(0, blockIndexBigInt, true);
         buf.set(hmacKey, 8);
         return new Uint8Array(await crypto.subtle.digest('SHA-512', buf));
+    }
+
+    // SPEC: GZip compression via CompressionStream
+    async function compressGzip(data) {
+        if (typeof CompressionStream !== 'undefined') {
+            const cs = new CompressionStream('gzip');
+            const writer = cs.writable.getWriter();
+            const writePromise = (async () => {
+                await writer.write(data);
+                await writer.close();
+            })();
+            const reader = cs.readable.getReader();
+            const chunks = [];
+            let totalLen = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                totalLen += value.length;
+            }
+            await writePromise;
+            const result = new Uint8Array(totalLen);
+            let offset = 0;
+            for (let i = 0; i < chunks.length; i++) {
+                result.set(chunks[i], offset);
+                offset += chunks[i].length;
+            }
+            return result;
+        }
+        throw new Error('CompressionStream not supported in this environment');
     }
 
     // SPEC: GZip decompression via DecompressionStream
@@ -668,5 +785,203 @@
         }
     };
 
+    const KdbxWriter = {
+        async write(entries = [], password = '', options = {}) {
+            const opts = options || {};
+            const iterations = opts.iterations != null ? opts.iterations : 3;
+            const memoryKiB = opts.memoryKiB != null ? opts.memoryKiB : 65536;
+            const parallelism = opts.parallelism != null ? opts.parallelism : 2;
+            const entryList = Array.isArray(entries) ? entries : [];
+
+            // 1. Generate CSPRNG parameters
+            const masterSeed = randomBytes(32);
+            const encryptionIV = randomBytes(16);
+            const kdfSalt = randomBytes(32);
+            const protectedStreamKey = randomBytes(64);
+            const innerStreamKey = randomBytes(64);
+
+            // 2. Build KDF VariantDictionary (Argon2d)
+            const kdfDictBytes = buildVariantDictionary([
+                { key: '$UUID', type: 0x42, value: hexToBytes(KDF_ARGON2D) },
+                { key: 'S', type: 0x42, value: kdfSalt },
+                { key: 'P', type: 0x04, value: u32LE(parallelism) },
+                { key: 'M', type: 0x05, value: u64LE(BigInt(memoryKiB) * 1024n) },
+                { key: 'I', type: 0x05, value: u64LE(BigInt(iterations)) },
+                { key: 'V', type: 0x04, value: u32LE(19) }
+            ]);
+
+            // 3. Build Signature + Version (KDBX 4.0) + Outer Header TLV
+            const sigAndVersion = new Uint8Array([
+                0x03, 0xD9, 0xA2, 0x9A,
+                0x67, 0xFB, 0x4B, 0xB5,
+                0x00, 0x00, 0x04, 0x00
+            ]);
+
+            const headerBytes = concatBuffers(
+                sigAndVersion,
+                tlvField(2, hexToBytes(CIPHER_AES256)),
+                tlvField(3, u32LE(1)), // gzip compression
+                tlvField(4, masterSeed),
+                tlvField(7, encryptionIV),
+                tlvField(11, kdfDictBytes),
+                tlvField(0, new Uint8Array([0x0D, 0x0A, 0x0D, 0x0A]))
+            );
+
+            // 4. Outer Header SHA-256
+            const headerSha = new Uint8Array(await crypto.subtle.digest('SHA-256', headerBytes));
+
+            // 5. Key Derivation
+            const pwBytes = (typeof password === 'string')
+                ? new TextEncoder().encode(password)
+                : new Uint8Array(password || 0);
+            const userKey = await crypto.subtle.digest('SHA-256', pwBytes);
+            const compositeKey = new Uint8Array(await crypto.subtle.digest('SHA-256', userKey));
+
+            const argon2Lib = (typeof argon2 !== 'undefined') ? argon2 : root.argon2;
+            if (!argon2Lib || typeof argon2Lib.hash !== 'function') {
+                throw new Error('Argon2 library not available');
+            }
+            const argonType = argon2Lib.ArgonType ? argon2Lib.ArgonType.Argon2d : 0;
+            const kdfRes = await argon2Lib.hash({
+                pass: compositeKey,
+                salt: kdfSalt,
+                time: Number(iterations),
+                mem: Number(memoryKiB),
+                parallelism: Number(parallelism),
+                hashLen: 32,
+                type: argonType
+            });
+
+            let transformedKey;
+            if (kdfRes.hash instanceof Uint8Array) {
+                transformedKey = kdfRes.hash;
+            } else if (kdfRes instanceof Uint8Array) {
+                transformedKey = kdfRes;
+            } else if (typeof kdfRes.hash === 'string') {
+                transformedKey = hexToBytes(kdfRes.hash);
+            } else {
+                throw new Error('Unexpected Argon2 output format');
+            }
+
+            const masterKey = new Uint8Array(
+                await crypto.subtle.digest('SHA-256', concatBuffers(masterSeed, transformedKey))
+            );
+            // SPEC: the AES key is the master key itself — SHA256(masterSeed || transformedKey).
+            // An extra SHA-256 here produces a self-consistent but non-standard file.
+            const aesKey = masterKey;
+            const hmacKey = new Uint8Array(
+                await crypto.subtle.digest('SHA-512', concatBuffers(masterSeed, transformedKey, new Uint8Array([0x01])))
+            );
+
+            // 6. Outer Header HMAC-SHA256 (KDBX 4 standard block key with index 0xFFFFFFFFFFFFFFFF)
+            const headerHmacKey = await computeBlockKey(0xFFFFFFFFFFFFFFFFn, hmacKey);
+            const headerHmac = await hmacSha256(headerHmacKey, headerBytes);
+
+            // 7. Inner Header TLV (ChaCha20 stream = 3, 64-byte key, end = 0)
+            const innerHeader = concatBuffers(
+                tlvField(1, u32LE(3)),
+                tlvField(2, innerStreamKey),
+                tlvField(0, new Uint8Array(0))
+            );
+
+            // 8. Build KeePass XML & protect Password fields via ChaCha20 stream
+            const ChaCha = root.ChaCha20;
+            if (!ChaCha) {
+                throw new Error('ChaCha20 implementation not available');
+            }
+
+            const innerKeyHash = new Uint8Array(await crypto.subtle.digest('SHA-512', innerStreamKey));
+            const chachaKey = innerKeyHash.slice(0, 32);
+            const chachaNonce = innerKeyHash.slice(32, 44);
+            const chachaStream = ChaCha.createStream(chachaKey, chachaNonce, 0);
+
+            const rootEntries = [];
+            const subGroups = new Map();
+            for (const entry of entryList) {
+                const grp = (entry && entry.group) ? String(entry.group) : '';
+                if (!grp || grp === 'Root') {
+                    rootEntries.push(entry);
+                } else {
+                    if (!subGroups.has(grp)) subGroups.set(grp, []);
+                    subGroups.get(grp).push(entry);
+                }
+            }
+
+            const textEncoder = new TextEncoder();
+            function serializeEntry(entry) {
+                const pw = (entry && entry.password != null) ? String(entry.password) : '';
+                let protectedB64 = '';
+                if (pw.length > 0) {
+                    const plainPwBytes = textEncoder.encode(pw);
+                    const cipherPwBytes = chachaStream.xor(plainPwBytes);
+                    protectedB64 = bytesToBase64(cipherPwBytes);
+                }
+                return '<Entry>' +
+                    `<String><Key>Title</Key><Value>${escapeXml(entry && entry.title)}</Value></String>` +
+                    `<String><Key>UserName</Key><Value>${escapeXml(entry && entry.username)}</Value></String>` +
+                    `<String><Key>Password</Key><Value Protected="True">${protectedB64}</Value></String>` +
+                    `<String><Key>URL</Key><Value>${escapeXml(entry && entry.url)}</Value></String>` +
+                    `<String><Key>Notes</Key><Value>${escapeXml(entry && entry.notes)}</Value></String>` +
+                    '</Entry>';
+            }
+
+            let rootGroupXml = '<Name>Root</Name>';
+            for (const entry of rootEntries) {
+                rootGroupXml += serializeEntry(entry);
+            }
+            for (const [grpName, grpEntries] of subGroups.entries()) {
+                let subXml = `<Name>${escapeXml(grpName)}</Name>`;
+                for (const entry of grpEntries) {
+                    subXml += serializeEntry(entry);
+                }
+                rootGroupXml += `<Group>${subXml}</Group>`;
+            }
+
+            const xmlString =
+                `<KeePassFile><Meta><Generator>PassAura</Generator></Meta><Root><Group>${rootGroupXml}</Group></Root></KeePassFile>`;
+            const xmlBytes = textEncoder.encode(xmlString);
+
+            // 9. GZip compress (innerHeader || xmlBytes)
+            const compressedPayload = await compressGzip(concatBuffers(innerHeader, xmlBytes));
+
+            // 10. Encrypt with AES-256-CBC (WebCrypto applies PKCS#7 padding)
+            const cryptoAesKey = await crypto.subtle.importKey(
+                'raw',
+                aesKey,
+                { name: 'AES-CBC' },
+                false,
+                ['encrypt']
+            );
+            const ciphertext = new Uint8Array(
+                await crypto.subtle.encrypt({ name: 'AES-CBC', iv: encryptionIV }, cryptoAesKey, compressedPayload)
+            );
+
+            // 11. Split ciphertext into HMAC blocks (<= 1 MiB) + terminal 0-length block
+            const BLOCK_MAX = 1048576;
+            const payloadParts = [];
+            let blockIndex = 0n;
+
+            for (let offset = 0; offset < ciphertext.length; offset += BLOCK_MAX) {
+                const blockData = ciphertext.subarray(offset, Math.min(offset + BLOCK_MAX, ciphertext.length));
+                const blockKey = await computeBlockKey(blockIndex, hmacKey);
+                const lenBuf = u32LE(blockData.length);
+                const hmacInput = concatBuffers(u64LE(blockIndex), lenBuf, blockData);
+                const blockHmac = await hmacSha256(blockKey, hmacInput);
+
+                payloadParts.push(blockHmac, lenBuf, blockData);
+                blockIndex++;
+            }
+
+            // Terminal empty block
+            const termBlockKey = await computeBlockKey(blockIndex, hmacKey);
+            const termLenBuf = u32LE(0);
+            const termHmac = await hmacSha256(termBlockKey, concatBuffers(u64LE(blockIndex), termLenBuf));
+            payloadParts.push(termHmac, termLenBuf);
+
+            return concatBuffers(headerBytes, headerSha, headerHmac, ...payloadParts);
+        }
+    };
+
     root.KdbxReader = KdbxReader;
+    root.KdbxWriter = KdbxWriter;
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));

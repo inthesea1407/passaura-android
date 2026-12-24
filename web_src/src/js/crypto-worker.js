@@ -17,6 +17,12 @@ try {
     });
 }
 
+const FORMAT_VERSION = 'v3.13';
+
+function buildRecordAad(recordType = 'record', version = FORMAT_VERSION) {
+    return `PA|${version}|${recordType}`;
+}
+
 let sessionEncryptionKey = null;
 let rfcTestVectorVerified = false;
 let aesGcmVerifiedWorker = false;
@@ -157,7 +163,7 @@ async function verifyAesGcmSelfTestsWorker() {
         ['encrypt', 'decrypt']
     );
     const testIv = crypto.getRandomValues(new Uint8Array(12));
-    const testAad = new TextEncoder().encode('PA|v3.13|roundtrip-1mb');
+    const testAad = new TextEncoder().encode(buildRecordAad('roundtrip-1mb'));
 
     const encLarge = await crypto.subtle.encrypt(
         { name: 'AES-GCM', iv: testIv, additionalData: testAad },
@@ -189,7 +195,7 @@ async function verifyAesGcmSelfTestsWorker() {
     // 3. Single-byte tampering test -> decryption MUST fail
     const tamperPlaintext = new TextEncoder().encode('Tamper integrity validation payload');
     const tamperIv = crypto.getRandomValues(new Uint8Array(12));
-    const tamperAad = new TextEncoder().encode('PA|v3.13|tamper-test');
+    const tamperAad = new TextEncoder().encode(buildRecordAad('tamper-test'));
 
     const tamperEncrypted = new Uint8Array(
         await crypto.subtle.encrypt(
@@ -232,6 +238,33 @@ async function verifyAesGcmSelfTestsWorker() {
 
     if (!aadDecryptionFailed) {
         throw new Error('AES-GCM tampering test failed: corrupted AAD did not throw');
+    }
+
+    // 4. Cross-version AAD verification test: write with v3.13, decrypt with v3.14 -> MUST fail
+    const verTestPlaintext = new TextEncoder().encode('Cross-version AAD integrity test payload');
+    const verTestIv = crypto.getRandomValues(new Uint8Array(12));
+    const aadV13 = new TextEncoder().encode(buildRecordAad('record', 'v3.13'));
+    const aadV14 = new TextEncoder().encode(buildRecordAad('record', 'v3.14'));
+
+    const verEncrypted = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: verTestIv, additionalData: aadV13 },
+        testKey,
+        verTestPlaintext
+    );
+
+    let verMismatchFailed = false;
+    try {
+        await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: verTestIv, additionalData: aadV14 },
+            testKey,
+            verEncrypted
+        );
+    } catch (_) {
+        verMismatchFailed = true;
+    }
+
+    if (!verMismatchFailed) {
+        throw new Error('Cross-version AAD validation failed: decrypting v3.13 record with v3.14 AAD did not throw');
     }
 
     aesGcmVerifiedWorker = true;
@@ -354,7 +387,7 @@ self.onmessage = async (e) => {
             await verifyAesGcmSelfTestsWorker();
 
             const iv = crypto.getRandomValues(new Uint8Array(12));
-            const aadString = payload.aad || (payload.recordType ? `PA|v3.13|${payload.recordType}` : 'PA|v3.13|record');
+            const aadString = payload.aad || (payload.recordType ? buildRecordAad(payload.recordType) : buildRecordAad('record'));
             const aad = new TextEncoder().encode(aadString);
             const encoded = new TextEncoder().encode(
                 JSON.stringify(payload.data)
@@ -382,7 +415,7 @@ self.onmessage = async (e) => {
             }
             await verifyAesGcmSelfTestsWorker();
 
-            const aadString = payload.aad || (payload.recordType ? `PA|v3.13|${payload.recordType}` : (payload.encrypted && payload.encrypted.aad ? payload.encrypted.aad : 'PA|v3.13|record'));
+            const aadString = payload.aad || (payload.recordType ? buildRecordAad(payload.recordType) : (payload.encrypted && payload.encrypted.aad ? payload.encrypted.aad : buildRecordAad('record')));
             const aad = new TextEncoder().encode(aadString);
 
             const decrypted = await crypto.subtle.decrypt(

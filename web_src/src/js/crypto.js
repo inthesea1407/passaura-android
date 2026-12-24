@@ -8,19 +8,73 @@ function constantTimeEqual(a, b) {
     return mismatch === 0;
 }
 
+let localRfcTestVectorVerified = false;
+
+async function verifyRfc9106TestVectorLocal(argon) {
+    if (localRfcTestVectorVerified) return;
+
+    // RFC 9106 §5.3 Test Vector:
+    // Argon2id, version 19, m=32 KiB, t=3, p=4, tagLen=32
+    // password = 32 x 0x01, salt = 16 x 0x02, secret = 8 x 0x03, ad = 12 x 0x04
+    // Expected tag: 0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659
+    const password = new Uint8Array(32).fill(0x01);
+    const salt = new Uint8Array(16).fill(0x02);
+    const secret = new Uint8Array(8).fill(0x03);
+    const ad = new Uint8Array(12).fill(0x04);
+    const expectedTag = '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659';
+
+    try {
+        const res = await argon.hash({
+            pass: password,
+            salt: salt,
+            time: 3,
+            mem: 32,
+            parallelism: 4,
+            hashLen: 32,
+            type: argon.ArgonType.Argon2id,
+            secret: secret,
+            key: secret,
+            ad: ad,
+            data: ad
+        });
+
+        const actualTag = Array.from(res.hash || [])
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+
+        if (res.hash instanceof Uint8Array) {
+            SecureMemory.wipe(res.hash);
+        }
+
+        if (actualTag !== expectedTag) {
+            throw new Error('Argon2id RFC 9106 §5.3 test vector validation failed');
+        }
+
+        localRfcTestVectorVerified = true;
+    } finally {
+        SecureMemory.wipe(password);
+        SecureMemory.wipe(salt);
+        SecureMemory.wipe(secret);
+        SecureMemory.wipe(ad);
+    }
+}
+
 const CryptoManager = {
     worker: null, requestId: 0, pendingRequests: new Map(), currentAlgoVersion: 'argon2id-aes256gcm-v1',
     workerAvailable: false, localSessionKey: null,
+    // Production constants based on RFC 9106 §4 (first recommended option for memory-constrained environments)
+    // and OWASP Password Storage Cheat Sheet recommendations for Argon2id (m=64 MiB, t=3, p=1).
+    kdfConstants: {
+        time: 3,
+        mem: 65536, // 64 MiB in KiB
+        parallelism: 1,
+        hashLen: 32,
+        type: 2 // Argon2id
+    },
     init() {
         try {
             this.worker = new Worker('src/js/crypto-worker.js');
         } catch (constructErr) {
-            // Some restrictive/sandboxed preview environments (opaque/null
-            // origin, iframe sandbox without allow-same-origin, etc.) throw
-            // synchronously right here. Previously this left CryptoManager.worker
-            // stuck at null forever with no fallback — every future crypto call
-            // (setup vault, login...) would crash with "Cannot read properties
-            // of null (reading 'postMessage')" the instant a button was clicked.
             console.warn('تعذر إنشاء Worker، سيتم تنفيذ التشفير على الخيط الرئيسي بدلاً منه:', constructErr);
             this.workerAvailable = false;
             return;
@@ -31,24 +85,17 @@ const CryptoManager = {
             const pending = this.pendingRequests.get(id);
             if (pending) { clearTimeout(pending.timeoutId); if (success) pending.resolve(result); else pending.reject(new Error(error)); this.pendingRequests.delete(id); }
         };
-        // Without this, a worker that fails to load (404, blocked script, CSP
-        // issue, sandboxed/opaque-origin preview, etc.) fails completely
-        // silently: every pending request just hangs forever with no error
-        // and no feedback — a button click would appear to do nothing.
         this.worker.onerror = (err) => {
             const cause = [err && err.message, err && err.filename ? '(' + String(err.filename).split('/').pop() + ':' + (err.lineno || 0) + ')' : ''].filter(Boolean).join(' ');
             const message = 'خطأ في وحدة التشفير' + (cause ? ': ' + cause : '') + '. أعد المحاولة.';
             for (const [id, pending] of this.pendingRequests) { clearTimeout(pending.timeoutId); pending.reject(new Error(message)); }
             this.pendingRequests.clear();
             console.error('CryptoManager worker error:', err);
-            // Self-heal: drop the broken worker and start a fresh one for the next request.
             try { if (this.worker) this.worker.terminate(); } catch (_) { /* ignore */ }
             this.worker = null;
             setTimeout(() => { try { this.init(); } catch (_) { this.workerAvailable = false; } }, 0);
         };
     },
-    // Rejects every in-flight request quietly (used when the session is closed on purpose, e.g. auto-lock),
-    // so nothing is left hanging until a timeout turns into a confusing error banner later.
     cancelPending(reason) {
         for (const [id, pending] of this.pendingRequests) {
             clearTimeout(pending.timeoutId);
@@ -65,9 +112,6 @@ const CryptoManager = {
         }
         return new Promise((resolve, reject) => {
             const id = this.requestId++;
-            // Guard against a worker that never responds at all (e.g. it loaded
-            // but the WASM/argon2 module inside it failed silently) — without
-            // this, awaiting a stuck request hangs the whole UI forever.
             const timeoutId = setTimeout(() => {
                 if (this.pendingRequests.has(id)) {
                     this.pendingRequests.delete(id);
@@ -78,9 +122,6 @@ const CryptoManager = {
             this.worker.postMessage({ id, action, payload });
         });
     },
-    // Mirrors crypto-worker.js exactly, but runs on the main thread. Used only
-    // when a real Worker couldn't be created at all. Requires the same argon2
-    // library to already be loaded in the main document (see index.html).
     async runLocally(action, payload) {
         if (action === 'initSession') {
             this.localSessionKey = await crypto.subtle.importKey('raw', new Uint8Array(payload.rawKey), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
@@ -101,7 +142,8 @@ const CryptoManager = {
             return JSON.parse(new TextDecoder().decode(decrypted));
         } else if (action === 'deriveKey') {
             if (typeof argon2 === 'undefined') throw new Error('مكتبة argon2 غير محمّلة (تحقق من الاتصال بالإنترنت أو من CSP)');
-            const res = await argon2.hash({ pass: new Uint8Array(payload.password), salt: new Uint8Array(payload.salt), time: payload.params?.time || 3, mem: payload.params?.mem || 65536, parallelism: payload.params?.parallelism || 2, hashLen: 32, type: argon2.ArgonType.Argon2id });
+            await verifyRfc9106TestVectorLocal(argon2);
+            const res = await argon2.hash({ pass: new Uint8Array(payload.password), salt: new Uint8Array(payload.salt), time: payload.params?.time || 3, mem: payload.params?.mem || 65536, parallelism: payload.params?.parallelism || 1, hashLen: payload.params?.hashLen || 32, type: payload.params?.type !== undefined ? payload.params.type : argon2.ArgonType.Argon2id });
             return Array.from(res.hash);
         } else if (action === 'deriveSubKeys') {
             const keyMaterial = await crypto.subtle.importKey('raw', new Uint8Array(payload.masterKey), 'HKDF', false, ['deriveKey']);
@@ -110,7 +152,8 @@ const CryptoManager = {
             return { encryptionKey: Array.from(new Uint8Array(await crypto.subtle.exportKey('raw', encKey))), macKey: Array.from(new Uint8Array(await crypto.subtle.exportKey('raw', macKey))) };
         } else if (action === 'hashPassword') {
             if (typeof argon2 === 'undefined') throw new Error('مكتبة argon2 غير محمّلة (تحقق من الاتصال بالإنترنت أو من CSP)');
-            const res = await argon2.hash({ pass: new Uint8Array(payload.password), salt: new Uint8Array(payload.salt), time: 3, mem: 65536, parallelism: 2, hashLen: 32, type: argon2.ArgonType.Argon2id });
+            await verifyRfc9106TestVectorLocal(argon2);
+            const res = await argon2.hash({ pass: new Uint8Array(payload.password), salt: new Uint8Array(payload.salt), time: 3, mem: 65536, parallelism: 1, hashLen: 32, type: argon2.ArgonType.Argon2id });
             return Array.from(res.hash);
         }
         throw new Error('Unknown action: ' + action);
@@ -123,8 +166,37 @@ const CryptoManager = {
         const hkdfSalt = crypto.getRandomValues(new Uint8Array(32));
         const authSalt = crypto.getRandomValues(new Uint8Array(16));
         const passwordUint8 = new TextEncoder().encode(password);
-        const params = await this.getAdaptiveArgon2Params();
-        const masterKey = await this.sendToWorker('deriveKey', { password: Array.from(passwordUint8), salt: Array.from(authSalt), params });
+
+        // Production baseline: RFC 9106 §4 & OWASP: m=64 MiB (65536 KiB), t=3, p=1
+        const targetKdf = {
+            time: this.kdfConstants.time,
+            mem: this.kdfConstants.mem,
+            parallelism: this.kdfConstants.parallelism,
+            hashLen: this.kdfConstants.hashLen,
+            type: this.kdfConstants.type
+        };
+
+        const minMem = 19456; // RFC 9106 §4 minimum recommended memory limit
+        let masterKey = null;
+
+        while (true) {
+            const start = performance.now();
+            masterKey = await this.sendToWorker('deriveKey', {
+                password: Array.from(passwordUint8),
+                salt: Array.from(authSalt),
+                params: targetKdf
+            });
+            const duration = performance.now() - start;
+
+            // Target ≤ 1.5 seconds. If slower, reduce memory (m), never iterations (t).
+            if (duration <= 1500 || targetKdf.mem <= minMem) {
+                break;
+            }
+
+            SecureMemory.wipe(new Uint8Array(masterKey));
+            targetKdf.mem = Math.max(minMem, Math.floor(targetKdf.mem * 0.75));
+        }
+
         SecureMemory.wipe(passwordUint8);
         const keys = await this.sendToWorker('deriveSubKeys', { masterKey, hkdfSalt: Array.from(hkdfSalt) });
         SecureMemory.wipe(new Uint8Array(masterKey));
@@ -133,20 +205,73 @@ const CryptoManager = {
         const encoded = new TextEncoder().encode('AUTH_PROOF_V1');
         const encData = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, tempKey, encoded);
         SecureMemory.wipe(new Uint8Array(keys.encryptionKey));
-        return { algoVersion: this.currentAlgoVersion, hkdfSalt: Array.from(hkdfSalt), authSalt: Array.from(authSalt), iv: Array.from(iv), proof: { iv: Array.from(iv), data: Array.from(new Uint8Array(encData)) }, encryptionKeyBackup: Array.from(new Uint8Array(await crypto.subtle.exportKey('raw', tempKey))), macKeyBackup: Array.from(new Uint8Array(keys.macKey)) };
+        return {
+            algoVersion: this.currentAlgoVersion,
+            hkdfSalt: Array.from(hkdfSalt),
+            authSalt: Array.from(authSalt),
+            iv: Array.from(iv),
+            proof: { iv: Array.from(iv), data: Array.from(new Uint8Array(encData)) },
+            encryptionKeyBackup: Array.from(new Uint8Array(await crypto.subtle.exportKey('raw', tempKey))),
+            macKeyBackup: Array.from(new Uint8Array(keys.macKey)),
+            kdf: {
+                time: targetKdf.time,
+                mem: targetKdf.mem,
+                parallelism: targetKdf.parallelism,
+                hashLen: targetKdf.hashLen,
+                type: targetKdf.type
+            }
+        };
     },
     async verifyPassword(password, storedRecord) {
         try {
             const passwordUint8 = new TextEncoder().encode(password);
             const authSalt = new Uint8Array(storedRecord.authSalt);
-            const params = await this.getAdaptiveArgon2Params();
-            const masterKey = await this.sendToWorker('deriveKey', { password: Array.from(passwordUint8), salt: Array.from(authSalt), params });
+
+            let params = storedRecord.kdf;
+            let isLegacyMigration = false;
+
+            if (!params) {
+                isLegacyMigration = true;
+                params = await this.getAdaptiveArgon2Params();
+            }
+
+            const masterKey = await this.sendToWorker('deriveKey', {
+                password: Array.from(passwordUint8),
+                salt: Array.from(authSalt),
+                params
+            });
             SecureMemory.wipe(passwordUint8);
             const keys = await this.sendToWorker('deriveSubKeys', { masterKey, hkdfSalt: storedRecord.hkdfSalt });
             SecureMemory.wipe(new Uint8Array(masterKey));
             const tempKey = await crypto.subtle.importKey('raw', new Uint8Array(keys.encryptionKey), { name: 'AES-GCM' }, false, ['decrypt']);
             const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(storedRecord.proof.iv) }, tempKey, new Uint8Array(storedRecord.proof.data));
-            if (new TextDecoder().decode(decrypted) === 'AUTH_PROOF_V1') return { encryptionKey: new Uint8Array(keys.encryptionKey), macKey: new Uint8Array(keys.macKey) };
+            if (new TextDecoder().decode(decrypted) === 'AUTH_PROOF_V1') {
+                let resolvedKdf = storedRecord.kdf;
+                if (isLegacyMigration) {
+                    resolvedKdf = {
+                        time: params.time,
+                        mem: params.mem,
+                        parallelism: params.parallelism,
+                        hashLen: params.hashLen || 32,
+                        type: params.type !== undefined ? params.type : 2
+                    };
+                    storedRecord.kdf = resolvedKdf;
+                    if (typeof DBManager !== 'undefined' && DBManager.saveRecord) {
+                        try {
+                            await DBManager.saveRecord('settings', {
+                                key: 'auth_record',
+                                ...storedRecord,
+                                kdf: resolvedKdf
+                            });
+                        } catch (_) { /* ignore DB error */ }
+                    }
+                }
+                return {
+                    encryptionKey: new Uint8Array(keys.encryptionKey),
+                    macKey: new Uint8Array(keys.macKey),
+                    migratedKdf: isLegacyMigration ? resolvedKdf : undefined
+                };
+            }
             return null;
         } catch (error) { return null; }
     },

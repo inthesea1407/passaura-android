@@ -1,4 +1,3 @@
-
 'use strict';
 
 // PassAura Crypto Worker
@@ -19,6 +18,7 @@ try {
 }
 
 let sessionEncryptionKey = null;
+let rfcTestVectorVerified = false;
 
 function getArgon2() {
     if (
@@ -38,6 +38,53 @@ function getArgon2() {
 function wipe(value) {
     if (value instanceof Uint8Array || value instanceof Uint32Array) {
         value.fill(0);
+    }
+}
+
+// RFC 9106 §5.3 Test Vector Verification
+// Validates Argon2id against standard vector (version 19, m=32KiB, t=3, p=4, tagLen=32, secret, ad)
+async function verifyRfc9106TestVector(argon) {
+    if (rfcTestVectorVerified) return;
+
+    const password = new Uint8Array(32).fill(0x01);
+    const salt = new Uint8Array(16).fill(0x02);
+    const secret = new Uint8Array(8).fill(0x03);
+    const ad = new Uint8Array(12).fill(0x04);
+    const expectedTag = '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659';
+
+    try {
+        const res = await argon.hash({
+            pass: password,
+            salt: salt,
+            time: 3,
+            mem: 32,
+            parallelism: 4,
+            hashLen: 32,
+            type: argon.ArgonType.Argon2id,
+            secret: secret,
+            key: secret,
+            ad: ad,
+            data: ad
+        });
+
+        const actualTag = Array.from(res.hash || [])
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+
+        if (res.hash instanceof Uint8Array) {
+            wipe(res.hash);
+        }
+
+        if (actualTag !== expectedTag) {
+            throw new Error('Argon2id RFC 9106 §5.3 test vector validation failed');
+        }
+
+        rfcTestVectorVerified = true;
+    } finally {
+        wipe(password);
+        wipe(salt);
+        wipe(secret);
+        wipe(ad);
     }
 }
 
@@ -78,8 +125,6 @@ self.onmessage = async (e) => {
             result = { status: 'Session Initialized' };
 
         } else if (action === 'destroySession') {
-            // CryptoKey is non-extractable here; dropping the reference
-            // allows the runtime to reclaim it when possible.
             sessionEncryptionKey = null;
 
             result = { status: 'Session Destroyed' };
@@ -129,20 +174,23 @@ self.onmessage = async (e) => {
 
         } else if (action === 'deriveKey') {
             const argon = getArgon2();
+            await verifyRfc9106TestVector(argon);
+
             const password = new Uint8Array(payload.password);
             const salt = new Uint8Array(payload.salt);
 
             try {
                 const params = payload.params || {};
 
+                // Production baseline: RFC 9106 §4 & OWASP: m=64 MiB (65536 KiB), t=3, p=1
                 const res = await argon.hash({
                     pass: password,
                     salt,
                     time: params.time || 3,
                     mem: params.mem || 65536,
-                    parallelism: params.parallelism || 2,
-                    hashLen: 32,
-                    type: argon.ArgonType.Argon2id
+                    parallelism: params.parallelism || 1,
+                    hashLen: params.hashLen || 32,
+                    type: params.type !== undefined ? params.type : argon.ArgonType.Argon2id
                 });
 
                 result = Array.from(res.hash);
@@ -215,16 +263,19 @@ self.onmessage = async (e) => {
 
         } else if (action === 'hashPassword') {
             const argon = getArgon2();
+            await verifyRfc9106TestVector(argon);
+
             const password = new Uint8Array(payload.password);
             const salt = new Uint8Array(payload.salt);
 
             try {
+                // Production baseline: RFC 9106 §4 & OWASP: m=64 MiB (65536 KiB), t=3, p=1
                 const res = await argon.hash({
                     pass: password,
                     salt,
                     time: 3,
                     mem: 65536,
-                    parallelism: 2,
+                    parallelism: 1,
                     hashLen: 32,
                     type: argon.ArgonType.Argon2id
                 });

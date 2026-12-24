@@ -566,6 +566,11 @@ class PassAuraApp {
                     return;
                 }
                 this.sessionKeys = await CryptoManager.verifyPassword(password, authRecord);
+                if (this.sessionKeys && !authRecord.kdf) {
+                    const migratedKdf = this.sessionKeys.migratedKdf || await CryptoManager.getAdaptiveArgon2Params();
+                    authRecord.kdf = migratedKdf;
+                    await DBManager.saveRecord('settings', { key: 'auth_record', ...authRecord, kdf: migratedKdf });
+                }
                 if (this.sessionKeys) {
                     this.failedAttempts = 0;
                     await AuditManager.log('LOGIN_SUCCESS', {}, this.sessionKeys.macKey);

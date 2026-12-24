@@ -4,7 +4,7 @@ function constantTimeEqual(a, b) {
     if (!(a instanceof Uint8Array) || !(b instanceof Uint8Array)) return false;
     if (a.length !== b.length) return false;
     let mismatch = 0;
-    for (let i = 0; i < i < a.length; i++) mismatch |= a[i] ^ b[i];
+    for (let i = 0; i < a.length; i++) mismatch |= a[i] ^ b[i];
     return mismatch === 0;
 }
 
@@ -136,28 +136,15 @@ async function verifyAesGcmSelfTests() {
         const aadBytes = hexToBytes(vec.aad);
         const ptBytes = hexToBytes(vec.pt);
 
-        const cryptoKey = await crypto.subtle.importKey(
-            'raw',
-            keyBytes,
-            { name: 'AES-GCM' },
-            false,
-            ['encrypt', 'decrypt']
-        );
+        const { ct, tag } = await CryptoManager.aesGcmEncryptRaw({
+            key: keyBytes,
+            iv: ivBytes,
+            aad: aadBytes,
+            pt: ptBytes
+        });
 
-        const encryptedBuffer = await crypto.subtle.encrypt(
-            {
-                name: 'AES-GCM',
-                iv: ivBytes,
-                additionalData: aadBytes,
-                tagLength: 128
-            },
-            cryptoKey,
-            ptBytes
-        );
-
-        const encryptedBytes = new Uint8Array(encryptedBuffer);
-        const actualCt = bytesToHex(encryptedBytes.subarray(0, ptBytes.length));
-        const actualTag = bytesToHex(encryptedBytes.subarray(ptBytes.length));
+        const actualCt = bytesToHex(ct);
+        const actualTag = bytesToHex(tag);
 
         if (actualCt.toLowerCase() !== vec.ct.toLowerCase()) {
             throw new Error(`NIST CAVP AES-256-GCM CT mismatch on ${vec.id}: expected ${vec.ct}, got ${actualCt}`);
@@ -166,17 +153,13 @@ async function verifyAesGcmSelfTests() {
             throw new Error(`NIST CAVP AES-256-GCM Tag mismatch on ${vec.id}: expected ${vec.tag}, got ${actualTag}`);
         }
 
-        const decryptedBuffer = await crypto.subtle.decrypt(
-            {
-                name: 'AES-GCM',
-                iv: ivBytes,
-                additionalData: aadBytes,
-                tagLength: 128
-            },
-            cryptoKey,
-            encryptedBuffer
-        );
-        const decryptedBytes = new Uint8Array(decryptedBuffer);
+        const decryptedBytes = await CryptoManager.aesGcmDecryptRaw({
+            key: keyBytes,
+            iv: ivBytes,
+            aad: aadBytes,
+            ct,
+            tag
+        });
         if (bytesToHex(decryptedBytes).toLowerCase() !== vec.pt.toLowerCase()) {
             throw new Error(`NIST CAVP AES-256-GCM Decrypt mismatch on ${vec.id}`);
         }
@@ -199,19 +182,21 @@ async function verifyAesGcmSelfTests() {
     const testIv = crypto.getRandomValues(new Uint8Array(12));
     const testAad = new TextEncoder().encode(CryptoManager.buildRecordAad('roundtrip-1mb'));
 
-    const encLarge = await crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv: testIv, additionalData: testAad },
-        testKey,
-        largeData
-    );
+    const { ct: encLargeCt, tag: encLargeTag } = await CryptoManager.aesGcmEncryptRaw({
+        key: testKey,
+        iv: testIv,
+        aad: testAad,
+        pt: largeData
+    });
 
-    const decLarge = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: testIv, additionalData: testAad },
-        testKey,
-        encLarge
-    );
+    const decLargeBytes = await CryptoManager.aesGcmDecryptRaw({
+        key: testKey,
+        iv: testIv,
+        aad: testAad,
+        ct: encLargeCt,
+        tag: encLargeTag
+    });
 
-    const decLargeBytes = new Uint8Array(decLarge);
     if (decLargeBytes.length !== largeData.length) {
         throw new Error('1MB AES-GCM round-trip failed: size mismatch');
     }
@@ -231,24 +216,25 @@ async function verifyAesGcmSelfTests() {
     const tamperIv = crypto.getRandomValues(new Uint8Array(12));
     const tamperAad = new TextEncoder().encode(CryptoManager.buildRecordAad('tamper-test'));
 
-    const tamperEncrypted = new Uint8Array(
-        await crypto.subtle.encrypt(
-            { name: 'AES-GCM', iv: tamperIv, additionalData: tamperAad },
-            testKey,
-            tamperPlaintext
-        )
-    );
+    const { ct: tamperCt, tag: tamperTag } = await CryptoManager.aesGcmEncryptRaw({
+        key: testKey,
+        iv: tamperIv,
+        aad: tamperAad,
+        pt: tamperPlaintext
+    });
 
-    const corruptedCt = new Uint8Array(tamperEncrypted);
+    const corruptedCt = new Uint8Array(tamperCt);
     corruptedCt[0] ^= 0x5a;
 
     let decryptionFailed = false;
     try {
-        await crypto.subtle.decrypt(
-            { name: 'AES-GCM', iv: tamperIv, additionalData: tamperAad },
-            testKey,
-            corruptedCt
-        );
+        await CryptoManager.aesGcmDecryptRaw({
+            key: testKey,
+            iv: tamperIv,
+            aad: tamperAad,
+            ct: corruptedCt,
+            tag: tamperTag
+        });
     } catch (_) {
         decryptionFailed = true;
     }
@@ -262,11 +248,13 @@ async function verifyAesGcmSelfTests() {
     corruptedAad[0] ^= 0x5a;
     let aadDecryptionFailed = false;
     try {
-        await crypto.subtle.decrypt(
-            { name: 'AES-GCM', iv: tamperIv, additionalData: corruptedAad },
-            testKey,
-            tamperEncrypted
-        );
+        await CryptoManager.aesGcmDecryptRaw({
+            key: testKey,
+            iv: tamperIv,
+            aad: corruptedAad,
+            ct: tamperCt,
+            tag: tamperTag
+        });
     } catch (_) {
         aadDecryptionFailed = true;
     }
@@ -281,19 +269,22 @@ async function verifyAesGcmSelfTests() {
     const aadV13 = new TextEncoder().encode(CryptoManager.buildRecordAad('record', 'v3.13'));
     const aadV14 = new TextEncoder().encode(CryptoManager.buildRecordAad('record', 'v3.14'));
 
-    const verEncrypted = await crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv: verTestIv, additionalData: aadV13 },
-        testKey,
-        verTestPlaintext
-    );
+    const { ct: verCt, tag: verTag } = await CryptoManager.aesGcmEncryptRaw({
+        key: testKey,
+        iv: verTestIv,
+        aad: aadV13,
+        pt: verTestPlaintext
+    });
 
     let verMismatchFailed = false;
     try {
-        await crypto.subtle.decrypt(
-            { name: 'AES-GCM', iv: verTestIv, additionalData: aadV14 },
-            testKey,
-            verEncrypted
-        );
+        await CryptoManager.aesGcmDecryptRaw({
+            key: testKey,
+            iv: verTestIv,
+            aad: aadV14,
+            ct: verCt,
+            tag: verTag
+        });
     } catch (_) {
         verMismatchFailed = true;
     }
@@ -311,6 +302,56 @@ const CryptoManager = {
     workerAvailable: false, localSessionKey: null,
     buildRecordAad(recordType = 'record', version = this.formatVersion) {
         return `PA|${version}|${recordType}`;
+    },
+    async aesGcmEncryptRaw({ key, iv, aad, pt }) {
+        let cryptoKey = key;
+        if (key instanceof Uint8Array || Array.isArray(key)) {
+            cryptoKey = await crypto.subtle.importKey(
+                'raw',
+                key instanceof Uint8Array ? key : new Uint8Array(key),
+                { name: 'AES-GCM' },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+        const algorithm = { name: 'AES-GCM', iv, tagLength: 128 };
+        if (aad !== undefined && aad !== null) {
+            algorithm.additionalData = aad;
+        }
+        const encryptedBuffer = await crypto.subtle.encrypt(
+            algorithm,
+            cryptoKey,
+            pt
+        );
+        const encryptedBytes = new Uint8Array(encryptedBuffer);
+        const ct = encryptedBytes.subarray(0, encryptedBytes.length - 16);
+        const tag = encryptedBytes.subarray(encryptedBytes.length - 16);
+        return { ct, tag };
+    },
+    async aesGcmDecryptRaw({ key, iv, aad, ct, tag }) {
+        let cryptoKey = key;
+        if (key instanceof Uint8Array || Array.isArray(key)) {
+            cryptoKey = await crypto.subtle.importKey(
+                'raw',
+                key instanceof Uint8Array ? key : new Uint8Array(key),
+                { name: 'AES-GCM' },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+        const combined = new Uint8Array(ct.length + tag.length);
+        combined.set(ct, 0);
+        combined.set(tag, ct.length);
+        const algorithm = { name: 'AES-GCM', iv, tagLength: 128 };
+        if (aad !== undefined && aad !== null) {
+            algorithm.additionalData = aad;
+        }
+        const decryptedBuffer = await crypto.subtle.decrypt(
+            algorithm,
+            cryptoKey,
+            combined
+        );
+        return new Uint8Array(decryptedBuffer);
     },
     // Production constants based on RFC 9106 §4 (first recommended option for memory-constrained environments)
     // and OWASP Password Storage Cheat Sheet recommendations for Argon2id (m=64 MiB, t=3, p=1).
@@ -390,13 +431,30 @@ const CryptoManager = {
             const aadString = payload.aad || (payload.recordType ? this.buildRecordAad(payload.recordType) : this.buildRecordAad('record'));
             const aad = new TextEncoder().encode(aadString);
             const encoded = new TextEncoder().encode(JSON.stringify(payload.data));
-            const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, this.localSessionKey, encoded);
-            return { iv: Array.from(iv), data: Array.from(new Uint8Array(encrypted)), aad: aadString };
+            const { ct, tag } = await this.aesGcmEncryptRaw({
+                key: this.localSessionKey,
+                iv,
+                aad,
+                pt: encoded
+            });
+            const encData = new Uint8Array(ct.length + tag.length);
+            encData.set(ct, 0);
+            encData.set(tag, ct.length);
+            return { iv: Array.from(iv), data: Array.from(encData), aad: aadString };
         } else if (action === 'decryptWithSession') {
             if (!this.localSessionKey) throw new Error('No active session');
             const aadString = payload.aad || (payload.recordType ? this.buildRecordAad(payload.recordType) : (payload.encrypted && payload.encrypted.aad ? payload.encrypted.aad : this.buildRecordAad('record')));
             const aad = new TextEncoder().encode(aadString);
-            const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(payload.encrypted.iv), additionalData: aad }, this.localSessionKey, new Uint8Array(payload.encrypted.data));
+            const encData = new Uint8Array(payload.encrypted.data);
+            const ct = encData.subarray(0, encData.length - 16);
+            const tag = encData.subarray(encData.length - 16);
+            const decrypted = await this.aesGcmDecryptRaw({
+                key: this.localSessionKey,
+                iv: new Uint8Array(payload.encrypted.iv),
+                aad,
+                ct,
+                tag
+            });
             return JSON.parse(new TextDecoder().decode(decrypted));
         } else if (action === 'deriveKey') {
             if (typeof argon2 === 'undefined') throw new Error('مكتبة argon2 غير محمّلة (تحقق من الاتصال بالإنترنت أو من CSP)');
@@ -463,14 +521,22 @@ const CryptoManager = {
         const tempKey = await crypto.subtle.importKey('raw', new Uint8Array(keys.encryptionKey), { name: 'AES-GCM' }, true, ['encrypt']);
         const encoded = new TextEncoder().encode('AUTH_PROOF_V1');
         const authAad = new TextEncoder().encode(this.buildRecordAad('auth'));
-        const encData = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: authAad }, tempKey, encoded);
+        const { ct, tag } = await this.aesGcmEncryptRaw({
+            key: tempKey,
+            iv,
+            aad: authAad,
+            pt: encoded
+        });
+        const encData = new Uint8Array(ct.length + tag.length);
+        encData.set(ct, 0);
+        encData.set(tag, ct.length);
         SecureMemory.wipe(new Uint8Array(keys.encryptionKey));
         return {
             algoVersion: this.currentAlgoVersion,
             hkdfSalt: Array.from(hkdfSalt),
             authSalt: Array.from(authSalt),
             iv: Array.from(iv),
-            proof: { iv: Array.from(iv), data: Array.from(new Uint8Array(encData)), aad: this.buildRecordAad('auth') },
+            proof: { iv: Array.from(iv), data: Array.from(encData), aad: this.buildRecordAad('auth') },
             encryptionKeyBackup: Array.from(new Uint8Array(await crypto.subtle.exportKey('raw', tempKey))),
             macKeyBackup: Array.from(new Uint8Array(keys.macKey)),
             kdf: {
@@ -506,12 +572,26 @@ const CryptoManager = {
             SecureMemory.wipe(new Uint8Array(masterKey));
             const tempKey = await crypto.subtle.importKey('raw', new Uint8Array(keys.encryptionKey), { name: 'AES-GCM' }, false, ['decrypt']);
             const authAad = new TextEncoder().encode(this.buildRecordAad('auth'));
+            const encData = new Uint8Array(storedRecord.proof.data);
+            const ct = encData.subarray(0, encData.length - 16);
+            const tag = encData.subarray(encData.length - 16);
             let decrypted;
             try {
-                decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(storedRecord.proof.iv), additionalData: authAad }, tempKey, new Uint8Array(storedRecord.proof.data));
+                decrypted = await this.aesGcmDecryptRaw({
+                    key: tempKey,
+                    iv: new Uint8Array(storedRecord.proof.iv),
+                    aad: authAad,
+                    ct,
+                    tag
+                });
             } catch (_) {
                 // Backward-compatibility fallback for records created without AAD
-                decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(storedRecord.proof.iv) }, tempKey, new Uint8Array(storedRecord.proof.data));
+                decrypted = await this.aesGcmDecryptRaw({
+                    key: tempKey,
+                    iv: new Uint8Array(storedRecord.proof.iv),
+                    ct,
+                    tag
+                });
             }
             if (new TextDecoder().decode(decrypted) === 'AUTH_PROOF_V1') {
                 let resolvedKdf = storedRecord.kdf;

@@ -1,0 +1,50 @@
+{
+  "source": "NIST CAVP gcmEncryptExtIV256.rsp (AES-256, IVlen=96, Taglen=128)",
+  "vectors": [
+    {
+      "id": "V1",
+      "key": "31bdadd96698c204aa9ce1448ea94ae1fb4a9a0b3c9d773b51bb1822666b8f22",
+      "iv": "0d18e06c7c725ac9e362e1ce",
+      "aad": "",
+      "pt": "2db5168e932556f8089a0622981d017d",
+      "ct": "fa4362189661d163fcd6a56d8bf0405a",
+      "tag": "d636ac1bbedd5cc3ee727dc2ab4a9489"
+    },
+    {
+      "id": "V2",
+      "key": "92e11dcdaa866f5ce790fd24501f92509aacf4cb8b1339d50c9c1240935dd08b",
+      "iv": "ac93a1a6145299bde902f21a",
+      "aad": "1e0889016f67601c8ebea4943bc23ad6",
+      "pt": "2d71bcfa914e4ac045b2aa60955fad24",
+      "ct": "8995ae2e6df3dbf96fac7b7137bae67f",
+      "tag": "eca5aa77d51d4a0a14d9c51e1da474ab"
+    },
+    {
+      "id": "V3",
+      "key": "83688deb4af8007f9b713b47cfa6c73e35ea7a3aa4ecdb414dded03bf7a0fd3a",
+      "iv": "0b459724904e010a46901cf3",
+      "aad": "794a14ccd178c8ebfd1379dc704c5e208f9d8424",
+      "pt": "33d893a2114ce06fc15d55e454cf90c3",
+      "ct": "cc66bee423e3fcd4c0865715e9586696",
+      "tag": "0fb291bd3dba94a1dfd8b286cfb97ac5"
+    },
+    {
+      "id": "V4",
+      "key": "e4fed339c7b0cd267305d11ab0d5c3273632e8872d35bdc367a1363438239a35",
+      "iv": "0365882cf75432cfd23cbd42",
+      "aad": "8a97d2af5d41160ac2ff7dd8ba098e7aa4d618f0f455957d6a6d0801796747ba57c32dfbaaaf15176528fe3a0e4550c9",
+      "pt": "fff39a087de39a03919fbd2f2fa5f513",
+      "ct": "8d9e68f03f7e5f4a0ffaa7650d026d08",
+      "tag": "3554542c478c0635285a61d1b51f6afa"
+    },
+    {
+      "id": "V5",
+      "key": "80d755e24d129e68a5259ec2cf618e39317074a83c8961d3768ceb2ed8d5c3d7",
+      "iv": "7598c07ba7b16cd12cf50813",
+      "aad": "0e94f4c48fd0c9690c853ad2a5e197c5de262137b69ed0cdfa28d8d12413e4ffff15374e1cccb0423e8ed829a954a335ed705a272ad7f9abd1057c849bb0d54b768e9d79879ec552461cc04adb6ca0040c5dd5bc733d21a93702",
+      "pt": "5e7fd1298c4f15aa0f1c1e47217aa7a9",
+      "ct": "5762a38cf3f2fdf3645d2f6696a7eead",
+      "tag": "8a6708e69468915c5367573924fe1ae3"
+    }
+  ]
+}

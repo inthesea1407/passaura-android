@@ -183,58 +183,93 @@ async function main() {
     console.log('TAMPER CHECKS PASS');
 
     // 5. RFC 9106 (Argon2id) Verification
-    if (!fs.existsSync(argonLibPath)) {
-        console.log('RFC9106: SKIP — argon2 wasm not bundled');
-        return;
-    }
-
-    let argon2Inst = null;
+    let argon2;
     try {
+        if (!fs.existsSync(argonLibPath)) {
+            throw new Error('argon2 wasm not bundled');
+        }
+
         const argonCode = fs.readFileSync(argonLibPath, 'utf8');
-        vm.runInContext(argonCode, context);
-        argon2Inst = sandbox.argon2 || vm.runInContext('typeof argon2 !== "undefined" ? argon2 : null', context);
-    } catch (_) {
-        argon2Inst = null;
-    }
+        const argonModule = { exports: {} };
+        const argonSandbox = {
+            atob: (s) => Buffer.from(s, 'base64').toString('binary'),
+            btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
+            WebAssembly,
+            TextEncoder,
+            TextDecoder,
+            Promise,
+            setTimeout,
+            clearTimeout,
+            crypto: webcrypto,
+            console,
+            Date,
+            Math,
+            JSON,
+            Error,
+            Object,
+            Array,
+            String,
+            Number,
+            Boolean,
+            Uint8Array,
+            ArrayBuffer,
+            DataView,
+            fetch: () => {
+                throw new Error('fetch not implemented');
+            },
+            module: argonModule,
+            exports: argonModule.exports,
+            require: () => ({})
+        };
+        argonSandbox.window = argonSandbox;
+        argonSandbox.self = argonSandbox;
+        argonSandbox.globalThis = argonSandbox;
 
-    if (!argon2Inst || typeof argon2Inst.hash !== 'function') {
-        console.log('RFC9106: SKIP — argon2 wasm not bundled');
+        const argonContext = vm.createContext(argonSandbox);
+        vm.runInContext(argonCode, argonContext);
+
+        argon2 = argonSandbox.module.exports;
+        if (!argon2 || typeof argon2.hash !== 'function') {
+            argon2 = argonSandbox.argon2 || argonContext.argon2;
+        }
+
+        if (!argon2 || typeof argon2.hash !== 'function') {
+            throw new Error('argon2.hash not found');
+        }
+    } catch (err) {
+        console.log(`RFC9106 SKIP — ${err.message}`);
         return;
     }
 
     try {
-        const rfcPassword = hexToBytes(rfcData.password);
-        const rfcSalt = hexToBytes(rfcData.salt);
-        const rfcSecret = hexToBytes(rfcData.secret);
-        const rfcAd = hexToBytes(rfcData.ad);
+        const pass = hexToBytes(rfcData.password);
+        const salt = hexToBytes(rfcData.salt);
+        const secret = hexToBytes(rfcData.secret);
+        const ad = hexToBytes(rfcData.ad);
         const expectedTag = hexToBytes(rfcData.tag);
 
-        const res = await argon2Inst.hash({
-            pass: rfcPassword,
-            salt: rfcSalt,
+        const res = await argon2.hash({
+            pass,
+            salt,
+            secret,
+            ad,
             time: rfcData.passes,
             mem: rfcData.memory_kib,
             parallelism: rfcData.parallelism,
             hashLen: rfcData.tag_length,
-            type: argon2Inst.ArgonType ? argon2Inst.ArgonType.Argon2id : 2,
-            secret: rfcSecret,
-            key: rfcSecret,
-            ad: rfcAd,
-            data: rfcAd
+            type: argon2.ArgonType.Argon2id
         });
 
-        const actualTag = new Uint8Array(res.hash || []);
+        const actualTag = res.hash instanceof Uint8Array ? res.hash : new Uint8Array(res.hash || []);
         if (!bytesEqual(actualTag, expectedTag)) {
-            console.error(`RFC9106 FAIL: Tag mismatch. Expected ${rfcData.tag}, got ${bytesToHex(actualTag)}`);
+            console.error(`RFC9106 FAIL: expected ${rfcData.tag} got ${bytesToHex(actualTag)}`);
             process.exit(1);
         }
 
         console.log('RFC9106 PASS');
     } catch (err) {
-        if (err && err.message && err.message.startsWith('RFC9106 FAIL')) {
-            process.exit(1);
-        }
-        console.log('RFC9106: SKIP — argon2 wasm not bundled');
+        console.error(`RFC9106 FAIL: ${err.message}`);
+        process.exit(1);
     }
 }
 

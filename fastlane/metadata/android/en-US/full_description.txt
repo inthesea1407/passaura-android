@@ -5,11 +5,11 @@ Features
 * Autofill for apps and sites, with save prompts and duplicate protection
 * TOTP authenticator for two-factor codes, generated on the device
 * Encrypted backup and restore, CSV import and export, and device-to-device transfer
-* Link checker that flags look-alike domains before you open a link
+* Link checker that flags look-alike domains before you open a link, running on the device with a bundled model and no lookup to any service
 * Cookie vault in an isolated HTTPS browser
 * Home-screen widgets for vault health (weak, reused and old passwords, 2FA gaps), the cookie vault, and a financial-accounts summary
 * Light and dark themes, Arabic and English interface
 
-No ads, no analytics, no advertising ID and no trackers. Nothing in your vault is ever uploaded, and there is no account and no cloud vault. One optional check does leave the phone: the breach check sends only a short prefix of a password hash to the Have I Been Pwned range API, and only when you start it.
+No ads, no analytics, no advertising ID and no trackers. Nothing in your vault is ever uploaded, and there is no account and no cloud vault. Three things can use the network: the breach check sends only a five-character prefix of a password hash to the Have I Been Pwned range API, which cannot tell which password was checked; the link checker stays on the phone; and the app polls our server for notifications.
 
 PassAura is free, and the source code is published under GPL-3.0.

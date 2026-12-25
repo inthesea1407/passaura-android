@@ -1,0 +1,49 @@
+name: Publish PassAura 3.12.2 release
+
+# Manual only. Downloads the APK from the site, verifies its SHA-256, then
+# creates (or completes) the v3.12.2 release with the verified APK attached.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK and verify SHA-256
+        run: |
+          set -euo pipefail
+          curl -sSL --retry 3 -o PassAura-3.12.2.apk https://passaura.vercel.app/downloads/PassAura-3.12.2.apk
+          ls -l PassAura-3.12.2.apk
+          echo "e5c722894bf22ebadc8775cabfd920b864403a1d336ccf78cefeee789d03d991  PassAura-3.12.2.apk" | sha256sum -c -
+          sha256sum PassAura-3.12.2.apk | tee verified-sha256.txt
+
+      - name: Write release notes
+        run: |
+          cat > notes.md <<'NOTES'
+          PassAura 3.12.2 (versionCode 318). Signed release APK attached.
+
+          * Importing a locked vault now asks for the master password instead of failing with "vault-locked". A wrong password writes nothing.
+          * A failed or interrupted write can no longer leave an empty vault: the storage layer refuses to replace a vault that still holds accounts with one that holds none.
+          * Importing a backup merges the accounts into your vault instead of replacing it.
+
+          PassAura is an offline password manager for Android: the vault is encrypted on the device, there is no cloud vault and no account. No ads, no analytics and no trackers. The source is published under GPL-3.0.
+
+          SHA-256 of the attached APK: e5c722894bf22ebadc8775cabfd920b864403a1d336ccf78cefeee789d03d991
+          NOTES
+          cat notes.md
+
+      - name: Create or complete the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v3.12.2 >/dev/null 2>&1; then
+            gh release upload v3.12.2 PassAura-3.12.2.apk --clobber
+            gh release edit v3.12.2 --draft=false --title "PassAura 3.12.2" --notes-file notes.md
+          else
+            gh release create v3.12.2 PassAura-3.12.2.apk --title "PassAura 3.12.2" --notes-file notes.md
+          fi
+          gh release view v3.12.2 --json tagName,isDraft,assets

@@ -10,6 +10,6 @@ Features
 * Home-screen widgets for vault health (weak, reused and old passwords, 2FA gaps), the cookie vault, and a financial-accounts summary
 * Light and dark themes, Arabic and English interface
 
-No ads, no analytics, no advertising ID and no trackers. Nothing from the vault is ever uploaded.
+No ads, no analytics, no advertising ID and no trackers. Nothing in your vault is ever uploaded, and there is no account and no cloud vault. One optional check does leave the phone: the breach check sends only a short prefix of a password hash to the Have I Been Pwned range API, and only when you start it.
 
 PassAura is free, and the source code is published under GPL-3.0.

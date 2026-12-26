@@ -1,0 +1,103 @@
+name: Publish a release
+
+# One workflow for every version. It takes the version from the site's /version.json
+# (the same file the app reads and tools/version_json.py checks), so nothing here is
+# tied to a single release. Run it from the Actions tab:
+#   version: 3.12.3   dry_run: true   -> prints what it would publish, publishes nothing
+#   version: 3.12.3   dry_run: false  -> creates or completes the v3.12.3 release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'versionName to publish, exactly as /version.json reports it (e.g. 3.12.3)'
+        required: true
+      dry_run:
+        description: 'Print what would be published and stop (no release is created or changed)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the site version.json and check the input
+        run: |
+          set -euo pipefail
+          curl -sSL --retry 3 https://passaura.vercel.app/version.json -o version.json
+          cat version.json
+          V=$(python3 -c "import json;print(json.load(open('version.json'))['versionName'])")
+          C=$(python3 -c "import json;print(json.load(open('version.json'))['versionCode'])")
+          echo "version.json says versionName $V, versionCode $C"
+          if [ "$V" != "${{ inputs.version }}" ]; then
+            echo "::error::input version '${{ inputs.version }}' does not match version.json '$V'"
+            exit 1
+          fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "C=$C" >> "$GITHUB_ENV"
+          echo "TAG=v$V" >> "$GITHUB_ENV"
+
+      - name: Download the APK and write SHA256SUMS
+        run: |
+          set -euo pipefail
+          curl -sSL --retry 3 -o "PassAura-$V.apk" "https://passaura.vercel.app/downloads/PassAura-$V.apk"
+          ls -l "PassAura-$V.apk"
+          sha256sum "PassAura-$V.apk" > SHA256SUMS
+          cat SHA256SUMS
+          sha256sum -c SHA256SUMS
+
+      - name: The hash must match the one the site publishes
+        run: |
+          set -euo pipefail
+          SITE=$(curl -sSL "https://passaura.vercel.app/download" | grep -oE '<code>[0-9a-f]{64}</code>' | head -1 | sed 's/<[^>]*>//g')
+          FILE=$(cut -d' ' -f1 SHA256SUMS)
+          echo "site: $SITE"
+          echo "file: $FILE"
+          if [ "$SITE" != "$FILE" ]; then
+            echo "::error::the site publishes $SITE but the downloaded file is $FILE"
+            exit 1
+          fi
+
+      - name: Write the release notes
+        run: |
+          set -euo pipefail
+          {
+            printf 'PassAura %s (versionCode %s). Signed release APK attached.\n\n' "$V" "$C"
+            printf 'SHA-256 of the attached APK: %s\n\n' "$(cut -d' ' -f1 SHA256SUMS)"
+            printf 'What changed: see the release notes in this repository and https://passaura.vercel.app/updates\n'
+            printf 'The file published on the site is the same one attached here: https://passaura.vercel.app/download\n'
+          } > notes.md
+          cat notes.md
+
+      - name: Dry run - stop before anything is published
+        if: ${{ inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo "DRY RUN: nothing was published."
+          echo "Would create or complete release $TAG with:"
+          echo "  - PassAura-$V.apk"
+          echo "  - SHA256SUMS ($(cut -d' ' -f1 SHA256SUMS))"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists: it would be updated and its assets replaced."
+          else
+            echo "Release $TAG does not exist: it would be created."
+          fi
+
+      - name: Create or complete the release
+        if: ${{ ! inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "PassAura-$V.apk" SHA256SUMS --clobber
+            gh release edit "$TAG" --draft=false --title "PassAura $V" --notes-file notes.md
+          else
+            gh release create "$TAG" "PassAura-$V.apk" SHA256SUMS --title "PassAura $V" --notes-file notes.md
+          fi
+          gh release view "$TAG" --json tagName,isDraft,assets

@@ -1,17 +1,23 @@
 # Reproducible builds
 
-This page tells you how to rebuild the published PassAura APK from this source
-tree and compare the two, and it records the result of doing exactly that on
-23 December 2026. It is written so the result can be checked again by anyone.
+This page tells you how to rebuild a published PassAura APK from this source
+tree and compare the two, and it records what was actually checked and when. It
+is written so the result can be checked again by anyone.
 
-**Read this first:** the build reproduces **118 of 119 files byte for byte**. The
-one file that differs is `META-INF/version-control-info.textproto`, a 120-byte
-record that the Android Gradle Plugin writes into every APK and that contains the
-git revision the build was made from. In the published APK that record names a
-commit (`d57c8527…`) that **does not exist in the public repository**. So the
-contents are reproducible, but the exact source snapshot the published file
-claims to come from cannot currently be fetched. Section 5 explains what has to
-change to make the check pass completely.
+**Read this first (updated 26 December 2026).** The current published build is
+**PassAura 3.12.3** (versionCode 329, 26 December 2026, 7 852 608 bytes, SHA-256
+`a5c73dceb3386a5b12cc71fe7e55cc1777e6af275cc78527b6bc752c28fffe2a`). The git
+revision written inside that file is `79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f`,
+and **that commit does not exist in this public repository**: the commit page
+returns 404 and the GitHub API returns `422` for it. The public repository holds
+two branches (`main` and `release/3.12.3`) and neither contains it.
+
+**No rebuild comparison has been run for 3.12.3.** This page therefore makes no
+claim that 3.12.3 reproduces. The last comparison that was actually executed is
+the one for 3.12.2, recorded in section 5.1: **118 of 119 files byte for byte**,
+with the one difference being the same `META-INF/version-control-info.textproto`
+record that names a commit missing from the public history. Section 5.2 records
+exactly what is and is not known about 3.12.3.
 
 ## 1. What you need
 
@@ -60,9 +66,9 @@ the download page, builds, and prints a per-entry comparison. Exit code 0 means
 every entry matched; 2 means something differs; 3 means the APK you downloaded is
 not the published file.
 
-For the 3.12.2 file published today, **exit code 2 is the correct and expected
-result** — see section 5. The script says so in its own output; it is not a fault
-in the script and not a difference in the app.
+For the 3.12.2 file, **exit code 2 was the correct and expected result** — see
+section 5.1. The script says so in its own output; it is not a fault in the
+script and not a difference in the app.
 
 ### Option B: by hand, with `apksigcopier`
 
@@ -70,7 +76,7 @@ in the script and not a difference in the app.
 pip install apksigcopier
 # the published APK must be the FIRST argument: apksigcopier verifies the first
 # APK's signature, then copies that signature onto the second one
-apksigcopier compare --unsigned PassAura-3.12.2.apk \
+apksigcopier compare --unsigned PassAura-3.12.3.apk \
     app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
@@ -86,7 +92,7 @@ in Option A is the one that tells you *what* is different.
 ```sh
 python3 - <<'PY'
 import zipfile
-a = {i.filename: i for i in zipfile.ZipFile("PassAura-3.12.2.apk").infolist()}
+a = {i.filename: i for i in zipfile.ZipFile("PassAura-3.12.3.apk").infolist()}
 b = {i.filename: i for i in zipfile.ZipFile("app/build/outputs/apk/release/app-release-unsigned.apk").infolist()}
 print("only in published:", sorted(set(a) - set(b)))
 print("only in built:    ", sorted(set(b) - set(a)))
@@ -104,8 +110,8 @@ Expected, and harmless:
 
 The zip timestamps are already normalised by AGP (every entry is stamped
 1981-01-01 01:01), so time is not a source of difference. Neither is R8: the
-release build enables `minifyEnabled` and `shrinkResources`, and `classes.dex`
-still came out identical.
+release build enables `minifyEnabled` and `shrinkResources`, and in the 3.12.2
+comparison `classes.dex` still came out identical.
 
 `META-INF/version-control-info.textproto` contains, in full:
 
@@ -118,9 +124,13 @@ repositories {
 ```
 
 It changes whenever the commit changes, even if the tree is identical. In the
-published 3.12.2 APK it names `d57c8527c667c688ac0ff04c584315d5ddda33a6`.
+published 3.12.2 APK it names `d57c8527c667c688ac0ff04c584315d5ddda33a6`. In the
+published 3.12.3 APK it names `79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f`. Neither
+commit is in the public repository.
 
-## 5. The result on 23 December 2026, and the one thing that is wrong
+## 5. Results
+
+### 5.1 The 3.12.2 comparison, run on 23 December 2026
 
 Built with JDK 17.0.21.1, SDK Platform 34, Build-Tools 34.0.0 and Gradle 8.9 from
 the wrapper, from the public tree at `8fffdb5` (HEAD on that day):
@@ -134,36 +144,42 @@ the wrapper, from the public tree at `8fffdb5` (HEAD on that day):
 | Only difference | `META-INF/version-control-info.textproto` |
 | `apksigcopier compare --unsigned` | `DOES NOT VERIFY` — `APK Signature Scheme v3: CHUNKED_SHA512 digest mismatch`, caused by that single entry |
 
-And the part that matters more than the byte count: the revision written inside
-the published APK, `d57c8527c667c688ac0ff04c584315d5ddda33a6`, returns
-`No commit found for SHA` from the GitHub API, and the public repository holds 10
-commits, none of them that one. The published binary therefore records a source
-snapshot that a reader cannot fetch. Either it was built from a private tree, or
-the public history was rewritten after the build.
+The revision written inside that published APK, `d57c8527…`, returns `No commit
+found for SHA` from the GitHub API. The published binary therefore recorded a
+source snapshot that a reader could not fetch.
 
-What that means in practice: the code in the public repository does build into
-the same APK, but "the APK you downloaded was built from this commit" is not a
-statement anyone can currently verify.
+### 5.2 3.12.3 (published 26 December 2026): what is known and what is not
+
+| | |
+| --- | --- |
+| Published APK | `PassAura-3.12.3.apk`, 7 852 608 bytes, SHA-256 `a5c73dceb3386a5b12cc71fe7e55cc1777e6af275cc78527b6bc752c28fffe2a` |
+| Revision recorded inside the APK | `79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f` |
+| Does that commit exist in this public repository? | **No.** Commit page: 404. GitHub API: 422. Branches present: `main` (at `4fb35e4`) and `release/3.12.3`. |
+| Rebuild comparison run for 3.12.3? | **No.** No rebuild has been produced or compared for this version. |
+| Claim made on this page about 3.12.3 | None. It is **not** stated to be reproducible. |
+
+So for 3.12.3 the position is: the file is published with a checksum you can
+verify, and the source tree is public — but the build records a source snapshot
+that is not in the public history, and nobody has yet rebuilt this version to
+compare. Anyone who runs the steps above and reports the result is welcome to;
+the numbers should be recorded here as they come out, whatever they are.
 
 ### What has to change (build side only — no application code)
 
-1. **Rebuild the published APK from a commit that exists in the public
-   repository, and publish that file.** Then the textproto will name a real
-   commit, and `apksigcopier compare --unsigned` will pass end to end instead of
-   only entry by entry.
-2. **Publish the checksum of the new file** on the download page next to the
+1. **Build and publish from a commit that exists in the public repository**, and
+   publish that file. Then the textproto names a real commit, and
+   `apksigcopier compare --unsigned` can pass end to end instead of only entry by
+   entry.
+2. **Run the comparison for each release and record the real number here**,
+   including when it is not a full match.
+3. **Publish the checksum of the new file** on the download page next to the
    button, and keep the old file archived rather than replaced silently.
-3. **Optional, and recommended for every future release:** add
+4. **Optional, and recommended for every future release:** add
    `android.enableVcsInfo=false` to `gradle.properties`. The APK then carries no
    git record, so the same tree always produces the same bytes regardless of
    which commit (or working copy) it was built from. The cost is losing the
    commit id inside the file — which is worth it only if the release page states
    the commit explicitly instead.
-
-Until step 1 is done, the honest description of the current release is:
-
-> The published 3.12.2 APK reproduces from the public source except for one
-> metadata file that records a commit which is not in the public history.
 
 ## 6. Notes for the person running this
 
@@ -173,8 +189,11 @@ Until step 1 is done, the honest description of the current release is:
   smaller heap: `./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx700m assembleRelease`.
   `gradle.properties` asks for 2048 MB, which such a machine does not have.
 - `SOURCE_DATE_EPOCH` has no effect on this build: nothing in it reads the clock.
-  AGP stamps every zip entry with a fixed date and the dex and resource outputs
-  came out identical across runs.
+  AGP stamps every zip entry with a fixed date, and in the 3.12.2 run the dex and
+  resource outputs came out identical across runs.
 - If you build with `keystore.properties` present, you get a signed APK instead.
   Compare it with `apksigcopier compare --signed` (different keys are fine), or
   strip the signature block and use the entry-by-entry comparison.
+- 3.12.3 changes `web_src/` (the licence and edition code), so `pa.dat` differs
+  from 3.12.2's. The committed `pa.dat` is the one the published build used;
+  do not regenerate it before comparing.

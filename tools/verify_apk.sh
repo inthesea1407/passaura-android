@@ -48,7 +48,7 @@ echo "   ok: $GOT"
 
 echo "== building (assembleRelease, unsigned when no keystore.properties is present)"
 cd "$ROOT"
-./gradlew --no-daemon assembleRelease
+./gradlew --no-daemon assembleRelease -PallowUnsigned=true   # source comparison: no key, so the release gate is skipped on purpose
 
 BUILT="$ROOT/app/build/outputs/apk/release/app-release-unsigned.apk"
 if [ ! -f "$BUILT" ]; then

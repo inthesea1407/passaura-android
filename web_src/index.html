@@ -111,8 +111,8 @@
             <button id="editionPickerClose" class="edition-picker-close" type="button" aria-label="إغلاق" hidden>✕</button>
             <h2 id="epTitle">اختر نسخة PassAura</h2>
             <p id="epSub" class="edition-picker-sub">يمكنك تغيير النسخة لاحقًا من الإعدادات.</p>
-            <button type="button" class="edition-card" data-ed="free"><b id="ep-free-t" class="edition-card-title">مجاني</b><span id="ep-free-d" class="edition-card-desc">بدون كود. فحص روابط مرتين يوميًا. تقدر تفتح باقي الميزات مجانًا باختيار Plus.</span></button>
-            <button type="button" class="edition-card" data-ed="plus"><b id="ep-plus-t" class="edition-card-title">Plus</b><span id="ep-plus-d" class="edition-card-desc">مجاني دلوقتي وبدون كود. يفتح متصفح الكوكيز وأدوات المطورين وتغيير الأيقونة وفحص تسريبات كلمات المرور و٥٠ فحص روابط شهريًا.</span></button>
+            <button type="button" class="edition-card" data-ed="free"><b id="ep-free-t" class="edition-card-title">مجاني</b><span id="ep-free-d" class="edition-card-desc">بدون كود. فحص روابط مرتين يوميًا.</span></button>
+            <button type="button" class="edition-card" data-ed="plus"><b id="ep-plus-t" class="edition-card-title">Plus</b><span id="ep-plus-d" class="edition-card-desc">بكود تفعيل. يفتح متصفح الكوكيز وأدوات المطورين وتغيير الأيقونة وفحص تسريبات كلمات المرور و٥٠ فحص روابط شهريًا.</span></button>
             <button type="button" class="edition-card" data-ed="premium"><b id="ep-premium-t" class="edition-card-title">بريميوم</b><span id="ep-premium-d" class="edition-card-desc">بكود تفعيل. كل الميزات مفتوحة وفحص الروابط غير محدود.</span></button>
             <p id="epNote" class="edition-picker-note"></p>
         </div>
@@ -124,7 +124,7 @@
     <section id="licenseGate" class="license-gate" hidden>
         <div class="license-card">
             <div class="license-icon">🔑</div>
-            <h2>تفعيل PassAura Premium</h2>
+            <h2 id="licenseGateTitle">تفعيل PassAura Premium</h2>
             <p>أدخل كود التفعيل الخاص بك. يُربط الكود بهذا الجهاز مرة واحدة، ثم يعمل التطبيق بدون إنترنت.</p>
             <input id="licenseCodeInput" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PA-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
             <button id="licenseActivateBtn" class="primary-btn" type="button">تفعيل</button>
@@ -138,6 +138,15 @@
                 <button type="button" data-link="https://inthesea.vercel.app">🌊 الموقع</button>
             </div>
             <div id="licenseMsg" class="license-msg"></div>
+        </div>
+    </section>
+    <section id="plusEndedNote" class="license-gate" hidden>
+        <div class="license-card">
+            <div class="license-icon">🔑</div>
+            <h2>Plus بقى بكود تفعيل</h2>
+            <p>كنت على Plus مجانًا. من 3.12.3 بقى Plus بكود تفعيل، فأنت الآن على النسخة المجانية. بياناتك كلها موجودة.</p>
+            <button id="plusEndedOk" class="primary-btn" type="button">تمام</button>
+            <p class="license-help">لو عايز Plus، الكود بيتطلب من موقع PassAura.</p>
         </div>
     </section>
 

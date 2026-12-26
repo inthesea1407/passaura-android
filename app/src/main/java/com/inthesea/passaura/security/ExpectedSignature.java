@@ -7,5 +7,5 @@ package com.inthesea.passaura.security;
  */
 public final class ExpectedSignature {
     private ExpectedSignature() { }
-    public static final String SHA256 = "";
+    public static final String SHA256 = "ba2d1f0ca1f450fbd525578020bc338293287f54eecf5d8c7e4434675d4b2c16";
 }

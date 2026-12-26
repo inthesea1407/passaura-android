@@ -1,7 +1,7 @@
 /* PassAura editions. Premium = every feature. Plus = cookie browser, developer tools, launcher icon, 50 link checks a
  * month, 100 items. Free = the basics, 2 link checks a day, 100 items. There are no ads and no coins in any edition:
  * nothing is unlocked by watching an ad any more.
- * Free / Plus: chosen on the first screen (no code). Premium: needs an activation code. Both come from license.js.
+ * Free: no code. Plus and Premium: both need an activation code (3.12.3), read by license.js.
  * Every edition-dependent behaviour must ask PassAuraEdition.can('feature') / .limit('name')
  * instead of checking the edition name directly, so the table below is the single place to change.
  * Plain-browser / PWA builds and unlicensed dev builds behave as premium.

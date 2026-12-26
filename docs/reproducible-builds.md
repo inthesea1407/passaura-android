@@ -178,3 +178,38 @@ Until step 1 is done, the honest description of the current release is:
 - If you build with `keystore.properties` present, you get a signed APK instead.
   Compare it with `apksigcopier compare --signed` (different keys are fine), or
   strip the signature block and use the entry-by-entry comparison.
+
+## 6. 3.12.3 (26 December 2026)
+
+The first 3.12.3 build (`PassAura-3.12.3.apk`, SHA-256
+`a5c73dceb3386a5b12cc71fe7e55cc1777e6af275cc78527b6bc752c28fffe2a`) recorded
+`revision: "79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f"` in
+`META-INF/version-control-info.textproto`. **That commit was never published**, so the
+file repeated the 3.12.2 fault: it named a source snapshot nobody can fetch. It was
+withdrawn and rebuilt from the commit below.
+
+What changed for 3.12.3:
+
+- The release commit carries the signed-build inputs, so a reader can rebuild the
+  same tree: `app/src/main/assets/pa.dat` and `security/ResKey.java` are the packed,
+  signature-bound pair (`ResKey.BOUND = true`), and `security/ExpectedSignature.java`
+  holds the pinned certificate `ba2d1f0c…4b2c16`.
+- `assembleRelease` refuses to build such an APK from anything else:
+  `verifyReleaseSignatureGate` fails on a missing keystore, an empty pin, an unbound
+  UI, or a keystore whose certificate is not the pinned one, and
+  `verifyWebAssetsFresh` fails when `pa.dat` is older than `web_src/`.
+- `tools/version_json.py --check` compares the tree, the served `version.json` and the
+  versionCode inside the downloadable APK, so the release page cannot drift again.
+
+Verification of the released file (fill in after the push, from the published commit):
+
+| | |
+| --- | --- |
+| Commit | the commit this file was built from, present in this repository |
+| APK | `PassAura-3.12.3.apk`, 7 852 608 bytes, versionCode 329, versionName 3.12.3 |
+| Certificate SHA-256 | `BA:2D:1F:0C:A1:F4:50:FB:D5:25:57:80:20:BC:33:82:93:28:7F:54:EE:CF:5D:8C:7E:44:34:67:5D:4B:2C:16` |
+
+A full `apksigcopier compare --unsigned` has **not** been run on 3.12.3 yet; only the
+certificate, the versionCode and the packed UI were checked. Until that comparison is
+run and passes, this document does not claim the published file is byte-identical to a
+rebuild.

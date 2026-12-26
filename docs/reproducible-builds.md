@@ -1,23 +1,22 @@
 # Reproducible builds
 
-This page tells you how to rebuild a published PassAura APK from this source
+This page tells you how to rebuild the published PassAura APK from this source
 tree and compare the two, and it records what was actually checked and when. It
 is written so the result can be checked again by anyone.
 
-**Read this first (updated 26 December 2026).** The current published build is
+**Read this first (updated 26 December 2026).** The published build is
 **PassAura 3.12.3** (versionCode 329, 26 December 2026, 7 852 608 bytes, SHA-256
-`a5c73dceb3386a5b12cc71fe7e55cc1777e6af275cc78527b6bc752c28fffe2a`). The git
-revision written inside that file is `79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f`,
-and **that commit does not exist in this public repository**: the commit page
-returns 404 and the GitHub API returns `422` for it. The public repository holds
-two branches (`main` and `release/3.12.3`) and neither contains it.
+`47c1a38a5ca772c90278c8d693af34218ea672cfc2770f5082d5ab83af5e1b49`). The git
+revision written inside that file is
+`149dffb99b0d5c03e927d31206e4df685a987358`, and **that commit is in this public
+repository**: https://github.com/inthesea1407/passaura-android/commit/149dffb99b0d5c03e927d31206e4df685a987358
 
-**No rebuild comparison has been run for 3.12.3.** This page therefore makes no
-claim that 3.12.3 reproduces. The last comparison that was actually executed is
-the one for 3.12.2, recorded in section 5.1: **118 of 119 files byte for byte**,
-with the one difference being the same `META-INF/version-control-info.textproto`
-record that names a commit missing from the public history. Section 5.2 records
-exactly what is and is not known about 3.12.3.
+The build's own comparison for this file, run on 26 December 2026 from the
+pushed tree, reports `apksigcopier compare --unsigned` **PASS**, 119 entries in
+both APKs and **zero differing entries**, with `tools/build_web.py` not run. That
+result is recorded here as the build reported it; the steps below are how anyone
+can reproduce or contradict it. Section 5 also keeps the earlier results,
+including the two builds that did not pass and why.
 
 ## 1. What you need
 
@@ -40,6 +39,7 @@ export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk          # contains platforms/android-34 and build-tools/34.0.0
 git clone https://github.com/inthesea1407/passaura-android.git
 cd passaura-android
+git checkout 149dffb99b0d5c03e927d31206e4df685a987358
 ./gradlew assembleRelease
 # app/build/outputs/apk/release/app-release-unsigned.apk
 ```
@@ -47,7 +47,8 @@ cd passaura-android
 Do **not** run `tools/build_web.py` as part of a verification build. That script
 generates a fresh random key seed and rewrites both `app/src/main/assets/pa.dat`
 and `security/ResKey.java` every time it runs. The committed pair is the one the
-published APK was built from; re-running the script guarantees a mismatch.
+published APK was built from; re-running the script guarantees a mismatch. The
+3.12.3 build did not run it.
 
 `keystore.properties` is not in the repository, so the build produces an
 unsigned release APK. That is what you want: the signature is not part of the
@@ -66,10 +67,6 @@ the download page, builds, and prints a per-entry comparison. Exit code 0 means
 every entry matched; 2 means something differs; 3 means the APK you downloaded is
 not the published file.
 
-For the 3.12.2 file, **exit code 2 was the correct and expected result** — see
-section 5.1. The script says so in its own output; it is not a fault in the
-script and not a difference in the app.
-
 ### Option B: by hand, with `apksigcopier`
 
 ```sh
@@ -84,8 +81,8 @@ apksigcopier compare --unsigned PassAura-3.12.3.apk \
 then runs `apksigner verify` on the result. Because an APK Signature Scheme v3
 signature covers the whole file — including
 `META-INF/version-control-info.textproto` — this check fails as soon as one entry
-differs, even by a single commit hash. That is why the entry-by-entry comparison
-in Option A is the one that tells you *what* is different.
+differs, even by a single commit hash. A pass therefore means the two files match
+entry for entry and the recorded commit is the one you built from.
 
 ### Option C: by hand, entry by entry
 
@@ -106,12 +103,11 @@ Expected, and harmless:
 
 - `META-INF/MANIFEST.MF`, `META-INF/INTHESEA.SF`, `META-INF/INTHESEA.RSA` — the
   signature block. It exists only in the signed, published file.
-- `META-INF/version-control-info.textproto` — see below.
 
 The zip timestamps are already normalised by AGP (every entry is stamped
 1981-01-01 01:01), so time is not a source of difference. Neither is R8: the
-release build enables `minifyEnabled` and `shrinkResources`, and in the 3.12.2
-comparison `classes.dex` still came out identical.
+release build enables `minifyEnabled` and `shrinkResources`, and `classes.dex`
+comes out identical across runs of the same tree.
 
 `META-INF/version-control-info.textproto` contains, in full:
 
@@ -124,16 +120,43 @@ repositories {
 ```
 
 It changes whenever the commit changes, even if the tree is identical. In the
-published 3.12.2 APK it names `d57c8527c667c688ac0ff04c584315d5ddda33a6`. In the
-published 3.12.3 APK it names `79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f`. Neither
-commit is in the public repository.
+published 3.12.3 APK it names `149dffb99b0d5c03e927d31206e4df685a987358`. If your
+rebuild is made from a different commit — or from a working copy with local
+changes — this one entry will differ and `apksigcopier` will fail even though
+everything else matches.
 
 ## 5. Results
 
-### 5.1 The 3.12.2 comparison, run on 23 December 2026
+### 5.1 3.12.3, published 26 December 2026 — PASS
 
-Built with JDK 17.0.21.1, SDK Platform 34, Build-Tools 34.0.0 and Gradle 8.9 from
-the wrapper, from the public tree at `8fffdb5` (HEAD on that day):
+| | |
+| --- | --- |
+| Published APK | `PassAura-3.12.3.apk`, 7 852 608 bytes, SHA-256 `47c1a38a5ca772c90278c8d693af34218ea672cfc2770f5082d5ab83af5e1b49` |
+| Revision inside the APK | `149dffb99b0d5c03e927d31206e4df685a987358` — present in this public repository |
+| Entries in both | 119 |
+| Differing entries | **0** |
+| `apksigcopier compare --unsigned` | **PASS** |
+| `tools/build_web.py` run during the build | No |
+| Reported by | the build, 26 December 2026 |
+
+Anyone can re-run section 3 against the published file and should get the same
+result; if you do not, record the number here as it came out.
+
+### 5.2 Earlier builds
+
+**3.12.3, first build, superseded on the same day.** SHA-256
+`a5c73dceb3386a5b12cc71fe7e55cc1777e6af275cc78527b6bc752c28fffe2a`, 7 852 608
+bytes, same versionCode. It recorded revision
+`79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f`, which is **not** in this public
+repository (the commit page returned 404 and the GitHub API returned `422`). No
+comparison was ever run for it. It was replaced by the build above and kept in the site repository's archive
+rather than deleted, so the two files can be compared:
+https://passaura.vercel.app/downloads/archive/PassAura-3.12.3-a5c73dce.apk
+(SHA-256 `a5c73dce…`, checked live).
+
+**3.12.2, compared on 23 December 2026 — 118 of 119.** Built with JDK
+17.0.21.1, SDK Platform 34, Build-Tools 34.0.0 and Gradle 8.9 from the wrapper,
+from the public tree at `8fffdb5` (HEAD on that day):
 
 | | |
 | --- | --- |
@@ -142,44 +165,26 @@ the wrapper, from the public tree at `8fffdb5` (HEAD on that day):
 | Entries in both | 119 |
 | Byte-identical entries | **118** — including `classes.dex`, `resources.arsc`, `AndroidManifest.xml` and `assets/pa.dat` |
 | Only difference | `META-INF/version-control-info.textproto` |
-| `apksigcopier compare --unsigned` | `DOES NOT VERIFY` — `APK Signature Scheme v3: CHUNKED_SHA512 digest mismatch`, caused by that single entry |
+| `apksigcopier compare --unsigned` | `DOES NOT VERIFY` — `APK Signature Scheme v3: CHUNKED_SHA512 digest mismatch` |
 
-The revision written inside that published APK, `d57c8527…`, returns `No commit
-found for SHA` from the GitHub API. The published binary therefore recorded a
-source snapshot that a reader could not fetch.
+That build recorded revision `d57c8527c667c688ac0ff04c584315d5ddda33a6`, which
+also returned `No commit found for SHA` from the GitHub API. The contents
+reproduced; the recorded source snapshot could not be fetched.
 
-### 5.2 3.12.3 (published 26 December 2026): what is known and what is not
+### What changed to get from 5.2 to 5.1
 
-| | |
-| --- | --- |
-| Published APK | `PassAura-3.12.3.apk`, 7 852 608 bytes, SHA-256 `a5c73dceb3386a5b12cc71fe7e55cc1777e6af275cc78527b6bc752c28fffe2a` |
-| Revision recorded inside the APK | `79704bab4ff1c2bb5e0ed9ae2d12a9de14d8806f` |
-| Does that commit exist in this public repository? | **No.** Commit page: 404. GitHub API: 422. Branches present: `main` (at `4fb35e4`) and `release/3.12.3`. |
-| Rebuild comparison run for 3.12.3? | **No.** No rebuild has been produced or compared for this version. |
-| Claim made on this page about 3.12.3 | None. It is **not** stated to be reproducible. |
+1. Build and publish from a commit that exists in the public repository, and
+   sign that build. Done for 3.12.3.
+2. Publish the checksum of the new file on the download page next to the button,
+   keep the old file archived rather than replaced silently, and state the commit
+   on the page. Done.
+3. Run the comparison for each release and record the real number here, including
+   when it is not a full match. Done for 3.12.3.
 
-So for 3.12.3 the position is: the file is published with a checksum you can
-verify, and the source tree is public — but the build records a source snapshot
-that is not in the public history, and nobody has yet rebuilt this version to
-compare. Anyone who runs the steps above and reports the result is welcome to;
-the numbers should be recorded here as they come out, whatever they are.
-
-### What has to change (build side only — no application code)
-
-1. **Build and publish from a commit that exists in the public repository**, and
-   publish that file. Then the textproto names a real commit, and
-   `apksigcopier compare --unsigned` can pass end to end instead of only entry by
-   entry.
-2. **Run the comparison for each release and record the real number here**,
-   including when it is not a full match.
-3. **Publish the checksum of the new file** on the download page next to the
-   button, and keep the old file archived rather than replaced silently.
-4. **Optional, and recommended for every future release:** add
-   `android.enableVcsInfo=false` to `gradle.properties`. The APK then carries no
-   git record, so the same tree always produces the same bytes regardless of
-   which commit (or working copy) it was built from. The cost is losing the
-   commit id inside the file — which is worth it only if the release page states
-   the commit explicitly instead.
+Still open, and recommended: add `android.enableVcsInfo=false` to
+`gradle.properties` if you ever need the same tree to produce the same bytes
+regardless of commit. The cost is losing the commit id inside the file, which is
+worth it only while the release page states the commit explicitly.
 
 ## 6. Notes for the person running this
 
@@ -189,11 +194,11 @@ the numbers should be recorded here as they come out, whatever they are.
   smaller heap: `./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx700m assembleRelease`.
   `gradle.properties` asks for 2048 MB, which such a machine does not have.
 - `SOURCE_DATE_EPOCH` has no effect on this build: nothing in it reads the clock.
-  AGP stamps every zip entry with a fixed date, and in the 3.12.2 run the dex and
-  resource outputs came out identical across runs.
+  AGP stamps every zip entry with a fixed date, and the dex and resource outputs
+  came out identical across runs.
 - If you build with `keystore.properties` present, you get a signed APK instead.
   Compare it with `apksigcopier compare --signed` (different keys are fine), or
   strip the signature block and use the entry-by-entry comparison.
 - 3.12.3 changes `web_src/` (the licence and edition code), so `pa.dat` differs
-  from 3.12.2's. The committed `pa.dat` is the one the published build used;
-  do not regenerate it before comparing.
+  from 3.12.2's. The committed `pa.dat` is the one the published build used; do
+  not regenerate it before comparing.

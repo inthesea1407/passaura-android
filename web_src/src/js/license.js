@@ -1,7 +1,10 @@
 /* PassAura activation / license client.
  *
- *  - Editions: FREE and PLUS need no code (the user picks one on the first screen, stored in `state.choice`).
- *    PREMIUM needs an activation code. The code is registered to this device on the server.
+ *  - Editions: FREE needs no code. PLUS and PREMIUM both need an activation code, activated the same way
+ *    (one screen, one `license_activate` call, the same server check, the same export-only mode when a code stops working).
+ *    The only difference between them is the edition tag on the code (`[ed:plus]` / `[ed:premium]`) and the feature table
+ *    in edition.js. Before 3.12.3 Plus could be picked for free; a device that did that is moved to Free once, on upgrade.
+ *  - The choice stored in `state.choice` is FREE only (it is what a device without a code runs).
  *  - A disabled code, a blocked device or an expired code switches the app to EXPORT-ONLY mode:
  *    the vault can still be opened, viewed and exported, but nothing can be added, edited, imported or deleted.
  *    (A password manager must never hold the user's own data hostage.)
@@ -37,6 +40,7 @@
 
   let state = null;           // { code, status, graceDays, verifiedAt, lastSeen, label, maxDevices, expiresAt }
   let skipped = false;        // user chose "export only" without a code, for this session
+  let gateTarget = 'premium'; // which edition the activation screen is asking for ('plus' or 'premium')
   let lastCheckAt = 0;
   let timer = null;
 
@@ -48,6 +52,19 @@
   // ------------------------------------------------------------ state
   function load() {
     try { const s = bridge().licenseGetState(); state = s ? JSON.parse(s) : null; } catch (_) { state = null; }
+    migrate();
+  }
+
+  // 3.12.3: Plus needs an activation code. A device that was running the free-for-now Plus (choice 'plus', no code)
+  // drops to Free exactly once and gets the notice (see maybeShowPlusEnded). Its vault and settings are untouched.
+  // Runs before anything else reads the state, so no screen ever sees choice 'plus' without a code.
+  function migrate() {
+    if (!state || state.code) return;
+    if (state.choice && state.choice !== 'free') {
+      state.choice = 'free';
+      state.plusFreeEnded = 1;
+      save();
+    }
   }
   function save() {
     try { bridge().licenseSetState(JSON.stringify(state || {})); } catch (_) { }
@@ -194,7 +211,10 @@
     btn.disabled = false; btn.textContent = 'تفعيل';
     if (r.ok) {
       input.value = ''; hideGate(); skipped = false; render();
-      toast('✅ تم تفعيل التطبيق على هذا الجهاز');
+      const ed = (state && state.edition) || 'premium';
+      // Asked for Premium, entered a Plus code: say so plainly and keep it activated (never refuse a valid code).
+      if (gateTarget === 'premium' && ed === 'plus') toast('الكود ده Plus — اتفعّل على هذا الجهاز كنسخة Plus، مش Premium.');
+      else toast(ed === 'plus' ? '✅ تم تفعيل Plus على هذا الجهاز' : '✅ تم تفعيل التطبيق على هذا الجهاز');
     } else if (msg) {
       msg.className = 'license-msg err';
       msg.textContent = r.status === 'network' ? 'تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة أخرى.'
@@ -224,6 +244,18 @@
     renderInfo();
   }
 
+  // One-time notice for a device that was on the free-for-now Plus (migration above).
+  function maybeShowPlusEnded() {
+    if (!(state && state.plusFreeEnded) || state.code || state.plusEndedSeen) return;
+    const n = $('plusEndedNote'); if (!n) return;
+    n.hidden = false;
+    const b = $('plusEndedOk');
+    if (b && !b._paWired) {
+      b._paWired = true;
+      b.addEventListener('click', () => { n.hidden = true; state.plusEndedSeen = 1; save(); render(); });
+    }
+  }
+
   function init() {
     initInfoCard();
     if (!active()) return;
@@ -234,6 +266,7 @@
     $('licenseBannerBtn')?.addEventListener('click', () => showGate(''));
     render();
     flushReleases();
+    maybeShowPlusEnded();
     if (state && state.code) verify(true);
     timer = setInterval(() => { if (state) { const now = Date.now(); state.lastSeen = Math.max(Number(state.lastSeen || 0), now); if (state.choice) state.choiceMaxSeenAt = Math.max(Number(state.choiceMaxSeenAt || 0), now); save(); } render(); verify(false); }, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { render(); verify(false); } });
@@ -257,7 +290,8 @@
     return { allowed: remainingMs === 0, remainingMs: remainingMs, reason: remainingMs ? 'cooldown' : '' };
   }
   function setChoice(c) {
-    if (c !== 'free' && c !== 'plus') return false;
+    // 3.12.3: Free is the only edition without a code. Plus and Premium both need one (openGate).
+    if (c !== 'free') return false;
     const check = choiceSwitchStatus(c);
     if (!check.allowed) return false;
     const now = Date.now();
@@ -269,8 +303,10 @@
       state.choiceChangedAt = now;
     state.choiceMaxSeenAt = Math.max(Number(state.choiceMaxSeenAt || 0), now);
     state.choice = c;
-    // Going back to Free/Plus only clears the LOCAL code. The device stays registered on the server (its key stays reserved for it),
-    // so entering the same code again later costs nothing: one key is used at the first activation only.
+    // Freeing this device on the server first, so a one-device key can be used on another phone after this.
+    if (state.code) releaseCode(state.code);
+    // Going back to Free only clears the LOCAL code. The device is unregistered above (license_release), and the
+    // server registration is also retried from the queue if this call was offline.
     delete state.code; delete state.edition; delete state.status; delete state.graceDays;
     delete state.verifiedAt; delete state.lastSeen; delete state.label; delete state.maxDevices; delete state.expiresAt;
     save(); render();
@@ -290,8 +326,8 @@
     isNative: active,
     edition() {
       if (!active()) return 'premium';                       // browser / PWA builds are never limited
-      if (state && state.code) return state.edition || 'premium';
-      return (state && state.choice) || 'free';             // no choice yet: the most limited edition until the picker is answered
+      if (state && state.code) return state.edition || 'premium';   // untagged (older) codes stay Premium
+      return 'free';                                         // 3.12.3: no code = Free, whatever state.choice says
     },
     blocks() { return effective().mode !== 'full'; },
     status() { return effective(); },
@@ -301,7 +337,12 @@
       if (e.status === 'not_activated') showGate('');
       return false;
     },
-    openGate() { showGate(''); },
+    openGate(target) {
+      gateTarget = target === 'plus' ? 'plus' : 'premium';
+      const t = $('licenseGateTitle');
+      if (t) t.textContent = gateTarget === 'plus' ? 'تفعيل PassAura Plus' : 'تفعيل PassAura Premium';
+      showGate('');
+    },
     refresh: render,
     credentials() { return (active() && state && state.code) ? { code: state.code, deviceId: deviceId() } : null; },
     rpc,

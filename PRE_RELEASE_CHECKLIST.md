@@ -44,6 +44,14 @@ python3 tools/version_json.py --check                  # tree <-> live version.j
 `--check` exits non-zero when the tree, the served `version.json` and the downloadable APK are not the same version.
 Publish the APK first, then `version.json`, then run `--check` and expect `ok`.
 
+The same check also proves the APK's provenance (`apk-revision-public`): it reads the git revision inside
+`META-INF/version-control-info.textproto` and asks GitHub for that commit. An APK whose revision is missing or is not a
+published commit in `inthesea1407/passaura-android` fails, so a binary can never again claim a source nobody can fetch.
+
+Build the release APK from a **real clone** of the published commit, not from a git worktree: inside a worktree the
+Android build plugin cannot read the repository and writes `generate_error_reason: NO_VALID_GIT_FOUND` instead of the
+revision, which this gate then rejects.
+
 ## 5. Licence keys are tagged
 Every key is created with an edition tag (`[ed:plus]` or `[ed:premium]`) and `max_devices = 1`:
 - Plus yearly: `expires_at` = creation + 12 months, `offline_grace_days` 3-7,

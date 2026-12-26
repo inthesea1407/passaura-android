@@ -26,11 +26,13 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRADLE = os.path.join(ROOT, 'app', 'build.gradle')
 DEFAULT_SITE = 'https://passaura.vercel.app'
+DEFAULT_REPO = 'inthesea1407/passaura-android'
 
 
 def tree_version():
@@ -80,6 +82,31 @@ def apk_version(apk, aapt2):
     return int(m.group(1)), (n.group(1) if n else '')
 
 
+def apk_revision(apk):
+    """The git revision AGP wrote into META-INF/version-control-info.textproto, or '' when there is none."""
+    import zipfile
+    with zipfile.ZipFile(apk) as z:
+        try:
+            text = z.read('META-INF/version-control-info.textproto').decode('utf-8', 'replace')
+        except KeyError:
+            return ''
+    m = re.search(r'revision:\s*"([0-9a-f]{40})"', text)
+    return m.group(1) if m else ''
+
+
+def revision_is_public(revision, repo):
+    """True when GitHub answers 200 for that commit - i.e. anyone can fetch the source the APK claims to be built from."""
+    url = 'https://api.github.com/repos/%s/commits/%s' % (repo, revision)
+    req = urllib.request.Request(url, headers={'User-Agent': 'PassAura-release-check', 'Accept': 'application/vnd.github+json'})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status == 200, 'HTTP %d' % r.status
+    except urllib.error.HTTPError as e:
+        return False, 'HTTP %d' % e.code
+    except Exception as e:
+        return False, str(e)
+
+
 def fetch_json(url):
     with urllib.request.urlopen(url, timeout=30) as r:
         return json.loads(r.read().decode('utf-8'))
@@ -91,7 +118,7 @@ def download(url, dest):
     return dest
 
 
-def check(site, apk_path, aapt2):
+def check(site, apk_path, aapt2, repo=DEFAULT_REPO):
     code, name = tree_version()
     problems = []
     print('tree      : versionCode %d  versionName %s' % (code, name))
@@ -142,6 +169,15 @@ def check(site, apk_path, aapt2):
             problems.append('the published APK is versionCode %d but version.json says %s' % (acode, live.get('versionCode')))
         if acode != code:
             problems.append('the published APK is versionCode %d but this tree builds %d' % (acode, code))
+        rev = apk_revision(apk_path)
+        if not rev:
+            problems.append('the APK records no git revision (META-INF/version-control-info.textproto), so nobody can '
+                            'fetch the source it was built from')
+        else:
+            ok, why = revision_is_public(rev, repo)
+            print('revision  : %s  (%s)' % (rev, 'public' if ok else 'NOT public, %s' % why))
+            if not ok:
+                problems.append('the APK records revision %s, which is not a commit in %s (%s)' % (rev, repo, why))
 
     if problems:
         print('\nMISMATCH - do not publish:')
@@ -160,9 +196,10 @@ def main():
     ap.add_argument('--site', default=DEFAULT_SITE)
     ap.add_argument('--apk', default='')
     ap.add_argument('--aapt2', default='')
+    ap.add_argument('--repo', default=DEFAULT_REPO, help='owner/repo the published APK must come from')
     a = ap.parse_args()
     if a.check:
-        return check(a.site, a.apk, find_aapt2(a.aapt2))
+        return check(a.site, a.apk, find_aapt2(a.aapt2), a.repo)
     doc = build_version_json(a.site)
     text = json.dumps(doc, ensure_ascii=False, indent=2) + '\n'
     if a.out:

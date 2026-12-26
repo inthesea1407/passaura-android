@@ -73,4 +73,10 @@ Vault data does not leave the device. A few optional features talk to the networ
 
 ## Licence
 
-GNU General Public License v3.0. See [LICENSE](LICENSE).
+GNU General Public License v3.0 (GPL-3.0) for the whole app, not only the published build. See [LICENSE](LICENSE).
+
+- Every release's source is published ten days before the next release.
+- The full 3.13 source, Plus and Premium included, publishes on 15 May 2027, ten days before 3.14.
+- We will apply to F-Droid once 3.13's source is published; F-Droid builds from that same published source.
+
+Version 3.13 is not published today.

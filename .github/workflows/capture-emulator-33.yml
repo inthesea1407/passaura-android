@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - '.github/workflows/capture-emulator-33.yml'
+      - 'capture-run.sh'
   workflow_dispatch:
 
 permissions:

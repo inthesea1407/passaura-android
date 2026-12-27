@@ -28,13 +28,14 @@ public final class PassAuraStorage {
     private static final String KS = "AndroidKeyStore";
     private static final String ALIAS = "PassAuraVaultKey.v2";
     private static final String LEGACY_ALIAS = "PassAuraVaultKey.v1";
-    private static final String FILE = "passaura.vault.enc";
-    private static final String TMP_FILE = "passaura.vault.enc.tmp";
-    private static final String BAK_FILE = "passaura.vault.enc.bak";
-    private static final String UNREADABLE_FILE = "passaura.vault.enc.unreadable";
+    // The names live in StorageFiles so the erase path and the write path can never drift apart.
+    private static final String FILE = StorageFiles.VAULT;
+    private static final String TMP_FILE = StorageFiles.VAULT_TMP;
+    private static final String BAK_FILE = StorageFiles.VAULT_BAK;
+    private static final String UNREADABLE_FILE = StorageFiles.VAULT_UNREADABLE;
     public static final String READ_ERROR_MARKER = "__PA_READ_ERROR__";
-    private static final String AUDIT_FILE = "passaura.autofill.audit.enc";
-    private static final String AUDIT_TMP_FILE = "passaura.autofill.audit.enc.tmp";
+    private static final String AUDIT_FILE = StorageFiles.AUTOFILL_AUDIT;
+    private static final String AUDIT_TMP_FILE = StorageFiles.AUTOFILL_AUDIT_TMP;
     private static final String AUDIT_MAGIC = "PAURA_AUD1";
     private static final String MAGIC = "PAURA2";
 
@@ -384,17 +385,28 @@ public final class PassAuraStorage {
         }
     }
 
+    /**
+     * Erases every data file this app wrote: the vault, its .tmp/.bak/.unreadable copies, the Autofill
+     * list and its audit log, the cookie vault, the decoy shadow and the in-app backups.
+     *
+     * This is what "delete all data" calls. An empty write is NOT a wipe: save() puts the Autofill list
+     * back and commit() keeps the previous vault as .bak, so the old version left the user's logins on
+     * disk after telling them everything was destroyed. Returns true only when nothing is left.
+     */
     public synchronized boolean deleteVault() {
         clearCache();
-        File file = new File(context.getFilesDir(), FILE);
-        File tmp = new File(context.getFilesDir(), TMP_FILE);
-        boolean ok = !file.exists() || file.delete();
-        if (tmp.exists()) ok = tmp.delete() && ok;
+        boolean ok = StorageFiles.eraseAll(context.getFilesDir(), externalDir);
+        lastError = ok ? "" : "could-not-erase-all-data";
         return ok;
     }
 
     public synchronized void clear() {
         deleteVault();
+    }
+
+    /** Names of the data files still on disk (empty when the wipe is complete). */
+    public synchronized java.util.List<String> remainingDataFiles() {
+        return StorageFiles.remaining(context.getFilesDir());
     }
 
     public boolean exists() {

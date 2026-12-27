@@ -184,9 +184,11 @@ so it also rewrites `ResKey.java`; the two must be committed together.
 These do not use the vault keys. Each carries its own KDF and its own salt, and
 the key is derived from a password the user types at that moment.
 
+Two backup files can exist, and their names differ: the native `.pax` backup (written to the app's `files/backups` directory) and the JS encrypted backup `PassAura_Encrypted_Backup_<date>.pabackup`.
+
 | Format | KDF | Salt | IV | Cipher | Source |
 | --- | --- | --- | --- | --- | --- |
-| Native export (`PAURA-EXPORT-1`) | PBKDF2-HMAC-SHA256, 210 000 iterations, 256-bit | 16 bytes | 12 bytes | AES-256-GCM | `PassAuraExport.java:14-20` |
+| Native export (`.pax`, `PAURA-EXPORT-1`) | PBKDF2-HMAC-SHA256, 210 000 iterations, 256-bit | 16 bytes | 12 bytes | AES-256-GCM | Filename: `PassAuraBackup.java:7`; crypto: `PassAuraExport.java:14-20` |
 | Encrypted CSV (`PassAura-Encrypted-CSV`) | PBKDF2-HMAC-SHA256, 250 000, 256-bit | 16 bytes | 12 bytes | AES-256-GCM | `main.js:1933-1948` |
 | Encrypted backup (`.pabackup`) | PBKDF2-HMAC-SHA256, 250 000, 256-bit | 16 bytes | 12 bytes | AES-256-GCM | `main.js:2168-2176` |
 | Device-to-device transfer | `SHA-256("PassAuraTransferV3" \|\| secret \|\| salt)` | 16 bytes per file | 8-byte random prefix + 32-bit chunk counter | AES-256-GCM, AAD `"PassAuraTransferV3\|name\|size\|index"` | `TransferActivity.java:1415-1440` |

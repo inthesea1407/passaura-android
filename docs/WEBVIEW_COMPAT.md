@@ -84,3 +84,24 @@ executes is identical to Chromium 83's.
   (Chromium 67+). They fail with an error, they do not break the app.
 - Clipboard auto-clear cannot verify the clipboard content below Chromium 66,
   so the copied password stays until something else replaces it.
+
+## What works on which WebView (for the download page and the FAQ)
+
+Measured rows are the engines actually run here (62 / 83 / 91 / 159); the other
+columns follow from when the underlying API appeared, and are marked `*`.
+"Vault" = first screen, create vault, unlock, add/edit/search an account, backup.
+
+| | 62 | 66 | 67 | 80 | 83 | 92+ |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vault (open, create, login, accounts, backup) | ✅ measured | ✅ | ✅ | ✅ | ✅ measured | ✅ measured |
+| Copy password | ✅ measured (shim) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clipboard auto-clear after 30s | ❌ | ✅* | ✅* | ✅* | ✅ measured | ✅ |
+| Autofill (system AutofillService) | ✅ (Android 8+, not a WebView feature) | ✅ | ✅ | ✅ | ✅ measured | ✅ |
+| TOTP / authenticator codes | ❌ (`BigInt`) | ❌ | ✅* | ✅* | ✅ measured | ✅ |
+| `.kdbx` import/export | not in 3.12.4 at all; in 3.13 it needs `BigInt` → 67+ | | | | | |
+| Network timeouts actually cancel | ❌ (no `AbortController`) | ✅* | ✅* | ✅* | ✅ | ✅ |
+| Layout: full-screen overlays, spacing, blur | ✅ (`inset` longhands + fallbacks) | ✅ | ✅ | ✅ | ✅ measured | ✅ |
+
+Cosmetic only, below these versions: flex `gap` (84) makes some spacing
+tighter, `backdrop-filter` (76) drops the blur, `clamp()` (79) falls back to the
+preceding declaration.

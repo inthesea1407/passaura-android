@@ -73,6 +73,13 @@
       return native ? !!window.PassAuraAndroid.deleteVault() : false;
     },
 
+    /** Full erase: the vault, every copy of it, the Autofill mirror and its audit log, the cookie
+     *  vault, the decoy shadow and the in-app backups. False when something is still on disk. */
+    eraseAllData() {
+      if (!native || typeof window.PassAuraAndroid.eraseAllData !== 'function') return false;
+      return !!window.PassAuraAndroid.eraseAllData();
+    },
+
     cacheStatus() {
       if (!native) return null;
       try {

@@ -216,6 +216,21 @@ const NativeBackend = {
         await this.persist(true);
     },
 
+    /** Erases every file the app wrote, in the native layer. An empty write is NOT a wipe: save() puts
+     *  the Autofill list back (the native copy the Autofill service reads) and commit() keeps the
+     *  previous vault as .bak. Throws when anything is still on disk. */
+    async eraseEverything() {
+        const api = window.PassAuraAndroid;
+        if (!api || typeof api.eraseAllData !== 'function') throw new Error('erase-unsupported');
+        let ok = false;
+        try { ok = !!api.eraseAllData(); } catch (_) { ok = false; }
+        // The in-memory copy is dropped either way, so nothing writes the old vault back on the reload.
+        this.state = this.emptyState();
+        this.broken = false;
+        if (!ok) throw new Error('erase-failed');
+        return true;
+    },
+
     /** Merges a parsed backup into the current vault instead of replacing it.
      *  Accounts are added only when their id is not already present, so importing the same file
      *  twice adds nothing. Settings and security records are added only for keys the vault does not
@@ -329,6 +344,12 @@ const DBManager = {
     getAllRecords(storeName) { return this.backend.getAllRecords(storeName); },
     deleteRecord(storeName, key) { return this.backend.deleteRecord(storeName, key); },
     clearDatabase() { return this.backend.clearDatabase(); },
+    /** "Delete all data": erase the files (native) or the IndexedDB stores (browser). Rejects when the
+     *  native layer reports that something is still on disk, so the screen never says "destroyed" falsely. */
+    eraseEverything() {
+        if (typeof this.backend.eraseEverything === 'function') return this.backend.eraseEverything();
+        return this.clearDatabase();
+    },
     /** Used by the import: merge a backup into the current vault, in memory and on disk. */
     mergeAll(json) {
         if (typeof this.backend.mergeAll !== 'function') return Promise.reject(new Error('storage-backend-cannot-merge'));

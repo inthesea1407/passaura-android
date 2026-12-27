@@ -1,40 +1,40 @@
 --------- beginning of main
-D/AndroidRuntime( 6684): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-E/libc    ( 6684): Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
-E/libc    ( 6684): Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
-I/AndroidRuntime( 6684): Using default boot image
-E/libc    ( 6684): Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
-I/AndroidRuntime( 6684): Leaving lock profiling enabled
-E/libc    ( 6684): Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
-I/app_process( 6684): Core platform API reporting enabled, enforcing=false
-W/app_process( 6684): type=1400 audit(0.0:163): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8217 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-I/chatty  ( 6684): uid=2000(shell) app_process identical 2 lines
-W/app_process( 6684): type=1400 audit(0.0:166): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8217 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-D/app_process( 6684): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
-D/app_process( 6684): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
-W/app_process( 6684): Unexpected CPU variant for X86 using defaults: x86_64
-I/app_process( 6684): The ClassLoaderContext is a special shared library.
-I/app_process( 6684): The ClassLoaderContext is a special shared library.
-W/app_process( 6684): JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
-D/AndroidRuntime( 6684): Calling main entry com.android.commands.uiautomator.Launcher
-V/UiAutomation( 6684): Init UiAutomation@49b1619[id=15, flags=0]
-I/AccessibilityNodeInfoDumper( 6684): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fbe2; boundsInParent: Rect(0, 0 - 0, 42); boundsInScreen: Rect(540, 2062 - 540, 2104); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
-I/AccessibilityNodeInfoDumper( 6684): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ffa3; boundsInParent: Rect(0, 0 - 206, 171); boundsInScreen: Rect(822, 2077 - 1028, 2248); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
-W/AccessibilityNodeInfoDumper( 6684): Fetch time: 3ms
+D/AndroidRuntime( 6491): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+E/libc    ( 6491): Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+E/libc    ( 6491): Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+I/AndroidRuntime( 6491): Using default boot image
+E/libc    ( 6491): Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+I/AndroidRuntime( 6491): Leaving lock profiling enabled
+E/libc    ( 6491): Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+I/app_process( 6491): Core platform API reporting enabled, enforcing=false
+W/app_process( 6491): type=1400 audit(0.0:167): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=519 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+I/chatty  ( 6491): uid=2000(shell) app_process identical 2 lines
+W/app_process( 6491): type=1400 audit(0.0:170): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=519 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+D/app_process( 6491): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+D/app_process( 6491): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+W/app_process( 6491): Unexpected CPU variant for X86 using defaults: x86_64
+I/app_process( 6491): The ClassLoaderContext is a special shared library.
+I/app_process( 6491): The ClassLoaderContext is a special shared library.
+W/app_process( 6491): JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+D/AndroidRuntime( 6491): Calling main entry com.android.commands.uiautomator.Launcher
+V/UiAutomation( 6491): Init UiAutomation@ac48aee[id=17, flags=0]
+I/AccessibilityNodeInfoDumper( 6491): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26094; boundsInParent: Rect(0, 0 - 0, 42); boundsInScreen: Rect(540, 2062 - 540, 2104); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+I/AccessibilityNodeInfoDumper( 6491): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26455; boundsInParent: Rect(0, 0 - 206, 171); boundsInScreen: Rect(822, 2077 - 1028, 2248); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+W/AccessibilityNodeInfoDumper( 6491): Fetch time: 1ms
 --------- beginning of system
-W/WindowManager(  495): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@eed9a02
-V/UiAutomation( 6684): Init UiAutomation@49b1619[id=-1, flags=0]
-D/AndroidRuntime( 6684): Shutting down VM
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6703): mapper 4.x is not supported
-D/HostConnection( 6703): createUnique: call
-D/HostConnection( 6703): HostConnection::get() New Host Connection established 0x7971c0e905d0, tid 6703
-D/HostConnection( 6703): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/cmd     ( 6707): oneway function results will be dropped but finished with status OK and parcel size 4
-I/servicemanager(  162): Since 'apexservice' could not be found, trying to start it as a lazy AIDL service
+W/WindowManager(  492): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@b8bc4e0
+V/UiAutomation( 6491): Init UiAutomation@ac48aee[id=-1, flags=0]
+D/AndroidRuntime( 6491): Shutting down VM
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6509): mapper 4.x is not supported
+D/HostConnection( 6509): createUnique: call
+D/HostConnection( 6509): HostConnection::get() New Host Connection established 0x722581fe7250, tid 6509
+D/HostConnection( 6509): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/cmd     ( 6513): oneway function results will be dropped but finished with status OK and parcel size 4
+I/servicemanager(  161): Since 'apexservice' could not be found, trying to start it as a lazy AIDL service
 --------- beginning of kernel
 I/init    (    0): starting service 'apexd'...
-I/init    (    0): Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 162 (/system/bin/servicemanager)
+I/init    (    0): Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 161 (/system/bin/servicemanager)
 I/apexd   (    0): Scanning /system/apex for preinstalled data
 I/apexd   (    0): Scanning /system_ext/apex for preinstalled data
 I/apexd   (    0): ... does not exist. Skipping
@@ -66,104 +66,105 @@ I/apexd   (    0): Found "/apex/com.android.neuralnetworks@300900700" backed by 
 I/apexd   (    0): Found "/apex/com.android.wifi@300900711" backed by file /system/apex/com.google.android.wifi.apex
 I/apexd   (    0): Found "/apex/com.android.conscrypt@300900703" backed by file /system/apex/com.google.android.conscrypt.apex
 I/apexd   (    0): 22 packages restored.
-I/BpBinder(  162): onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+I/BpBinder(  161): onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
 I/AidlLazyServiceRegistrar(    0): Registering service apexservice
-I/servicemanager(  162): Tried to unregister apexservice, but there is about to be a client.
 I/AidlLazyServiceRegistrar(    0): Trying to shut down the service. No clients in use for any service in process.
+I/servicemanager(  161): Tried to unregister apexservice, but there is about to be a client.
 I/AidlLazyServiceRegistrar(    0): Failed to unregister service apexservice
-W/ActivityManager(  495): Invalid packageName: com.inthesea.passaura
-I/ActivityTaskManager(  495): START u0 {flg=0x10000000 cmp=com.inthesea.passaura/.MainActivity} from uid 2000
-I/cmd     ( 6735): oneway function results will be dropped but finished with status OK and parcel size 4
-D/EventSequenceValidator(  495): Transition from INIT to INTENT_STARTED
-D/EventSequenceValidator(  495): Transition from INTENT_STARTED to INTENT_FAILED
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6741): mapper 4.x is not supported
-D/HostConnection( 6741): createUnique: call
-D/HostConnection( 6741): HostConnection::get() New Host Connection established 0x761bccbc1310, tid 6741
-D/HostConnection( 6741): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
-I/ActivityManager(  495): Killing 5015:com.google.android.projection.gearhead:car/u0a116 (adj 985): empty #17
-I/Zygote  (  286): Process 5015 exited due to signal 9 (Killed)
-I/binder  (    0): undelivered TRANSACTION_COMPLETE
-I/binder  (    0): undelivered transaction 451921, process died.
-I/libprocessgroup(  495): Successfully killed process cgroup uid 10116 pid 5015 in 42ms
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6745): mapper 4.x is not supported
-D/HostConnection( 6745): createUnique: call
-D/HostConnection( 6745): HostConnection::get() New Host Connection established 0x7d7d4da909d0, tid 6745
-D/HostConnection( 6745): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/servicemanager(  162): Notifying apexservice they have clients: 1
+W/ActivityManager(  492): Invalid packageName: com.inthesea.passaura
+D/EventSequenceValidator(  492): inc AccIntentStartedEvents to 2
+I/ActivityTaskManager(  492): START u0 {flg=0x10000000 cmp=com.inthesea.passaura/.MainActivity} from uid 2000
+D/EventSequenceValidator(  492): dec AccIntentStartedEvents to 1
+I/cmd     ( 6541): oneway function results will be dropped but finished with status OK and parcel size 4
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6547): mapper 4.x is not supported
+D/HostConnection( 6547): createUnique: call
+D/HostConnection( 6547): HostConnection::get() New Host Connection established 0x7a2485c52690, tid 6547
+I/Vision  ( 1321): Requesting optional module download of ocr.
+I/Vision  ( 1321): Checking for download completion for 221162 -- ocr
+D/HostConnection( 6547): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6553): mapper 4.x is not supported
+D/HostConnection( 6553): createUnique: call
+D/HostConnection( 6553): HostConnection::get() New Host Connection established 0x79bc3b957d90, tid 6553
+D/HostConnection( 6553): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6557): mapper 4.x is not supported
+D/HostConnection( 6557): createUnique: call
+D/HostConnection( 6557): HostConnection::get() New Host Connection established 0x74c10a026590, tid 6557
+D/HostConnection( 6557): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/servicemanager(  161): Notifying apexservice they have clients: 1
 I/AidlLazyServiceRegistrar(    0): Process has 1 (of 1 available) client(s) in use after notification android.apex.IApexService has clients: 1
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6749): mapper 4.x is not supported
-D/HostConnection( 6749): createUnique: call
-D/HostConnection( 6749): HostConnection::get() New Host Connection established 0x7799c5ffc050, tid 6749
-D/HostConnection( 6749): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/Vision  ( 1357): Requesting optional module download of ocr.
-I/Vision  ( 1357): Checking for download completion for 207551 -- ocr
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6754): mapper 4.x is not supported
-D/HostConnection( 6754): createUnique: call
-D/HostConnection( 6754): HostConnection::get() New Host Connection established 0x74a070d560d0, tid 6754
-D/HostConnection( 6754): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6759): mapper 4.x is not supported
-D/HostConnection( 6759): createUnique: call
-D/HostConnection( 6759): HostConnection::get() New Host Connection established 0x744f4f43b510, tid 6759
-D/HostConnection( 6759): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6763): mapper 4.x is not supported
-D/HostConnection( 6763): createUnique: call
-D/HostConnection( 6763): HostConnection::get() New Host Connection established 0x7a31030a4f90, tid 6763
-D/HostConnection( 6763): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6767): mapper 4.x is not supported
-D/HostConnection( 6767): createUnique: call
-D/HostConnection( 6767): HostConnection::get() New Host Connection established 0x7a588b079490, tid 6767
-D/HostConnection( 6767): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6771): mapper 4.x is not supported
-D/HostConnection( 6771): createUnique: call
-D/HostConnection( 6771): HostConnection::get() New Host Connection established 0x721c87588d50, tid 6771
-D/HostConnection( 6771): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6775): mapper 4.x is not supported
-D/HostConnection( 6775): createUnique: call
-D/HostConnection( 6775): HostConnection::get() New Host Connection established 0x747108cdf210, tid 6775
-D/HostConnection( 6775): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-D/AndroidRuntime( 6777): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-E/libc    ( 6777): Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
-E/libc    ( 6777): Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
-I/AndroidRuntime( 6777): Using default boot image
-E/libc    ( 6777): Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
-I/AndroidRuntime( 6777): Leaving lock profiling enabled
-E/libc    ( 6777): Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
-I/app_process( 6777): Core platform API reporting enabled, enforcing=false
-W/app_process( 6777): type=1400 audit(0.0:167): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8217 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-I/chatty  ( 6777): uid=2000(shell) app_process identical 2 lines
-W/app_process( 6777): type=1400 audit(0.0:170): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8217 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-D/app_process( 6777): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
-D/app_process( 6777): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
-W/app_process( 6777): Unexpected CPU variant for X86 using defaults: x86_64
-I/app_process( 6777): The ClassLoaderContext is a special shared library.
-I/app_process( 6777): The ClassLoaderContext is a special shared library.
-W/app_process( 6777): JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
-D/AndroidRuntime( 6777): Calling main entry com.android.commands.uiautomator.Launcher
-V/UiAutomation( 6777): Init UiAutomation@c222240[id=16, flags=0]
-I/AccessibilityNodeInfoDumper( 6777): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fbec; boundsInParent: Rect(0, 0 - 0, 42); boundsInScreen: Rect(540, 2062 - 540, 2104); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
-I/AccessibilityNodeInfoDumper( 6777): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ffad; boundsInParent: Rect(0, 0 - 206, 171); boundsInScreen: Rect(822, 2077 - 1028, 2248); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
-W/AccessibilityNodeInfoDumper( 6777): Fetch time: 3ms
-W/WindowManager(  495): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@433810d
-V/UiAutomation( 6777): Init UiAutomation@c222240[id=-1, flags=0]
-D/AndroidRuntime( 6777): Shutting down VM
-I/ActivityManager(  495): Killing 5639:com.google.android.apps.restore/u0a121 (adj 985): empty #17
-I/Zygote  (  286): Process 5639 exited due to signal 9 (Killed)
-I/Vision  ( 1357): Requesting optional module download of ocr.
-I/Vision  ( 1357): Checking for download completion for 217561 -- ocr
-I/libprocessgroup(  495): Successfully killed process cgroup uid 10121 pid 5639 in 44ms
-I/hwservicemanager(  163): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-I/Gralloc4( 6797): mapper 4.x is not supported
-D/HostConnection( 6797): createUnique: call
-D/HostConnection( 6797): HostConnection::get() New Host Connection established 0x7a7e16ac8010, tid 6797
-D/HostConnection( 6797): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-D/logd    (    0): logdr: UID=2000 GID=2000 PID=6799 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6561): mapper 4.x is not supported
+D/HostConnection( 6561): createUnique: call
+D/HostConnection( 6561): HostConnection::get() New Host Connection established 0x75b6f6e50390, tid 6561
+D/HostConnection( 6561): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6565): mapper 4.x is not supported
+D/HostConnection( 6565): createUnique: call
+D/HostConnection( 6565): HostConnection::get() New Host Connection established 0x777e272e1590, tid 6565
+D/HostConnection( 6565): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6569): mapper 4.x is not supported
+D/HostConnection( 6569): createUnique: call
+D/HostConnection( 6569): HostConnection::get() New Host Connection established 0x791033faa310, tid 6569
+D/HostConnection( 6569): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6573): mapper 4.x is not supported
+D/HostConnection( 6573): createUnique: call
+D/HostConnection( 6573): HostConnection::get() New Host Connection established 0x7aa8292e15d0, tid 6573
+D/HostConnection( 6573): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6577): mapper 4.x is not supported
+D/HostConnection( 6577): createUnique: call
+D/HostConnection( 6577): HostConnection::get() New Host Connection established 0x71b06d249190, tid 6577
+D/HostConnection( 6577): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/Vision  ( 1321): Requesting optional module download of ocr.
+I/Vision  ( 1321): Checking for download completion for 231166 -- ocr
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6583): mapper 4.x is not supported
+D/HostConnection( 6583): createUnique: call
+D/HostConnection( 6583): HostConnection::get() New Host Connection established 0x78cb033a6d90, tid 6583
+D/HostConnection( 6583): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/Dialer  ( 1443): OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+I/Dialer  ( 1443): RetryPolicy - discarding deferred status: configuration_state=4
+I/Dialer  ( 1443): VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+I/Dialer  ( 1443): VvmTaskReceiver - task received
+I/Dialer  ( 1443): VvmTaskReceiver - TaskExecutor already running
+I/Dialer  ( 1443): Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+I/Dialer  ( 1443): RetryPolicy - retry #3 for com.android.voicemail.impl.ActivationTask@b997544 queued, executing in 5000
+I/Dialer  ( 1443): VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@b997544 added
+I/Dialer  ( 1443): VvmTaskExecutor - minimal wait time:5000
+I/Dialer  ( 1443): VvmTaskExecutor - sleep for 5000 millis
+D/AndroidRuntime( 6585): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+W/app_process( 6585): type=1400 audit(0.0:171): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=519 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+E/libc    ( 6585): Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+E/libc    ( 6585): Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+I/AndroidRuntime( 6585): Using default boot image
+E/libc    ( 6585): Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+I/AndroidRuntime( 6585): Leaving lock profiling enabled
+E/libc    ( 6585): Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+I/app_process( 6585): Core platform API reporting enabled, enforcing=false
+W/app_process( 6585): type=1400 audit(0.0:172): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=519 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+I/chatty  ( 6585): uid=2000(shell) app_process identical 1 line
+W/app_process( 6585): type=1400 audit(0.0:174): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=519 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+D/app_process( 6585): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+D/app_process( 6585): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+W/app_process( 6585): Unexpected CPU variant for X86 using defaults: x86_64
+I/app_process( 6585): The ClassLoaderContext is a special shared library.
+I/app_process( 6585): The ClassLoaderContext is a special shared library.
+W/app_process( 6585): JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+D/AndroidRuntime( 6585): Calling main entry com.android.commands.uiautomator.Launcher
+V/UiAutomation( 6585): Init UiAutomation@fa8fcac[id=18, flags=0]
+I/AccessibilityNodeInfoDumper( 6585): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2609e; boundsInParent: Rect(0, 0 - 0, 42); boundsInScreen: Rect(540, 2062 - 540, 2104); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+I/AccessibilityNodeInfoDumper( 6585): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2645f; boundsInParent: Rect(0, 0 - 206, 171); boundsInScreen: Rect(822, 2077 - 1028, 2248); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+W/AccessibilityNodeInfoDumper( 6585): Fetch time: 2ms
+W/WindowManager(  492): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@24e12a
+V/UiAutomation( 6585): Init UiAutomation@fa8fcac[id=-1, flags=0]
+D/AndroidRuntime( 6585): Shutting down VM
+I/hwservicemanager(  162): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+I/Gralloc4( 6603): mapper 4.x is not supported
+D/HostConnection( 6603): createUnique: call
+D/HostConnection( 6603): HostConnection::get() New Host Connection established 0x73f5bd66bd50, tid 6603
+D/HostConnection( 6603): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 

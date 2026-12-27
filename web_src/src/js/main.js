@@ -2466,14 +2466,21 @@ class PassAuraApp {
 
     async clearAllData() {
         if (this.decoyBlocks('clearAll')) return;
-        if (confirm(t('confirmClearAllWarning'))) {
-            const confirmText = prompt(t('typeDeleteConfirm'));
-            if (this._typedConfirmationOk(confirmText, [t('deleteConfirmWord'), 'DELETE', 'delete', 'حذف'])) {
-                await DBManager.clearDatabase();
-                this.showToast('🗑️', t('allDataDestroyed'));
-                setTimeout(() => window.location.reload(), 1500);
-            }
+        if (!confirm(t('confirmClearAllWarning'))) return;
+        const confirmText = prompt(t('typeDeleteConfirm'));
+        if (!this._typedConfirmationOk(confirmText, [t('deleteConfirmWord'), 'DELETE', 'delete', 'حذف'])) return;
+        try {
+            // A wipe, not an empty write. clearDatabase() wrote an empty vault through the normal writer,
+            // which keeps the native Autofill list (every username and password the Autofill service
+            // reads) and leaves the previous vault as .bak.
+            await DBManager.eraseEverything();
+        } catch (err) {
+            console.error('[clearAllData FAILED]', err && err.message);
+            this.showToast('❌', t('clearAllFailed'));
+            return;
         }
+        this.showToast('🗑️', t('allDataDestroyed'));
+        setTimeout(() => window.location.reload(), 1500);
     }
 
     async setupPanicMode() {

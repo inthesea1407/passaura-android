@@ -73,6 +73,30 @@ tapfirst() {
 has() { [ -n "$(findtap "$1")" ]; }
 textype() { T adb shell input text "$1"; }   # only ASCII-safe strings
 
+# Push the results from inside the run. The emulator action's cleanup sometimes hangs,
+# and then the workflow's own publish step never starts and the files are lost.
+publish() {
+  say "===== PUBLISH ====="
+  case "${GITHUB_WORKFLOW:-}" in
+    *33*) TARGET=assets/capture-emulator-33 ;;
+    *)    TARGET="${GITHUB_REF_NAME:-assets/capture-emulator}" ;;
+  esac
+  say "publishing to $TARGET"
+  mkdir -p capture
+  cp -a out/* capture/ 2>/dev/null || true
+  git config user.name "github-actions[bot]"
+  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+  git add -f capture >/dev/null 2>&1 || true
+  git commit -m "capture: emulator run ${GITHUB_RUN_ID:-local}" >/dev/null 2>&1 || say "nothing to commit"
+  for i in 1 2 3; do
+    if git push origin HEAD:"$TARGET" >>"$LOG" 2>&1; then say "pushed to $TARGET"; return 0; fi
+    say "push attempt $i failed; rebasing onto $TARGET"
+    git pull --rebase origin "$TARGET" >>"$LOG" 2>&1 || true
+    sleep 5
+  done
+  say "publish failed"
+}
+
 dismiss_chrome() {
   for i in 1 2 3 4 5 6 7; do
     dump "chrome-step-$i"
@@ -95,54 +119,63 @@ sleep 2
 
 ########## PART A : the install dialogs ##########
 say "===== PART A ====="
-say "a real user's path: Chrome downloads the APK, then Android installs it"
-T adb shell am start -a android.intent.action.VIEW -d "https://passaura.vercel.app/download" -p com.android.chrome
-sleep 12
-dismiss_chrome
+# v7: the APK arrives by adb push (Chrome on this image never finishes the download),
+# then the Files/Downloads app opens it. Files has no install permission, so Android
+# shows the "not allowed to install unknown apps" dialog - the one the user will see.
+T adb push /tmp/apk/PassAura-3.12.5.apk /sdcard/Download/
+T adb shell chmod 0644 /sdcard/Download/PassAura-3.12.5.apk
+T adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/PassAura-3.12.5.apk >/dev/null 2>&1
+T adb shell content call --uri content://media/external/file --method scan_file --arg /sdcard/Download/PassAura-3.12.5.apk >> "$LOG" 2>&1
 sleep 2
-dump a01-chrome
-
-say "type the APK url into the omnibox: page elements have no usable bounds in this Chrome"
-tapfirst urlbar "com.android.chrome:id/url_bar" "Search or type URL" "Search or type web address" "passaura.vercel.app" || true
-sleep 3
-T adb shell input keyevent KEYCODE_MOVE_END
-T adb shell input text "https://github.com/inthesea1407/passaura-android/releases/download/v3.12.5/PassAura-3.12.5.apk"
-sleep 2
-dump a02-url-typed
-T adb shell input keyevent KEYCODE_ENTER
-sleep 18
-dump a03-apk-url
-tapfirst keep "Download anyway" "Keep" "تنزيل على أى حال" "تنزيل" || true
-sleep 20
-dump a04-after-keep
 say "downloads dir: $(T adb shell ls -l /sdcard/Download/ | tr -d '\r')"
 
-say "open the download notification"
-T adb shell cmd statusbar expand-notifications
-sleep 3
-dump a05-notifications
-tapfirst notif "PassAura-3.12.5.apk" "Download complete" "تم التنزيل" "Downloading" || true
-sleep 8
-dump a06-install-blocked
-T adb shell cmd statusbar collapse
-sleep 1
-
-say "the unknown-sources dialog, then allow this source"
-dump a07-before-allow
-tapfirst allow "SETTINGS" "Settings" "الإعدادات" || true
+say "a1: Downloads app, then tap the APK"
+T adb shell am start -a android.intent.action.VIEW_DOWNLOADS
 sleep 4
-dump a08-unknown-apps-settings
+tapfirst lv "List view" "sub_menu_list" || true
+sleep 2
+dump a1-downloads
+tapfirst apk "PassAura-3.12.5.apk" "PassAura" || true
+sleep 7
+dump a2-after-tap
+
+if has "unknown apps" || has "not allowed"; then
+  say "a2: the block dialog is up"
+else
+  say "a2: no block dialog - going straight to the installer activity"
+  T adb shell am start -n com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity -a android.intent.action.VIEW -d file:///sdcard/Download/PassAura-3.12.5.apk -t application/vnd.android.package-archive
+  sleep 7; dump a2b-direct-installer
+fi
+
+say "a3: SETTINGS on the block dialog -> the Allow from this source screen"
+tapfirst allow "SETTINGS" "Settings" "الإعدادات" || true
+sleep 5
+dump a3-unknown-apps-settings
+if has "allow_from_source" || has "Allow from this source"; then
+  say "a3: the toggle screen is up"
+else
+  say "a3: opening the toggle screen directly"
+  T adb shell am start -a android.settings.MANAGE_UNKNOWN_APP_SOURCES -d package:com.google.android.documentsui
+  sleep 5; dump a3b-unknown-apps-direct
+fi
 tapfirst toggle "switch_widget" "allow_from_source" "Allow from this source" || true
 sleep 3
-dump a09-after-toggle
+dump a4-after-toggle
+
+say "a5: back to Downloads, tap the APK again - now the installer screen"
 T adb shell input keyevent KEYCODE_BACK
-sleep 5
-dump a10-installer-prompt
+sleep 3
+T adb shell am start -a android.intent.action.VIEW_DOWNLOADS
+sleep 4
+tapfirst apk2 "PassAura-3.12.5.apk" "PassAura" || true
+sleep 7
+dump a5-installer
+say "a6: INSTALL"
 tapfirst install "INSTALL" "Install" "Install anyway" "تثبيت" || true
+sleep 12
+dump a6-after-install
 sleep 8
-dump a11-after-install
-sleep 8
-dump a12-final
+dump a7-final
 say "passaura after part A: $(T adb shell pm list packages | grep -i passaura)"
 
 ########## PART B : the autofill recording ##########
@@ -166,10 +199,32 @@ if [ "${sdknum:-0}" -lt 33 ]; then
   T adb logcat -d -v brief > out/logcat.txt 2>/dev/null
   say "logcat hits:"
   grep -iE 'randomUUID|CONSOLE|IndexedDB|chromium|fatal' out/logcat.txt 2>/dev/null | tail -25 >> "$LOG"
+
+  # C2: the app's own web code in this image's Chrome 83. The app windows are
+  # FLAG_SECURE (screencap comes back black), Chrome is not, so this is how the
+  # error can actually be photographed. Same code, same engine version.
+  say "===== PART C2: the same app code in Chrome 83 (screenshot-able) ====="
+  (cd web_src && nohup python3 -m http.server 8099 >/dev/null 2>&1 &)
+  sleep 2
+  say "web build: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/index.html)"
+  T adb reverse tcp:8099 tcp:8099
+  T adb shell am force-stop com.android.chrome
+  sleep 2
+  T adb shell am start -a android.intent.action.VIEW -d "http://localhost:8099/index.html" -p com.android.chrome
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 2
+    T adb exec-out screencap -p > "out/w$i.png" 2>/dev/null
+    T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    T adb pull /sdcard/ui.xml "out/w$i.xml" >/dev/null 2>&1
+  done
+  say "web shots: $(ls -l out/w*.png | awk '{print $5, $9}' | tr '\n' ' ')"
+  say "web dumps: $(ls -l out/w*.xml | awk '{print $5, $9}' | tr '\n' ' ')"
+  say "toast text seen: $(grep -o 'تعذر الوصول[^"]*' out/w*.xml 2>/dev/null | head -2 | tr '\n' ' ')"
 fi
 
 if [ "${sdknum:-0}" -lt 33 ]; then
   say "SKIP PART B: this image's WebView is too old for the app (crypto.randomUUID), needs API 33+"
+  publish
   say "done"
   exit 0
 fi
@@ -235,61 +290,70 @@ dump b01-app-launch
 tapfirst edition "مجاني" "Free" "بريميوم" "Premium" || true
 sleep 4
 dump b01b-after-edition
-tapfirst master "أدخل كلمة المرور الرئيسية" "كلمة المرور الرئيسية" "masterPasswordInput" || true
-textype "Demo12345abc"
+tapfirst master "masterPasswordInput" || true
 sleep 1
-tapfirst confirm "أعد إدخال كلمة المرور" "تأكيد كلمة المرور" "confirmPasswordInput" || true
-textype "Demo12345abc"
+textype "DemoPass2026Strong"
 sleep 1
-dump b02-credentials-typed
+dump b02a-typed-master
+tapfirst confirm "confirmPasswordInput" || true
+sleep 1
+textype "DemoPass2026Strong"
+sleep 1
 T adb shell input keyevent KEYCODE_BACK
 sleep 1
-tapfirst create "إنشاء" "فتح الخزنة" "دخول" "authSubmitBtn" || true
+dump b02b-typed-both
+say "scroll down to reach the create button"
+for i in 1 2; do T adb shell input swipe 540 1700 540 700 250; sleep 1; done
+sleep 1
+tapfirst create "authSubmitBtn" "إنشاء وتشفير" "إنشاء" || true
 sleep 20
 dump b03-after-create
 tapfirst later "لاحقًا" "Later" || true
 sleep 3
 dump b04-home
 
-say "add one login"
+say "add one login for a real domain"
 tapfirst addlogin "حساب جديد" "homeAddLoginBtn" "Login" || true
 sleep 4
 dump b05-modal
 tapfirst namefield "Facebook / Gmail / GitHub" "platformName" || true
-textype "GitHub"
+textype "SauceDemo"
 tapfirst emailfield "accountEmail" "البريد الإلكتروني" || true
-textype "demo@example.com"
+textype "standard_user"
 tapfirst passfield "accountPassword" "كلمة المرور" || true
-textype "DemoPass2026"
+textype "secret_sauce"
 tapfirst urlfield "https://example.com" "accountUrl" || true
-textype "http://10.0.2.2:8000/login.html"
+textype "https://www.saucedemo.com"
 sleep 1
 dump b06-modal-filled
 T adb shell input keyevent KEYCODE_BACK
 sleep 1
 tapfirst save "حفظ" "إضافة" "Save" || true
-sleep 4
+sleep 5
 dump b07-saved
 
-say "open the login page in Chrome"
-T adb shell am start -a android.intent.action.VIEW -d "http://10.0.2.2:8000/login.html" -p com.android.chrome
-sleep 14
+say "open saucedemo.com in Chrome"
+T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome
+sleep 18
 dump b08-chrome-login
 tapfirst chrome2 "Accept & continue" "No thanks" "Got it" "Next" "No, thanks" || true
 sleep 3
 dump b09-chrome-ready
+say "autofill_service=$(T adb shell settings get secure autofill_service | tr -d '\r')"
 
-say "record 20s while autofill fills the password"
-(T adb shell screenrecord --time-limit 20 --bit-rate 8000000 /sdcard/autofill.mp4 >/dev/null 2>&1 &)
+say "record 30s while autofill fills the password"
+(T adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4 >/dev/null 2>&1 &)
 sleep 3
-tapfirst userfield "name@example.com" "البريد الإلكتروني" "username" || true
-sleep 3
+tapfirst userfield "Username" "user-name" "البريد الإلكتروني" || true
+sleep 4
 dump b10-autofill-popup
-tapfirst pick "PassAura" "GitHub" || true
+tapfirst pick "PassAura" "SauceDemo" || true
 sleep 4
 dump b11-after-pick
-sleep 12
+sleep 10
 T adb pull /sdcard/autofill.mp4 out/autofill.mp4
 say "video: $(ls -l out/autofill.mp4 2>/dev/null)"
+
+publish
 
 say "done"

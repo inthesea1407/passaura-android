@@ -49,6 +49,8 @@ for n in root.iter('node'):
     blob = ' '.join([(n.get('text') or ''), (n.get('content-desc') or ''), (n.get('resource-id') or '')]).lower()
     if want in blob:
         m = [int(v) for v in re.findall(r'-?\d+', n.get('bounds', '[0,0][0,0]'))]
+        if (m[2] - m[0]) <= 1 or (m[3] - m[1]) <= 1:
+            continue          # laid out off-screen; scroll and look again
         print((m[0] + m[2]) // 2, (m[1] + m[3]) // 2)
         break
 PY
@@ -100,12 +102,16 @@ dismiss_chrome
 T adb shell am start -a android.intent.action.VIEW -d "https://passaura.vercel.app/download" -p com.android.chrome
 sleep 8
 dump a01-download-page
+say "scroll down to the download button"
+for i in 1 2 3; do T adb shell input swipe 540 1700 540 600 250; sleep 1; done
+sleep 2
+dump a02-after-scroll
 tapfirst apk-link "تحميل APK" "PassAura-3.12.5.apk" ".apk" "تحميل PassAura" "Download" || true
 sleep 6
-dump a02-download-warning
+dump a03-download-warning
 tapfirst keep "Download anyway" "Keep" "تنزيل على أى حال" "تنزيل" || true
 sleep 20
-dump a03-downloaded
+dump a04-downloaded
 
 say "open the download notification"
 T adb shell cmd statusbar expand-notifications
@@ -137,6 +143,13 @@ say "passaura after part A: $(T adb shell pm list packages | grep -i passaura)"
 
 ########## PART B : the autofill recording ##########
 say "===== PART B ====="
+say "webview: $(T adb shell dumpsys package com.google.android.webview 2>/dev/null | grep -m1 versionName | tr -d '\r')"
+say "chrome:  $(T adb shell dumpsys package com.android.chrome 2>/dev/null | grep -m1 versionName | tr -d '\r')"
+if [ "$(T adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 33 ]; then
+  say "SKIP PART B: this image's WebView is too old for the app (crypto.randomUUID), needs API 33+"
+  say "done"
+  exit 0
+fi
 T adb install -r -g /tmp/apk/PassAura-3.12.5.apk
 say "installed: $(T adb shell pm list packages | grep -i passaura)"
 T adb root
@@ -196,6 +209,9 @@ say "launch PassAura and create the vault"
 T adb shell am start -n com.inthesea.passaura/.MainActivity
 sleep 12
 dump b01-app-launch
+tapfirst edition "مجاني" "Free" "بريميوم" "Premium" || true
+sleep 4
+dump b01b-after-edition
 tapfirst master "أدخل كلمة المرور الرئيسية" "كلمة المرور الرئيسية" "masterPasswordInput" || true
 textype "Demo12345abc"
 sleep 1

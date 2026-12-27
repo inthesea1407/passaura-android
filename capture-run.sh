@@ -95,57 +95,54 @@ sleep 2
 
 ########## PART A : the install dialogs ##########
 say "===== PART A ====="
-say "a real user's path: download from the site in Chrome, then install"
+say "a real user's path: Chrome downloads the APK, then Android installs it"
 T adb shell am start -a android.intent.action.VIEW -d "https://passaura.vercel.app/download" -p com.android.chrome
 sleep 12
 dismiss_chrome
-T adb shell am start -a android.intent.action.VIEW -d "https://passaura.vercel.app/download" -p com.android.chrome
-sleep 8
-dump a01-download-page
-say "scroll down to the download button"
-for i in 1 2 3; do T adb shell input swipe 540 1700 540 600 250; sleep 1; done
 sleep 2
-dump a02-after-scroll
-tapfirst apk-link "تحميل APK" "تحميل PassAura" ".apk" "Download" || true
-sleep 6
-dump a03-download-warning
-say "go straight at the APK url in Chrome: same download, no hunting for the button"
-T adb shell am start -a android.intent.action.VIEW -d "https://github.com/inthesea1407/passaura-android/releases/download/v3.12.5/PassAura-3.12.5.apk" -p com.android.chrome
-sleep 10
-dump a03b-direct-apk
-tapfirst keep2 "Download anyway" "Keep" "تنزيل على أى حال" "تنزيل" || true
-sleep 25
-dump a03c-after-direct
+dump a01-chrome
+
+say "type the APK url into the omnibox: page elements have no usable bounds in this Chrome"
+tapfirst urlbar "com.android.chrome:id/url_bar" "Search or type URL" "Search or type web address" "passaura.vercel.app" || true
+sleep 3
+T adb shell input keyevent KEYCODE_MOVE_END
+T adb shell input text "https://github.com/inthesea1407/passaura-android/releases/download/v3.12.5/PassAura-3.12.5.apk"
+sleep 2
+dump a02-url-typed
+T adb shell input keyevent KEYCODE_ENTER
+sleep 18
+dump a03-apk-url
 tapfirst keep "Download anyway" "Keep" "تنزيل على أى حال" "تنزيل" || true
 sleep 20
-dump a04-downloaded
+dump a04-after-keep
+say "downloads dir: $(T adb shell ls -l /sdcard/Download/ | tr -d '\r')"
 
 say "open the download notification"
 T adb shell cmd statusbar expand-notifications
 sleep 3
-dump a04-notifications
-tapfirst notif "PassAura-3.12.5.apk" "Download complete" "تم التنزيل" || true
+dump a05-notifications
+tapfirst notif "PassAura-3.12.5.apk" "Download complete" "تم التنزيل" "Downloading" || true
 sleep 8
-dump a05-install-blocked
+dump a06-install-blocked
 T adb shell cmd statusbar collapse
 sleep 1
 
 say "the unknown-sources dialog, then allow this source"
-dump a06-before-allow
+dump a07-before-allow
 tapfirst allow "SETTINGS" "Settings" "الإعدادات" || true
 sleep 4
-dump a07-unknown-apps-settings
+dump a08-unknown-apps-settings
 tapfirst toggle "switch_widget" "allow_from_source" "Allow from this source" || true
 sleep 3
-dump a08-after-toggle
+dump a09-after-toggle
 T adb shell input keyevent KEYCODE_BACK
 sleep 5
-dump a09-installer-prompt
+dump a10-installer-prompt
 tapfirst install "INSTALL" "Install" "Install anyway" "تثبيت" || true
 sleep 8
-dump a10-after-install
+dump a11-after-install
 sleep 8
-dump a11-final
+dump a12-final
 say "passaura after part A: $(T adb shell pm list packages | grep -i passaura)"
 
 ########## PART B : the autofill recording ##########

@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# PassAura 3.12.5 - capture the real Android dialogs shown when installing the APK
-# from outside Google Play. Runs on an Android emulator (GitHub runner, KVM).
-# Everything it sees goes to out/ (screenshots, uiautomator dumps, run.log).
+# PassAura 3.12.5 - two captures on a real Android emulator (GitHub runner, KVM):
+#   A) the dialogs Android shows when installing the APK from outside Google Play
+#   B) a screen recording of PassAura filling a password with autofill
+# Everything it sees goes to out/ (screenshots, uiautomator dumps, run.log, mp4).
 set +e
 
 mkdir -p out
 LOG=out/run.log
 : > "$LOG"
 say() { echo "[$(date -u +%H:%M:%S)] $*" >> "$LOG"; echo "[$(date -u +%H:%M:%S)] $*"; }
-T() { timeout 25 "$@" || say "TIMEOUT/FAIL: $*"; }
+T() { timeout 30 "$@" || say "TIMEOUT/FAIL: $*"; }
 
-dump() { # $1 = label
+dump() {
   T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   T adb pull /sdcard/ui.xml "out/$1.xml" >/dev/null 2>&1
   cp -f "out/$1.xml" out/ui-last.xml 2>/dev/null
@@ -67,73 +68,189 @@ tapfirst() {
   return 1
 }
 
-say "sdk=$(T adb shell getprop ro.build.version.sdk | tr -d '\r') model=$(T adb shell getprop ro.product.model | tr -d '\r') size=$(T adb shell wm size | tr -d '\r')"
-T adb shell pm list packages 2>/dev/null | grep -iE 'chrome|vending|documentsui|packageinstaller|gms' | sort >> "$LOG"
+has() { [ -n "$(findtap "$1")" ]; }
+textype() { T adb shell input text "$1"; }   # only ASCII-safe strings
 
+dismiss_chrome() {
+  for i in 1 2 3 4 5 6 7; do
+    dump "chrome-step-$i"
+    if tapfirst chrome "Accept & continue" "No thanks" "No, thanks" "Got it" "Next" "Skip" "Not now" "Use without an account"; then
+      sleep 3
+    else
+      say "chrome onboarding finished at step $i"
+      return 0
+    fi
+  done
+  return 0
+}
+
+
+say "sdk=$(T adb shell getprop ro.build.version.sdk | tr -d '\r') model=$(T adb shell getprop ro.product.model | tr -d '\r') size=$(T adb shell wm size | tr -d '\r')"
+T adb shell pm list packages 2>/dev/null | grep -iE 'chrome|vending|documentsui|packageinstaller' | sort >> "$LOG"
 T adb shell input keyevent KEYCODE_WAKEUP
 T adb shell wm dismiss-keyguard
 sleep 2
 
-say "push the APK into Downloads and ask the media scanner about it"
-T adb push /tmp/apk/PassAura-3.12.5.apk /sdcard/Download/
-T adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/PassAura-3.12.5.apk >> "$LOG" 2>&1
-sleep 3
-T adb shell content query --uri content://media/external/file --projection _display_name:mime_type >> "$LOG" 2>&1
-
-say "path 1: open Downloads and tap the APK"
-T adb shell am start -a android.intent.action.VIEW_DOWNLOADS
-sleep 4
-dump 01-downloads
-tapfirst downloads "PassAura-3.12.5.apk" "PassAura"
-sleep 5
-dump 02-after-tap-apk
-say "focused window: $(T adb shell dumpsys window 2>/dev/null | grep -m2 mCurrentFocus | tr -d '\r')"
-
-say "path 2: fire the package-archive intent straight at the file"
-T adb shell am start -a android.intent.action.VIEW -d "file:///sdcard/Download/PassAura-3.12.5.apk" -t "application/vnd.android.package-archive"
-sleep 5
-dump 03-file-intent
-say "focused window: $(T adb shell dumpsys window 2>/dev/null | grep -m2 mCurrentFocus | tr -d '\r')"
-
-say "path 3: download it in Chrome from the site, like a real user"
+########## PART A : the install dialogs ##########
+say "===== PART A ====="
+say "a real user's path: download from the site in Chrome, then install"
 T adb shell am start -a android.intent.action.VIEW -d "https://passaura.vercel.app/download" -p com.android.chrome
-sleep 15
-dump 04-chrome-first-run
-tapfirst chrome "Accept & continue" "No thanks" "Use without an account" "Got it" "Next" "Turn on sync" "No, thanks" || true
-sleep 4
-dump 05-chrome-page
-tapfirst apk-link "PassAura-3.12.5.apk" "تحميل" "Download" ".apk" || true
+sleep 12
+dismiss_chrome
+T adb shell am start -a android.intent.action.VIEW -d "https://passaura.vercel.app/download" -p com.android.chrome
 sleep 8
-dump 06-after-download-tap
+dump a01-download-page
+tapfirst apk-link "تحميل APK" "PassAura-3.12.5.apk" ".apk" "تحميل PassAura" "Download" || true
+sleep 6
+dump a02-download-warning
 tapfirst keep "Download anyway" "Keep" "تنزيل على أى حال" "تنزيل" || true
-sleep 10
-dump 07-after-keep
+sleep 20
+dump a03-downloaded
 
-say "open the notification shade and tap the finished download"
+say "open the download notification"
 T adb shell cmd statusbar expand-notifications
 sleep 3
-dump 08-notifications
+dump a04-notifications
 tapfirst notif "PassAura-3.12.5.apk" "Download complete" "تم التنزيل" || true
-sleep 6
-dump 09-after-notification
+sleep 8
+dump a05-install-blocked
 T adb shell cmd statusbar collapse
 sleep 1
 
-say "the unknown-sources dialog, if it is up"
+say "the unknown-sources dialog, then allow this source"
+dump a06-before-allow
 tapfirst allow "SETTINGS" "Settings" "الإعدادات" || true
 sleep 4
-dump 10-unknown-apps-settings
+dump a07-unknown-apps-settings
 tapfirst toggle "switch_widget" "allow_from_source" "Allow from this source" || true
 sleep 3
-dump 11-after-toggle
+dump a08-after-toggle
 T adb shell input keyevent KEYCODE_BACK
-sleep 4
-dump 12-back-to-installer
+sleep 5
+dump a09-installer-prompt
 tapfirst install "INSTALL" "Install" "Install anyway" "تثبيت" || true
 sleep 8
-dump 13-after-install
-sleep 6
-dump 14-final
+dump a10-after-install
+sleep 8
+dump a11-final
+say "passaura after part A: $(T adb shell pm list packages | grep -i passaura)"
 
-say "passaura: $(T adb shell pm list packages 2>/dev/null | grep -i passaura)"
+########## PART B : the autofill recording ##########
+say "===== PART B ====="
+T adb install -r -g /tmp/apk/PassAura-3.12.5.apk
+say "installed: $(T adb shell pm list packages | grep -i passaura)"
+T adb root
+sleep 5
+T adb wait-for-device
+sleep 3
+
+say "enable PassAura as the autofill service"
+T adb shell settings put secure autofill_service com.inthesea.passaura/.autofill.PassAuraAutofillService
+say "autofill_service=$(T adb shell settings get secure autofill_service | tr -d '\r')"
+
+# Demo device only: the fingerprint-before-fill setting is turned OFF so the recording
+# shows the fill itself instead of a black FLAG_SECURE unlock screen.
+T adb shell am force-stop com.inthesea.passaura
+T adb shell "mkdir -p /data/data/com.inthesea.passaura/shared_prefs"
+T adb shell "printf '%s' '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"require_auth\" value=\"false\" /></map>' > /data/data/com.inthesea.passaura/shared_prefs/pa_autofill.xml"
+uid=$(T adb shell stat -c %u /data/data/com.inthesea.passaura | tr -d '\r')
+T adb shell "chown -R ${uid}:${uid} /data/data/com.inthesea.passaura/shared_prefs"
+T adb shell "restorecon -R /data/data/com.inthesea.passaura/shared_prefs"
+say "pref now: $(T adb shell cat /data/data/com.inthesea.passaura/shared_prefs/pa_autofill.xml | tr -d '\r')"
+
+mkdir -p /tmp/site
+cat > /tmp/site/login.html <<'HTML'
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل الدخول</title>
+<style>
+body{margin:0;font-family:system-ui,Roboto,sans-serif;background:#f2f5fb;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.card{background:#fff;width:86%;max-width:420px;border-radius:22px;padding:34px 26px;box-shadow:0 12px 40px rgba(16,32,64,.12)}
+.logo{width:56px;height:56px;border-radius:16px;background:#0a66c2;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700}
+h1{font-size:22px;margin:0 0 6px;text-align:center;color:#12203c}
+p.sub{margin:0 0 22px;text-align:center;color:#68738a;font-size:14px}
+label{display:block;font-size:13px;color:#3c4761;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;padding:14px;border:1px solid #d5dbe8;border-radius:12px;font-size:15px;background:#fbfcfe}
+button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:#0a66c2;color:#fff;font-size:16px;font-weight:600}
+.foot{text-align:center;font-size:11px;color:#9aa3b6;margin-top:16px}
+</style></head><body>
+<div class="card">
+<div class="logo">M</div>
+<h1>تسجيل الدخول</h1>
+<p class="sub">أدخل بياناتك للمتابعة</p>
+<form onsubmit="return false">
+<label for="username">البريد الإلكتروني</label>
+<input id="username" name="username" type="text" autocomplete="username" placeholder="name@example.com">
+<label for="password">كلمة المرور</label>
+<input id="password" name="password" type="password" autocomplete="current-password" placeholder="********">
+<button type="submit">دخول</button>
+</form>
+<div class="foot">صفحة مثال للعرض فقط</div>
+</div></body></html>
+HTML
+(cd /tmp/site && nohup python3 -m http.server 8000 >/dev/null 2>&1 &)
+sleep 2
+say "local login page: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/login.html)"
+
+say "launch PassAura and create the vault"
+T adb shell am start -n com.inthesea.passaura/.MainActivity
+sleep 12
+dump b01-app-launch
+tapfirst master "أدخل كلمة المرور الرئيسية" "كلمة المرور الرئيسية" "masterPasswordInput" || true
+textype "Demo12345abc"
+sleep 1
+tapfirst confirm "أعد إدخال كلمة المرور" "تأكيد كلمة المرور" "confirmPasswordInput" || true
+textype "Demo12345abc"
+sleep 1
+dump b02-credentials-typed
+T adb shell input keyevent KEYCODE_BACK
+sleep 1
+tapfirst create "إنشاء" "فتح الخزنة" "دخول" "authSubmitBtn" || true
+sleep 20
+dump b03-after-create
+tapfirst later "لاحقًا" "Later" || true
+sleep 3
+dump b04-home
+
+say "add one login"
+tapfirst addlogin "حساب جديد" "homeAddLoginBtn" "Login" || true
+sleep 4
+dump b05-modal
+tapfirst namefield "Facebook / Gmail / GitHub" "platformName" || true
+textype "GitHub"
+tapfirst emailfield "accountEmail" "البريد الإلكتروني" || true
+textype "demo@example.com"
+tapfirst passfield "accountPassword" "كلمة المرور" || true
+textype "DemoPass2026"
+tapfirst urlfield "https://example.com" "accountUrl" || true
+textype "http://10.0.2.2:8000/login.html"
+sleep 1
+dump b06-modal-filled
+T adb shell input keyevent KEYCODE_BACK
+sleep 1
+tapfirst save "حفظ" "إضافة" "Save" || true
+sleep 4
+dump b07-saved
+
+say "open the login page in Chrome"
+T adb shell am start -a android.intent.action.VIEW -d "http://10.0.2.2:8000/login.html" -p com.android.chrome
+sleep 14
+dump b08-chrome-login
+tapfirst chrome2 "Accept & continue" "No thanks" "Got it" "Next" "No, thanks" || true
+sleep 3
+dump b09-chrome-ready
+
+say "record 20s while autofill fills the password"
+(T adb shell screenrecord --time-limit 20 --bit-rate 8000000 /sdcard/autofill.mp4 >/dev/null 2>&1 &)
+sleep 3
+tapfirst userfield "name@example.com" "البريد الإلكتروني" "username" || true
+sleep 3
+dump b10-autofill-popup
+tapfirst pick "PassAura" "GitHub" || true
+sleep 4
+dump b11-after-pick
+sleep 12
+T adb pull /sdcard/autofill.mp4 out/autofill.mp4
+say "video: $(ls -l out/autofill.mp4 2>/dev/null)"
+
 say "done"

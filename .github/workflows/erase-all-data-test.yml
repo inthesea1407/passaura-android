@@ -6,8 +6,10 @@ name: Erase all data (instrumentation)
 # behind except license.state and the non-user files.
 #
 # Manual trigger is the default; it also runs when the test or this workflow changes.
-# No Android SDK action: GitHub's ubuntu-latest image already ships the SDK, and sdkmanager is on PATH.
-# (v1 used android-actions/setup-android@v3, which failed on this repo before the emulator ever started.)
+#
+# sdkmanager is NOT on PATH on these runners (v2 died with "sdkmanager: command not found"), so every SDK
+# call below goes through an absolute path found from ANDROID_HOME, with a fallback and a loud listing when
+# nothing is found. v1 died in android-actions/setup-android@v3, which is why there is no SDK action here.
 
 on:
   workflow_dispatch:
@@ -30,10 +32,35 @@ jobs:
 
       - name: Android SDK packages
         run: |
-          yes 2>/dev/null | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+          set -eo pipefail
+          echo "== environment =="
+          env | grep -i -E '^ANDROID' || true
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          ls "$SDK" || true
+
+          SDKM=""
+          for c in \
+              "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+              "$SDK/cmdline-tools/bin/sdkmanager" \
+              "$SDK/tools/bin/sdkmanager"; do
+            [ -x "$c" ] && SDKM="$c" && break
+          done
+          if [ -z "$SDKM" ]; then
+            SDKM="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)"
+          fi
+          if [ -z "$SDKM" ] || [ ! -x "$SDKM" ]; then
+            echo "::error::no sdkmanager under $SDK - here is what is there:"
+            ls -R "$SDK/cmdline-tools" 2>/dev/null | head -60
+            find "$SDK" -maxdepth 4 -name 'sdkmanager*' 2>/dev/null | head -10
+            exit 1
+          fi
+          echo "sdkmanager: $SDKM"
+
+          yes 2>/dev/null | "$SDKM" --licenses > /dev/null || echo "licenses step returned non-zero (continuing)"
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0"
+          echo "== installed =="
+          ls "$SDK/platforms" "$SDK/build-tools"
 
       - name: Build the app and the test APKs
         # Done before the emulator boots: a compile error here is not an emulator problem.

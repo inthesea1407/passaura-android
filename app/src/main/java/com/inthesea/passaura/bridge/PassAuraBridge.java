@@ -394,6 +394,21 @@ public final class PassAuraBridge {
         return storage.deleteVault();
     }
 
+    /** "Delete all data": erases every file the app wrote (the vault, its .tmp/.bak/.unreadable copies,
+     *  the Autofill list and its audit log, the cookie vault, the decoy shadow, the in-app backups) and
+     *  the web layer's own storage. Returns false when anything is still on disk. */
+    @JavascriptInterface public boolean eraseAllData() {
+        boolean ok = storage.deleteVault();
+        // The pre-Android vault copy can still sit in the WebView's storage (localStorage/IndexedDB).
+        // WebStorage has to be cleared on the UI thread.
+        try {
+            activity.runOnUiThread(new Runnable() { @Override public void run() {
+                try { android.webkit.WebStorage.getInstance().deleteAllData(); } catch (Throwable ignored) { }
+            }});
+        } catch (Throwable ignored) { }
+        return ok;
+    }
+
     @JavascriptInterface public String getNativeAutofillAudit() {
         return storage.readAutofillAuditJson();
     }

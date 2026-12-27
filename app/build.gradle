@@ -22,6 +22,9 @@ android {
         // Override from the command line: -PverCode=234 -PverName=3.12 (defaults below)
         versionCode 331
         versionName '3.12.5'
+        // Instrumentation test runner: the "delete all data" wipe is proved on a device in
+        // app/src/androidTest (see .github/workflows/erase-all-data-test.yml).
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // ONE fixed signing key for every build (debug + release). Credentials live in ../keystore.properties.
@@ -148,4 +151,8 @@ dependencies {
     // Guava pinned: still pulled transitively by other AndroidX deps; 31.1-android carries
     // CVE-2026-102554 / CVE-2023-2976 / CVE-2020-8908.
     implementation 'com.google.guava:guava:33.7.2-android'
+
+    // Instrumentation tests only (not shipped): the wipe has to be proved on a real device.
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
 }

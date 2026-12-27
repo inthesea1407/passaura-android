@@ -5,6 +5,8 @@ One failing line = no release.
 
 ## 1. Tests are green
 ```sh
+node web_src/test/clear-all.mjs         # "delete all data" leaves no file behind (fails on 3.12.3: try --ref v3.12.3)
+sh tools/test_erase_all.sh              # the erase path on a plain JVM, with a negative control
 node web_src/test/license.mjs          # activation: Plus needs a code, migration, request shape
 node web_src/test/header.mjs           # vault header
 node web_src/test/kdbx.mjs             # .kdbx import/export

@@ -106,9 +106,16 @@ say "scroll down to the download button"
 for i in 1 2 3; do T adb shell input swipe 540 1700 540 600 250; sleep 1; done
 sleep 2
 dump a02-after-scroll
-tapfirst apk-link "تحميل APK" "PassAura-3.12.5.apk" ".apk" "تحميل PassAura" "Download" || true
+tapfirst apk-link "تحميل APK" "تحميل PassAura" ".apk" "Download" || true
 sleep 6
 dump a03-download-warning
+say "go straight at the APK url in Chrome: same download, no hunting for the button"
+T adb shell am start -a android.intent.action.VIEW -d "https://github.com/inthesea1407/passaura-android/releases/download/v3.12.5/PassAura-3.12.5.apk" -p com.android.chrome
+sleep 10
+dump a03b-direct-apk
+tapfirst keep2 "Download anyway" "Keep" "تنزيل على أى حال" "تنزيل" || true
+sleep 25
+dump a03c-after-direct
 tapfirst keep "Download anyway" "Keep" "تنزيل على أى حال" "تنزيل" || true
 sleep 20
 dump a04-downloaded

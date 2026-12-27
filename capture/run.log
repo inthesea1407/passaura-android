@@ -1,82 +1,175 @@
-[19:39:49] sdk=30 release=11 model=sdk_gphone_x86_64 size=Physical size: 1080x2340 density=Physical density: 440
+[19:45:50] sdk=30 model=sdk_gphone_x86_64 size=Physical size: 1080x2340
 package:com.android.chrome
 package:com.android.vending
 package:com.google.android.documentsui
+package:com.google.android.gms
 package:com.google.android.packageinstaller
-[19:39:56] push the APK into Downloads
-total 7688
--rw------- 1 u0_a166 u0_a166 7868004 2026-12-27 19:38 PassAura-3.12.5.apk
-[19:39:57] open the Downloads app
-[19:40:08] --- dump 01-downloads (21522 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
-  node|Images|||com.google.android.material.chip.Chip|[22,453][292,585]
-  node|Audio|||com.google.android.material.chip.Chip|[314,453][556,585]
-  node|Videos|||com.google.android.material.chip.Chip|[578,453][839,585]
-  node|Documents|||com.google.android.material.chip.Chip|[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|android.widget.TextView|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|android.widget.TextView|[882,601][1014,733]
-  node||Show roots||android.widget.ImageButton|[22,167][176,299]
-  node|Downloads|||android.widget.TextView|[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|android.widget.TextView|[794,167][926,299]
-  node||More options||android.widget.ImageView|[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|android.widget.TextView|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|android.widget.TextView|[205,1298][329,1342]
-  node|7:38 PM||com.google.android.documentsui:id/date|android.widget.TextView|[340,1298][463,1342]
-[19:40:08] tap[downloads] 'PassAura-3.12.5.apk' -> 350 1271
-[19:40:17] --- dump 02-after-open-apk (21522 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
-  node|Images|||com.google.android.material.chip.Chip|[22,453][292,585]
-  node|Audio|||com.google.android.material.chip.Chip|[314,453][556,585]
-  node|Videos|||com.google.android.material.chip.Chip|[578,453][839,585]
-  node|Documents|||com.google.android.material.chip.Chip|[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|android.widget.TextView|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|android.widget.TextView|[882,601][1014,733]
-  node||Show roots||android.widget.ImageButton|[22,167][176,299]
-  node|Downloads|||android.widget.TextView|[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|android.widget.TextView|[794,167][926,299]
-  node||More options||android.widget.ImageView|[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|android.widget.TextView|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|android.widget.TextView|[205,1298][329,1342]
-  node|7:38 PM||com.google.android.documentsui:id/date|android.widget.TextView|[340,1298][463,1342]
-[19:40:17] tap[allow] no match in: SETTINGS Settings الإعدادات
-[19:40:28] --- dump 03-install-unknown-apps (22254 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
-  node|Images|||com.google.android.material.chip.Chip|[22,453][292,585]
-  node|Audio|||com.google.android.material.chip.Chip|[314,453][556,585]
-  node|Videos|||com.google.android.material.chip.Chip|[578,453][839,585]
-  node|Documents|||com.google.android.material.chip.Chip|[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|android.widget.TextView|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|android.widget.TextView|[882,601][1014,733]
-  node||Show roots||android.widget.ImageButton|[22,167][176,299]
-  node|Downloads|||android.widget.TextView|[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|android.widget.TextView|[794,167][926,299]
-  node||More options||android.widget.ImageView|[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|android.widget.TextView|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|android.widget.TextView|[205,1298][329,1342]
-  node|7:38 PM||com.google.android.documentsui:id/date|android.widget.TextView|[340,1298][463,1342]
-[19:40:28] no allow toggle found
-[19:40:35] --- dump 05-installer-prompt (9290 bytes)
-  node||Apps list||android.view.View|[515,1740][565,1757]
-  node|Sunday, Dec 27|Sunday, Dec 27|com.google.android.apps.nexuslauncher:id/clock|android.widget.TextView|[284,167][796,478]
-  node|Messages|Messages||android.widget.TextView|[239,1757][440,1972]
-  node|Chrome|Chrome||android.widget.TextView|[641,1757][842,1972]
-  node||Search|com.google.android.apps.nexuslauncher:id/search_container_all_apps|android.widget.FrameLayout|[52,2006][1028,2072]
-  node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|android.view.View|[865,2006][1019,2072]
-[19:40:35] tap[install] no match in: INSTALL Install تثبيت UPDATE Install anyway
-[19:40:47] --- dump 06-after-install (9290 bytes)
-  node||Apps list||android.view.View|[515,1740][565,1757]
-  node|Sunday, Dec 27|Sunday, Dec 27|com.google.android.apps.nexuslauncher:id/clock|android.widget.TextView|[284,167][796,478]
-  node|Messages|Messages||android.widget.TextView|[239,1757][440,1972]
-  node|Chrome|Chrome||android.widget.TextView|[641,1757][842,1972]
-  node||Search|com.google.android.apps.nexuslauncher:id/search_container_all_apps|android.widget.FrameLayout|[52,2006][1028,2072]
-  node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|android.view.View|[865,2006][1019,2072]
-[19:40:57] --- dump 07-final (9290 bytes)
-  node||Apps list||android.view.View|[515,1740][565,1757]
-  node|Sunday, Dec 27|Sunday, Dec 27|com.google.android.apps.nexuslauncher:id/clock|android.widget.TextView|[284,167][796,478]
-  node|Messages|Messages||android.widget.TextView|[239,1757][440,1972]
-  node|Chrome|Chrome||android.widget.TextView|[641,1757][842,1972]
-  node||Search|com.google.android.apps.nexuslauncher:id/search_container_all_apps|android.widget.FrameLayout|[52,2006][1028,2072]
-  node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|android.view.View|[865,2006][1019,2072]
-[19:40:57] passaura package:
-[19:40:57] done
+[19:45:56] push the APK into Downloads and ask the media scanner about it
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/Download/PassAura-3.12.5.apk flg=0x400000 }
+Broadcast completed: result=0
+Row: 0 _display_name=emulated, mime_type=NULL
+Row: 1 _display_name=0, mime_type=NULL
+Row: 2 _display_name=Music, mime_type=NULL
+Row: 3 _display_name=Podcasts, mime_type=NULL
+Row: 4 _display_name=Ringtones, mime_type=NULL
+Row: 5 _display_name=Alarms, mime_type=NULL
+Row: 6 _display_name=Notifications, mime_type=NULL
+Row: 7 _display_name=Pictures, mime_type=NULL
+Row: 8 _display_name=Movies, mime_type=NULL
+Row: 9 _display_name=Download, mime_type=NULL
+Row: 10 _display_name=DCIM, mime_type=NULL
+Row: 11 _display_name=Audiobooks, mime_type=NULL
+Row: 12 _display_name=Documents, mime_type=NULL
+Row: 13 _display_name=PassAura-3.12.5.apk, mime_type=application/vnd.android.package-archive
+[19:46:04] path 1: open Downloads and tap the APK
+[19:46:12] --- dump 01-downloads (21522 bytes)
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
+  node|Images|||[22,453][292,585]
+  node|Audio|||[314,453][556,585]
+  node|Videos|||[578,453][839,585]
+  node|Documents|||[861,453][1080,585]
+  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
+  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
+  node||Show roots||[22,167][176,299]
+  node|Downloads|||[220,196][493,270]
+  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
+  node||More options||[926,167][1058,299]
+  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
+  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
+  node|7:44 PM||com.google.android.documentsui:id/date|[340,1298][463,1342]
+[19:46:12] tap[downloads] 'PassAura-3.12.5.apk' -> 350 1271
+[19:46:21] --- dump 02-after-tap-apk (22254 bytes)
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
+  node|Images|||[22,453][292,585]
+  node|Audio|||[314,453][556,585]
+  node|Videos|||[578,453][839,585]
+  node|Documents|||[861,453][1080,585]
+  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
+  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
+  node||Show roots||[22,167][176,299]
+  node|Downloads|||[220,196][493,270]
+  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
+  node||More options||[926,167][1058,299]
+  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
+  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
+  node|7:44 PM||com.google.android.documentsui:id/date|[340,1298][463,1342]
+[19:46:21] focused window:   mCurrentFocus=Window{aa3e7af u0 com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity}
+[19:46:21] path 2: fire the package-archive intent straight at the file
+[19:46:31] --- dump 03-file-intent (21522 bytes)
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
+  node|Images|||[22,453][292,585]
+  node|Audio|||[314,453][556,585]
+  node|Videos|||[578,453][839,585]
+  node|Documents|||[861,453][1080,585]
+  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
+  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
+  node||Show roots||[22,167][176,299]
+  node|Downloads|||[220,196][493,270]
+  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
+  node||More options||[926,167][1058,299]
+  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
+  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
+  node|7:44 PM||com.google.android.documentsui:id/date|[340,1298][463,1342]
+[19:46:31] focused window:   mCurrentFocus=Window{aa3e7af u0 com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity}
+[19:46:31] path 3: download it in Chrome from the site, like a real user
+[19:46:48] --- dump 04-chrome-first-run (6658 bytes)
+  node|Welcome to Chrome||com.android.chrome:id/title|[258,609][821,684]
+  node|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.||com.android.chrome:id/tos_and_privacy|[66,1190][1014,1371]
+  node|Help make Chrome better by sending usage statistics and crash reports to Google.||com.android.chrome:id/send_report_checkbox|[66,1459][1014,1579]
+  node|Accept & continue||com.android.chrome:id/terms_accept|[340,2048][740,2072]
+[19:46:48] tap[chrome] 'Accept & continue' -> 540 2060
+[19:46:55] --- dump 05-chrome-page (7361 bytes)
+  node|Turn on sync?||com.android.chrome:id/signin_title|[44,563][420,638]
+  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,682][1036,793]
+  node|Google may use your history to personalize Search, ads, and other Google services||com.android.chrome:id/signin_sync_description|[44,793][1036,892]
+  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,983][1036,1036]
+  node|No thanks||com.android.chrome:id/negative_button|[44,2032][293,2072]
+  node|Add account||com.android.chrome:id/positive_button|[738,2032][1036,2072]
+[19:46:55] tap[apk-link] no match in: PassAura-3.12.5.apk تحميل Download .apk
+[19:47:05] --- dump 06-after-download-tap (7361 bytes)
+  node|Turn on sync?||com.android.chrome:id/signin_title|[44,563][420,638]
+  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,682][1036,793]
+  node|Google may use your history to personalize Search, ads, and other Google services||com.android.chrome:id/signin_sync_description|[44,793][1036,892]
+  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,983][1036,1036]
+  node|No thanks||com.android.chrome:id/negative_button|[44,2032][293,2072]
+  node|Add account||com.android.chrome:id/positive_button|[738,2032][1036,2072]
+[19:47:06] tap[keep] no match in: Download anyway Keep تنزيل على أى حال تنزيل
+[19:47:18] --- dump 07-after-keep (7361 bytes)
+  node|Turn on sync?||com.android.chrome:id/signin_title|[44,563][420,638]
+  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,682][1036,793]
+  node|Google may use your history to personalize Search, ads, and other Google services||com.android.chrome:id/signin_sync_description|[44,793][1036,892]
+  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,983][1036,1036]
+  node|No thanks||com.android.chrome:id/negative_button|[44,2032][293,2072]
+  node|Add account||com.android.chrome:id/positive_button|[738,2032][1036,2072]
+[19:47:18] open the notification shade and tap the finished download
+[19:47:27] --- dump 08-notifications (31016 bytes)
+  node|7:47|7:47 PM|com.android.systemui:id/clock|[136,6][268,145]
+  node|On|Wi-Fi,AndroidWifi||[50,269][182,401]
+  node|On|Bluetooth.||[219,269][351,401]
+  node|Off|Do Not Disturb.||[388,269][520,401]
+  node|On|Auto-rotate screen||[726,269][858,401]
+  node||Battery Saver||[895,269][1027,401]
+  node|Sun, Dec 27||com.android.systemui:id/date|[55,186][229,230]
+  node||Wifi signal full.|com.android.systemui:id/wifi_combo|[800,186][848,230]
+  node||Phone three bars.|com.android.systemui:id/mobile_combo|[848,186][889,230]
+  node||Battery charging, 100 percent.|com.android.systemui:id/batteryRemainingIcon|[906,186][1025,230]
+  node|100%||com.android.systemui:id/battery_percentage_view|[927,186][1019,230]
+  node|Silent||com.android.systemui:id/header_label|[22,508][185,640]
+  node|Android System||android:id/app_name_text|[121,688][356,732]
+  node|Serial console enabled||android:id/title|[55,768][1025,821]
+  node|Performance is impacted. To disable, check bootloader.||android:id/text|[55,822][1025,875]
+  node|Manage|Manage|com.android.systemui:id/manage_text|[22,942][229,1074]
+[19:47:27] tap[notif] no match in: PassAura-3.12.5.apk Download complete تم التنزيل
+[19:47:37] --- dump 09-after-notification (31016 bytes)
+  node|7:47|7:47 PM|com.android.systemui:id/clock|[136,6][268,145]
+  node|On|Wi-Fi,AndroidWifi||[50,269][182,401]
+  node|On|Bluetooth.||[219,269][351,401]
+  node|Off|Do Not Disturb.||[388,269][520,401]
+  node|On|Auto-rotate screen||[726,269][858,401]
+  node||Battery Saver||[895,269][1027,401]
+  node|Sun, Dec 27||com.android.systemui:id/date|[55,186][229,230]
+  node||Wifi signal full.|com.android.systemui:id/wifi_combo|[800,186][848,230]
+  node||Phone three bars.|com.android.systemui:id/mobile_combo|[848,186][889,230]
+  node||Battery charging, 100 percent.|com.android.systemui:id/batteryRemainingIcon|[906,186][1025,230]
+  node|100%||com.android.systemui:id/battery_percentage_view|[927,186][1019,230]
+  node|Silent||com.android.systemui:id/header_label|[22,508][185,640]
+  node|Android System||android:id/app_name_text|[121,688][356,732]
+  node|Serial console enabled||android:id/title|[55,768][1025,821]
+  node|Performance is impacted. To disable, check bootloader.||android:id/text|[55,822][1025,875]
+  node|Manage|Manage|com.android.systemui:id/manage_text|[22,942][229,1074]
+[19:47:38] the unknown-sources dialog, if it is up
+[19:47:38] tap[allow] 'SETTINGS' -> 540 248
+[19:47:46] --- dump 10-unknown-apps-settings (7361 bytes)
+  node|Turn on sync?||com.android.chrome:id/signin_title|[44,563][420,638]
+  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,682][1036,793]
+  node|Google may use your history to personalize Search, ads, and other Google services||com.android.chrome:id/signin_sync_description|[44,793][1036,892]
+  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,983][1036,1036]
+  node|No thanks||com.android.chrome:id/negative_button|[44,2032][293,2072]
+  node|Add account||com.android.chrome:id/positive_button|[738,2032][1036,2072]
+[19:47:46] tap[toggle] no match in: switch_widget allow_from_source Allow from this source
+[19:47:52] --- dump 11-after-toggle (7361 bytes)
+  node|Turn on sync?||com.android.chrome:id/signin_title|[44,563][420,638]
+  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,682][1036,793]
+  node|Google may use your history to personalize Search, ads, and other Google services||com.android.chrome:id/signin_sync_description|[44,793][1036,892]
+  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,983][1036,1036]
+  node|No thanks||com.android.chrome:id/negative_button|[44,2032][293,2072]
+  node|Add account||com.android.chrome:id/positive_button|[738,2032][1036,2072]
+[19:47:58] --- dump 12-back-to-installer (6657 bytes)
+  node|Welcome to Chrome||com.android.chrome:id/title|[258,609][821,684]
+  node|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.||com.android.chrome:id/tos_and_privacy|[66,1190][1014,1371]
+  node|Help make Chrome better by sending usage statistics and crash reports to Google.||com.android.chrome:id/send_report_checkbox|[66,1459][1014,1579]
+  node|Accept & continue||com.android.chrome:id/terms_accept|[340,2048][740,2072]
+[19:47:58] tap[install] no match in: INSTALL Install Install anyway تثبيت
+[19:48:08] --- dump 13-after-install (6657 bytes)
+  node|Welcome to Chrome||com.android.chrome:id/title|[258,609][821,684]
+  node|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.||com.android.chrome:id/tos_and_privacy|[66,1190][1014,1371]
+  node|Help make Chrome better by sending usage statistics and crash reports to Google.||com.android.chrome:id/send_report_checkbox|[66,1459][1014,1579]
+  node|Accept & continue||com.android.chrome:id/terms_accept|[340,2048][740,2072]
+[19:48:16] --- dump 14-final (6657 bytes)
+  node|Welcome to Chrome||com.android.chrome:id/title|[258,609][821,684]
+  node|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.||com.android.chrome:id/tos_and_privacy|[66,1190][1014,1371]
+  node|Help make Chrome better by sending usage statistics and crash reports to Google.||com.android.chrome:id/send_report_checkbox|[66,1459][1014,1579]
+  node|Accept & continue||com.android.chrome:id/terms_accept|[340,2048][740,2072]
+[19:48:16] passaura: 
+[19:48:16] done

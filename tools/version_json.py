@@ -113,7 +113,10 @@ def fetch_json(url):
 
 
 def download(url, dest):
-    with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
+    # Some links (the bot worker's /dl/android) sit behind a bot filter that answers urllib's default
+    # User-Agent with 403; ask the way a browser does.
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (PassAura version check)'})
+    with urllib.request.urlopen(req, timeout=120) as r, open(dest, 'wb') as f:
         f.write(r.read())
     return dest
 
@@ -154,6 +157,10 @@ def check(site, apk_path, aapt2, repo=DEFAULT_REPO):
             # downloadUrl points at the download page; take the APK link from it
             html = urllib.request.urlopen(page, timeout=30).read().decode('utf-8', 'replace')
             m = re.search(r'href="([^"]*PassAura-[0-9.]+\.apk)"', html)
+            if not m:
+                # The download button may hand the download to the bot worker (…/dl/android), which 302s to the
+                # APK; follow it like a browser does instead of calling the page broken.
+                m = re.search(r'href="(https?://[^"]*/dl/[^"]*)"', html)
             if not m:
                 problems.append('no APK link found on %s' % page)
             else:

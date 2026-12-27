@@ -1,0 +1,67 @@
+name: Capture emulator assets (API 33)
+
+# Same capture script as the API 30 workflow, on Android 13: its WebView is new enough
+# for the app to start, which is what the autofill recording needs.
+# Results are committed to assets/capture-emulator-33 (a separate branch, so two
+# workflows never race on the same branch).
+
+on:
+  push:
+    paths:
+      - '.github/workflows/capture-emulator-33.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Get the published APK
+        run: |
+          mkdir -p /tmp/apk
+          curl -sSL --retry 3 -o /tmp/apk/PassAura-3.12.5.apk \
+            https://github.com/inthesea1407/passaura-android/releases/download/v3.12.5/PassAura-3.12.5.apk
+          ls -l /tmp/apk
+
+      - name: Run on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -netdelay none -netspeed full
+          script: bash capture-run.sh
+
+      - name: Publish captures to the API 33 branch
+        if: always()
+        run: |
+          set -x
+          mkdir -p capture
+          cp -a out/* capture/ 2>/dev/null || true
+          ls -la capture || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f capture
+          git commit -m "capture(api33): emulator run ${GITHUB_RUN_ID}" || echo "nothing to commit"
+          git push origin HEAD:assets/capture-emulator-33 || echo "push failed"
+
+      - name: Keep the files as an artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capture-api33
+          path: out/
+          if-no-files-found: ignore

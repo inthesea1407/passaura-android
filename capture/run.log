@@ -231,3 +231,8 @@ Result: Bundle[{android.intent.extra.STREAM=null}]
 [22:28:54] video: -rw-r--r-- 1 runner runner 132433 Dec 27 22:28 out/autofill.mp4
 [22:28:54] ===== PUBLISH =====
 [22:28:54] publishing to assets/capture-emulator-33
+To https://github.com/inthesea1407/passaura-android
+   988aa2b..14e2dad  HEAD -> assets/capture-emulator-33
+[22:28:57] pushed to assets/capture-emulator-33
+[22:28:57] done
+[22:28:59] TIMEOUT/FAIL: adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4

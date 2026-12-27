@@ -6,6 +6,8 @@ name: Erase all data (instrumentation)
 # behind except license.state and the non-user files.
 #
 # Manual trigger is the default; it also runs when the test or this workflow changes.
+# No Android SDK action: GitHub's ubuntu-latest image already ships the SDK, and sdkmanager is on PATH.
+# (v1 used android-actions/setup-android@v3, which failed on this repo before the emulator ever started.)
 
 on:
   workflow_dispatch:
@@ -26,8 +28,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Android SDK packages
+        run: |
+          yes 2>/dev/null | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+
+      - name: Build the app and the test APKs
+        # Done before the emulator boots: a compile error here is not an emulator problem.
+        # No keystore.properties on purpose: the debug build falls back to the debug key, which is fine
+        # because the test never launches MainActivity (it enforces the release signature).
+        run: ./gradlew --no-daemon --stacktrace assembleDebug assembleDebugAndroidTest
 
       - name: Enable KVM (the emulator needs it on a GitHub runner)
         run: |
@@ -43,8 +55,6 @@ jobs:
           target: default
           arch: x86_64
           disable-animations: true
-          # No keystore.properties here on purpose: the debug build falls back to the debug key, which is
-          # fine because the test never launches MainActivity (it enforces the release signature).
           script: >-
             ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
             -Pandroid.testInstrumentationRunnerArguments.class=com.inthesea.passaura.EraseAllDataTest

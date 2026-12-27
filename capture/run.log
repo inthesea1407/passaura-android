@@ -1,0 +1,82 @@
+[19:39:49] sdk=30 release=11 model=sdk_gphone_x86_64 size=Physical size: 1080x2340 density=Physical density: 440
+package:com.android.chrome
+package:com.android.vending
+package:com.google.android.documentsui
+package:com.google.android.packageinstaller
+[19:39:56] push the APK into Downloads
+total 7688
+-rw------- 1 u0_a166 u0_a166 7868004 2026-12-27 19:38 PassAura-3.12.5.apk
+[19:39:57] open the Downloads app
+[19:40:08] --- dump 01-downloads (21522 bytes)
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
+  node|Images|||com.google.android.material.chip.Chip|[22,453][292,585]
+  node|Audio|||com.google.android.material.chip.Chip|[314,453][556,585]
+  node|Videos|||com.google.android.material.chip.Chip|[578,453][839,585]
+  node|Documents|||com.google.android.material.chip.Chip|[861,453][1080,585]
+  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|android.widget.TextView|[66,585][882,750]
+  node||List view|com.google.android.documentsui:id/sub_menu_list|android.widget.TextView|[882,601][1014,733]
+  node||Show roots||android.widget.ImageButton|[22,167][176,299]
+  node|Downloads|||android.widget.TextView|[220,196][493,270]
+  node||Search|com.google.android.documentsui:id/option_menu_search|android.widget.TextView|[794,167][926,299]
+  node||More options||android.widget.ImageView|[926,167][1058,299]
+  node|PassAura-3.12.5.apk||android:id/title|android.widget.TextView|[205,1245][495,1298]
+  node|7.87 MB||com.google.android.documentsui:id/details|android.widget.TextView|[205,1298][329,1342]
+  node|7:38 PM||com.google.android.documentsui:id/date|android.widget.TextView|[340,1298][463,1342]
+[19:40:08] tap[downloads] 'PassAura-3.12.5.apk' -> 350 1271
+[19:40:17] --- dump 02-after-open-apk (21522 bytes)
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
+  node|Images|||com.google.android.material.chip.Chip|[22,453][292,585]
+  node|Audio|||com.google.android.material.chip.Chip|[314,453][556,585]
+  node|Videos|||com.google.android.material.chip.Chip|[578,453][839,585]
+  node|Documents|||com.google.android.material.chip.Chip|[861,453][1080,585]
+  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|android.widget.TextView|[66,585][882,750]
+  node||List view|com.google.android.documentsui:id/sub_menu_list|android.widget.TextView|[882,601][1014,733]
+  node||Show roots||android.widget.ImageButton|[22,167][176,299]
+  node|Downloads|||android.widget.TextView|[220,196][493,270]
+  node||Search|com.google.android.documentsui:id/option_menu_search|android.widget.TextView|[794,167][926,299]
+  node||More options||android.widget.ImageView|[926,167][1058,299]
+  node|PassAura-3.12.5.apk||android:id/title|android.widget.TextView|[205,1245][495,1298]
+  node|7.87 MB||com.google.android.documentsui:id/details|android.widget.TextView|[205,1298][329,1342]
+  node|7:38 PM||com.google.android.documentsui:id/date|android.widget.TextView|[340,1298][463,1342]
+[19:40:17] tap[allow] no match in: SETTINGS Settings الإعدادات
+[19:40:28] --- dump 03-install-unknown-apps (22254 bytes)
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|android.widget.TextView|[0,321][303,453]
+  node|Images|||com.google.android.material.chip.Chip|[22,453][292,585]
+  node|Audio|||com.google.android.material.chip.Chip|[314,453][556,585]
+  node|Videos|||com.google.android.material.chip.Chip|[578,453][839,585]
+  node|Documents|||com.google.android.material.chip.Chip|[861,453][1080,585]
+  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|android.widget.TextView|[66,585][882,750]
+  node||List view|com.google.android.documentsui:id/sub_menu_list|android.widget.TextView|[882,601][1014,733]
+  node||Show roots||android.widget.ImageButton|[22,167][176,299]
+  node|Downloads|||android.widget.TextView|[220,196][493,270]
+  node||Search|com.google.android.documentsui:id/option_menu_search|android.widget.TextView|[794,167][926,299]
+  node||More options||android.widget.ImageView|[926,167][1058,299]
+  node|PassAura-3.12.5.apk||android:id/title|android.widget.TextView|[205,1245][495,1298]
+  node|7.87 MB||com.google.android.documentsui:id/details|android.widget.TextView|[205,1298][329,1342]
+  node|7:38 PM||com.google.android.documentsui:id/date|android.widget.TextView|[340,1298][463,1342]
+[19:40:28] no allow toggle found
+[19:40:35] --- dump 05-installer-prompt (9290 bytes)
+  node||Apps list||android.view.View|[515,1740][565,1757]
+  node|Sunday, Dec 27|Sunday, Dec 27|com.google.android.apps.nexuslauncher:id/clock|android.widget.TextView|[284,167][796,478]
+  node|Messages|Messages||android.widget.TextView|[239,1757][440,1972]
+  node|Chrome|Chrome||android.widget.TextView|[641,1757][842,1972]
+  node||Search|com.google.android.apps.nexuslauncher:id/search_container_all_apps|android.widget.FrameLayout|[52,2006][1028,2072]
+  node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|android.view.View|[865,2006][1019,2072]
+[19:40:35] tap[install] no match in: INSTALL Install تثبيت UPDATE Install anyway
+[19:40:47] --- dump 06-after-install (9290 bytes)
+  node||Apps list||android.view.View|[515,1740][565,1757]
+  node|Sunday, Dec 27|Sunday, Dec 27|com.google.android.apps.nexuslauncher:id/clock|android.widget.TextView|[284,167][796,478]
+  node|Messages|Messages||android.widget.TextView|[239,1757][440,1972]
+  node|Chrome|Chrome||android.widget.TextView|[641,1757][842,1972]
+  node||Search|com.google.android.apps.nexuslauncher:id/search_container_all_apps|android.widget.FrameLayout|[52,2006][1028,2072]
+  node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|android.view.View|[865,2006][1019,2072]
+[19:40:57] --- dump 07-final (9290 bytes)
+  node||Apps list||android.view.View|[515,1740][565,1757]
+  node|Sunday, Dec 27|Sunday, Dec 27|com.google.android.apps.nexuslauncher:id/clock|android.widget.TextView|[284,167][796,478]
+  node|Messages|Messages||android.widget.TextView|[239,1757][440,1972]
+  node|Chrome|Chrome||android.widget.TextView|[641,1757][842,1972]
+  node||Search|com.google.android.apps.nexuslauncher:id/search_container_all_apps|android.widget.FrameLayout|[52,2006][1028,2072]
+  node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|android.view.View|[865,2006][1019,2072]
+[19:40:57] passaura package:
+[19:40:57] done

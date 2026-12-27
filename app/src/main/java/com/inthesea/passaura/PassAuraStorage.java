@@ -395,7 +395,7 @@ public final class PassAuraStorage {
      */
     public synchronized boolean deleteVault() {
         clearCache();
-        boolean ok = StorageFiles.eraseAll(context.getFilesDir(), externalDir);
+        boolean ok = StorageFiles.eraseAll(context.getFilesDir(), externalDir, context.getCacheDir());
         lastError = ok ? "" : "could-not-erase-all-data";
         return ok;
     }

@@ -145,7 +145,26 @@ say "passaura after part A: $(T adb shell pm list packages | grep -i passaura)"
 say "===== PART B ====="
 say "webview: $(T adb shell dumpsys package com.google.android.webview 2>/dev/null | grep -m1 versionName | tr -d '\r')"
 say "chrome:  $(T adb shell dumpsys package com.android.chrome 2>/dev/null | grep -m1 versionName | tr -d '\r')"
-if [ "$(T adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 33 ]; then
+sdknum=$(T adb shell getprop ro.build.version.sdk | tr -d '\r')
+say "webview package version: $(T adb shell dumpsys package com.google.android.webview 2>/dev/null | grep -m1 versionName | tr -d '\r')"
+
+# Evidence for the startup error on an old WebView: relaunch, catch the toast, keep the logcat.
+if [ "${sdknum:-0}" -lt 33 ]; then
+  say "===== PART C: startup error evidence ====="
+  T adb shell am force-stop com.inthesea.passaura
+  T adb logcat -c
+  T adb shell am start -n com.inthesea.passaura/.MainActivity
+  for i in 1 2 3 4 5 6 7 8 9; do
+    T adb exec-out screencap -p > "out/c$i.png" 2>/dev/null
+    sleep 1
+  done
+  dump c10-after-relaunch
+  T adb logcat -d -v brief > out/logcat.txt 2>/dev/null
+  say "logcat hits:"
+  grep -iE 'randomUUID|CONSOLE|IndexedDB|chromium|fatal' out/logcat.txt 2>/dev/null | tail -25 >> "$LOG"
+fi
+
+if [ "${sdknum:-0}" -lt 33 ]; then
   say "SKIP PART B: this image's WebView is too old for the app (crypto.randomUUID), needs API 33+"
   say "done"
   exit 0

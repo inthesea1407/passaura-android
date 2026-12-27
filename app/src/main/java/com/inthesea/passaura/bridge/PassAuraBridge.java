@@ -399,11 +399,21 @@ public final class PassAuraBridge {
      *  the web layer's own storage. Returns false when anything is still on disk. */
     @JavascriptInterface public boolean eraseAllData() {
         boolean ok = storage.deleteVault();
-        // The pre-Android vault copy can still sit in the WebView's storage (localStorage/IndexedDB).
-        // WebStorage has to be cleared on the UI thread.
+        // The WebView keeps its own storage, its HTTP cache and its cookies outside the files above:
+        // the cookie browser renders real sites, so cached pages and session cookies survive a file wipe.
+        // All three have to be cleared on the UI thread.
         try {
             activity.runOnUiThread(new Runnable() { @Override public void run() {
                 try { android.webkit.WebStorage.getInstance().deleteAllData(); } catch (Throwable ignored) { }
+                try { android.webkit.CookieManager.getInstance().removeAllCookies(null); } catch (Throwable ignored) { }
+                try { android.webkit.CookieManager.getInstance().flush(); } catch (Throwable ignored) { }
+                try {
+                    android.webkit.WebView probe = new android.webkit.WebView(activity);
+                    probe.clearCache(true);
+                    probe.clearHistory();
+                    probe.destroy();
+                } catch (Throwable ignored) { }
+                try { android.webkit.WebViewDatabase.getInstance(activity).clearHttpAuthUsernamePassword(); } catch (Throwable ignored) { }
             }});
         } catch (Throwable ignored) { }
         return ok;

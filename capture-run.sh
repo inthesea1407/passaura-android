@@ -71,6 +71,15 @@ tapfirst() {
 }
 
 has() { [ -n "$(findtap "$1")" ]; }
+# The main-thread stack from the moment of the ANR, so the cause can be named instead of guessed.
+grab_anr() {
+  [ -n "$ANR_GRABBED" ] && return 0
+  ANR_GRABBED=1
+  T adb shell dumpsys activity lastanr > out/lastanr.txt 2>/dev/null
+  T adb shell cat /data/anr/traces.txt > out/anr-traces.txt 2>/dev/null
+  T adb shell dumpsys dropbox --print data_app_anr > out/dropbox-anr.txt 2>/dev/null
+  say "anr files: $(ls -l out/lastanr.txt out/anr-traces.txt out/dropbox-anr.txt 2>/dev/null | awk '{print $5, $9}' | tr '\n' ' ')"
+}
 textype() { T adb shell input text "$1"; }   # only ASCII-safe strings
 
 # Push the results from inside the run. The emulator action's cleanup sometimes hangs,
@@ -282,12 +291,12 @@ for i in 1 2 3 4 5 6 7 8; do
   sleep 10
   T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   T adb pull /sdcard/ui.xml out/ui-last.xml >/dev/null 2>&1
-  if has "aerr_wait"; then say "step $i: ANR dialog, tapping Wait"; T adb shell input tap 540 1339; fi
+  if has "aerr_wait"; then say "step $i: ANR dialog, tapping Wait"; grab_anr; T adb shell input tap 540 1339; fi
   if has "epTitle" || has "authTitle" || has "homeAddLoginBtn"; then say "step $i: the app is up"; break; fi
   say "step $i: waiting for the app"
 done
 dump b01-app-launch
-if has "aerr_wait"; then say "ANR again, tapping Wait"; T adb shell input tap 540 1339; sleep 5; fi
+if has "aerr_wait"; then say "ANR again, tapping Wait"; grab_anr; T adb shell input tap 540 1339; sleep 5; fi
 say "edition picker: tap the free card by coordinate (its text node is one merged line)"
 T adb shell input tap 550 1022
 sleep 4

@@ -310,12 +310,12 @@ sleep 4
 dump b01-chrome-login
 
 say "type fake credentials and submit, so Android offers to save them with PassAura"
-tapfirst user "Username" "user-name" || true
+tapfirst user "user-name" "Username" || true
 textype "standard_user"
-tapfirst pass "Password" "password" || true
+tapfirst pass "password" "Password" || true
 textype "secret_sauce"
 sleep 1
-tapfirst login "Login" "login-button" || true
+tapfirst login "login-button" "Login" || true
 sleep 8
 dump b02-save-prompt
 
@@ -331,7 +331,7 @@ dump b04-page-again
 say "record 30s while autofill fills the password"
 (T adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4 >/dev/null 2>&1 &)
 sleep 3
-tapfirst user2 "Username" "user-name" || true
+tapfirst user2 "user-name" "Username" || true
 sleep 4
 dump b05-autofill-popup
 tapfirst pick "PassAura" "standard_user" "SauceDemo" || true

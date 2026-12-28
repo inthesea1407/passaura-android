@@ -119,64 +119,40 @@ sleep 2
 
 ########## PART A : the install dialogs ##########
 say "===== PART A ====="
-# v7: the APK arrives by adb push (Chrome on this image never finishes the download),
-# then the Files/Downloads app opens it. Files has no install permission, so Android
-# shows the "not allowed to install unknown apps" dialog - the one the user will see.
+# v9: the APK is pushed (Chrome never finishes the download on this image). The Files app
+# did not open it on a title tap, so this tries the icon, then the provider URI, then
+# pm install (which installs with no dialog - the shell holds INSTALL_PACKAGES - and is
+# what makes the startup-error evidence possible on API 30).
 T adb push /tmp/apk/PassAura-3.12.5.apk /sdcard/Download/
-T adb shell chmod 0644 /sdcard/Download/PassAura-3.12.5.apk
 T adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/PassAura-3.12.5.apk >/dev/null 2>&1
 T adb shell content call --uri content://media/external/file --method scan_file --arg /sdcard/Download/PassAura-3.12.5.apk >> "$LOG" 2>&1
 sleep 2
 say "downloads dir: $(T adb shell ls -l /sdcard/Download/ | tr -d '\r')"
+say "files app asks for install permission: $(T adb shell dumpsys package com.google.android.documentsui | grep -c REQUEST_INSTALL_PACKAGES)"
 
-say "a1: Downloads app, then tap the APK"
+say "a1: Downloads app, tap the APK icon"
 T adb shell am start -a android.intent.action.VIEW_DOWNLOADS
-sleep 4
-tapfirst lv "List view" "sub_menu_list" || true
-sleep 2
-dump a1-downloads
-tapfirst apk "PassAura-3.12.5.apk" "PassAura" || true
-sleep 7
-dump a2-after-tap
-
-if has "unknown apps" || has "not allowed"; then
-  say "a2: the block dialog is up"
-else
-  say "a2: no block dialog - going straight to the installer activity"
-  T adb shell am start -n com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity -a android.intent.action.VIEW -d file:///sdcard/Download/PassAura-3.12.5.apk -t application/vnd.android.package-archive
-  sleep 7; dump a2b-direct-installer
-fi
-
-say "a3: SETTINGS on the block dialog -> the Allow from this source screen"
-tapfirst allow "SETTINGS" "Settings" "الإعدادات" || true
 sleep 5
-dump a3-unknown-apps-settings
-if has "allow_from_source" || has "Allow from this source"; then
-  say "a3: the toggle screen is up"
-else
-  say "a3: opening the toggle screen directly"
-  T adb shell am start -a android.settings.MANAGE_UNKNOWN_APP_SOURCES -d package:com.google.android.documentsui
-  sleep 5; dump a3b-unknown-apps-direct
-fi
-tapfirst toggle "switch_widget" "allow_from_source" "Allow from this source" || true
-sleep 3
-dump a4-after-toggle
+dump a1-downloads
+T adb shell input tap 297 1024
+sleep 6
+dump a2-tap-icon
+tapfirst apk "PassAura-3.12.5.apk" "PassAura" || true
+sleep 6
+dump a2b-tap-title
+if has "unknown apps" || has "not allowed"; then say "a2: the block dialog appeared"; else say "a2: still no dialog from the Files app"; fi
 
-say "a5: back to Downloads, tap the APK again - now the installer screen"
-T adb shell input keyevent KEYCODE_BACK
-sleep 3
-T adb shell am start -a android.intent.action.VIEW_DOWNLOADS
-sleep 4
-tapfirst apk2 "PassAura-3.12.5.apk" "PassAura" || true
-sleep 7
-dump a5-installer
-say "a6: INSTALL"
-tapfirst install "INSTALL" "Install" "Install anyway" "تثبيت" || true
-sleep 12
-dump a6-after-install
+say "a2c: the same file through the storage provider URI"
+T adb shell am start -a android.intent.action.VIEW -d "content://com.android.externalstorage.documents/document/primary%3ADownload%2FPassAura-3.12.5.apk" -t "application/vnd.android.package-archive"
 sleep 8
-dump a7-final
-say "passaura after part A: $(T adb shell pm list packages | grep -i passaura)"
+dump a2c-content-uri
+if has "unknown apps" || has "not allowed"; then say "a2c: the block dialog appeared"; fi
+
+say "a3: pm install - the shell holds INSTALL_PACKAGES, so this installs with no dialog"
+T adb shell pm install -r -d /sdcard/Download/PassAura-3.12.5.apk >> "$LOG" 2>&1
+say "passaura after pm install: $(T adb shell pm list packages | grep -i passaura)"
+sleep 3
+dump a3-after-pm-install
 
 ########## PART B : the autofill recording ##########
 say "===== PART B ====="
@@ -285,28 +261,34 @@ say "local login page: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1
 
 say "launch PassAura and create the vault"
 T adb shell am start -n com.inthesea.passaura/.MainActivity
-sleep 12
+sleep 15
 dump b01-app-launch
-tapfirst edition "مجاني" "Free" "بريميوم" "Premium" || true
-sleep 4
+say "edition picker: take the free edition"
+tapfirst edition "مجاني بدون كود" "مجاني" "Free" || true
+sleep 5
 dump b01b-after-edition
+say "license gate: skip it, never type a code there"
+tapfirst skip "رجوع" "licenseSkipBtn" "تخطي" "Skip" || true
+sleep 4
+dump b01c-after-license
+tapfirst anr "aerr_wait" || true
 tapfirst master "masterPasswordInput" || true
-sleep 1
+sleep 2
 textype "DemoPass2026Strong"
-sleep 1
+sleep 2
 dump b02a-typed-master
 tapfirst confirm "confirmPasswordInput" || true
-sleep 1
+sleep 2
 textype "DemoPass2026Strong"
-sleep 1
-T adb shell input keyevent KEYCODE_BACK
-sleep 1
+sleep 2
 dump b02b-typed-both
 say "scroll down to reach the create button"
 for i in 1 2; do T adb shell input swipe 540 1700 540 700 250; sleep 1; done
 sleep 1
 tapfirst create "authSubmitBtn" "إنشاء وتشفير" "إنشاء" || true
-sleep 20
+sleep 25
+tapfirst anr "aerr_wait" || true
+sleep 2
 dump b03-after-create
 tapfirst later "لاحقًا" "Later" || true
 sleep 3

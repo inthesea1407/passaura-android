@@ -127,6 +127,10 @@ T adb shell wm dismiss-keyguard
 sleep 2
 
 ########## PART A : the install dialogs ##########
+SDKNOW=$(T adb shell getprop ro.build.version.sdk | tr -d '\r')
+if [ "${SDKNOW:-0}" -ge 33 ]; then
+  say "PART A skipped on this image: the install dialogs are captured on API 30, and this emulator is too slow to carry both"
+else
 say "===== PART A ====="
 # v9: the APK is pushed (Chrome never finishes the download on this image). The Files app
 # did not open it on a title tap, so this tries the icon, then the provider URI, then
@@ -174,6 +178,8 @@ T adb shell pm install -r -d /data/local/tmp/PassAura.apk >> "$LOG" 2>&1
 say "passaura after pm install: $(T adb shell pm list packages | grep -i passaura)"
 sleep 3
 dump a3-after-pm-install
+
+fi
 
 ########## PART B : the autofill recording ##########
 say "===== PART B ====="
@@ -321,9 +327,10 @@ say "scroll down to reach the create button"
 for i in 1 2; do T adb shell input swipe 540 1700 540 700 250; sleep 1; done
 sleep 1
 tapfirst create "authSubmitBtn" "إنشاء وتشفير" "إنشاء" || true
-sleep 25
+say "creating the vault: the key derivation is slow here, so wait it out instead of poking adb"
+sleep 60
 tapfirst anr "aerr_wait" || true
-sleep 2
+sleep 5
 dump b03-after-create
 tapfirst later "لاحقًا" "Later" || true
 sleep 3

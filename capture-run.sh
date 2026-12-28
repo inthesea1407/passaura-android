@@ -309,6 +309,12 @@ sleep 10
 dismiss_chrome
 sleep 4
 dump b01-chrome-login
+say "wait for the page to finish loading"
+for i in 1 2 3 4 5 6; do
+  if has "user-name" || has "login-button"; then say "the login form is up at step $i"; break; fi
+  sleep 5
+  dump b01-chrome-login
+done
 
 say "type fake credentials and submit, so Android offers to save them with PassAura"
 tapfirst user "user-name" "Username" || true
@@ -328,7 +334,11 @@ if has "Save"; then say "the save sheet is still up"; tapfirst save2 "Save" "Ø­Ù
 
 say "reload the page, then let PassAura fill it"
 T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome
-sleep 8
+for i in 1 2 3 4; do
+  if has "user-name" || has "login-button"; then break; fi
+  sleep 4
+  dump b04-page-again
+done
 dump b04-page-again
 say "record 30s while autofill fills the password"
 (T adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4 >/dev/null 2>&1 &)

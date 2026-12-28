@@ -1,1 +1,1 @@
-[08:10:20] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:20:02] TIMEOUT/FAIL: adb exec-out screencap -p

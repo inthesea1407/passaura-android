@@ -143,6 +143,10 @@
       name.textContent = labels[k] || k;
       var value = document.createElement('code');
       value.className = 'v';
+      // values are shown left-to-right and isolated, so an Arabic password keeps its real order
+      value.setAttribute('dir', 'ltr');
+      value.style.display = 'block';
+      value.style.textAlign = lang() === 'ar' ? 'right' : 'left';
       value.textContent = fields[k];
       row.appendChild(name);
       row.appendChild(value);

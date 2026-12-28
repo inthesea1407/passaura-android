@@ -1,15 +1,15 @@
-[07:39:21] sdk=30 model=sdk_gphone_x86_64 size=Physical size: 1080x2340
+[07:43:36] sdk=30 model=sdk_gphone_x86_64 size=Physical size: 1080x2340
 package:com.android.chrome
 package:com.android.vending
 package:com.google.android.documentsui
 package:com.google.android.packageinstaller
-[07:39:25] ===== PART A =====
+[07:43:41] ===== PART A =====
 Result: Bundle[{android.intent.extra.STREAM=null}]
-[07:39:37] downloads dir: total 7688
--rw------- 1 u0_a162 u0_a162 7868004 2026-12-28 07:37 PassAura-3.12.5.apk
-[07:39:38] files app asks for install permission: 0
-[07:39:38] a1: Downloads app, tap the APK icon
-[07:39:45] --- dump a1-downloads (21522 bytes)
+[07:43:46] downloads dir: total 7688
+-rw------- 1 u0_a159 u0_a159 7868004 2026-12-28 07:42 PassAura-3.12.5.apk
+[07:43:47] files app asks for install permission: 0
+[07:43:47] a1: Downloads app, tap the APK icon
+[07:43:57] --- dump a1-downloads (21522 bytes)
   node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
   node|Images|||[22,453][292,585]
   node|Audio|||[314,453][556,585]
@@ -23,8 +23,8 @@ Result: Bundle[{android.intent.extra.STREAM=null}]
   node||More options||[926,167][1058,299]
   node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
   node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:37 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:39:55] --- dump a2-tap-icon (21522 bytes)
+  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
+[07:44:11] --- dump a2-tap-icon (21522 bytes)
   node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
   node|Images|||[22,453][292,585]
   node|Audio|||[314,453][556,585]
@@ -38,9 +38,9 @@ Result: Bundle[{android.intent.extra.STREAM=null}]
   node||More options||[926,167][1058,299]
   node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
   node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:37 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:39:55] tap[apk] 'PassAura-3.12.5.apk' -> 350 1271
-[07:40:03] --- dump a2b-tap-title (21522 bytes)
+  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
+[07:44:11] tap[apk] 'PassAura-3.12.5.apk' -> 350 1271
+[07:44:20] --- dump a2b-tap-title (21522 bytes)
   node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
   node|Images|||[22,453][292,585]
   node|Audio|||[314,453][556,585]
@@ -54,10 +54,10 @@ Result: Bundle[{android.intent.extra.STREAM=null}]
   node||More options||[926,167][1058,299]
   node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
   node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:37 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:40:03] a2: still no dialog from the Files app
-[07:40:03] a2c: the same file through the storage provider URI
-[07:40:13] --- dump a2c-content-uri (21522 bytes)
+  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
+[07:44:21] a2: still no dialog from the Files app
+[07:44:21] a2c: the same file through the storage provider URI
+[07:44:31] --- dump a2c-content-uri (21522 bytes)
   node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
   node|Images|||[22,453][292,585]
   node|Audio|||[314,453][556,585]
@@ -71,11 +71,11 @@ Result: Bundle[{android.intent.extra.STREAM=null}]
   node||More options||[926,167][1058,299]
   node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
   node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:37 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:40:13] a3: pm install from /data/local/tmp - /sdcard is blocked for system_server by SELinux
+  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
+[07:44:31] a3: pm install from /data/local/tmp - /sdcard is blocked for system_server by SELinux
 Success
-[07:40:14] passaura after pm install: package:com.inthesea.passaura
-[07:40:19] --- dump a3-after-pm-install (21522 bytes)
+[07:44:31] passaura after pm install: package:com.inthesea.passaura
+[07:44:36] --- dump a3-after-pm-install (21522 bytes)
   node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
   node|Images|||[22,453][292,585]
   node|Audio|||[314,453][556,585]
@@ -89,50 +89,44 @@ Success
   node||More options||[926,167][1058,299]
   node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
   node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:37 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:40:19] ===== PART B =====
-[07:40:19] webview:     versionName=83.0.4103.106
-[07:40:19] chrome:      versionName=83.0.4103.106
-[07:40:19] webview package version:     versionName=83.0.4103.106
-[07:40:19] ===== PART C: startup error evidence =====
-[07:40:32] --- dump c10-after-relaunch (2136 bytes)
-[07:40:32] logcat hits:
-E/chromium( 5776): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.inthesea.passaura/cache/WebView/Crashpad: No such file or directory (2)
-I/ActivityManager(  499): Start proc 5813:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
-I/ActivityManager(  499): Start proc 5834:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.inthesea.passaura/org.chromium.content.app.SandboxedProcessService0:0}
-[07:40:32] ===== PART C2: the same app code in Chrome 83 (screenshot-able) =====
-[07:40:34] web build: 200
-[07:40:44] --- dump chrome-step-1 (6658 bytes)
+  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
+[07:44:36] ===== PART B =====
+[07:44:36] webview:     versionName=83.0.4103.106
+[07:44:36] chrome:      versionName=83.0.4103.106
+[07:44:37] webview package version:     versionName=83.0.4103.106
+[07:44:37] ===== PART C: startup error evidence =====
+[07:44:52] --- dump c10-after-relaunch (2136 bytes)
+[07:44:52] logcat hits:
+E/chromium( 6107): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.inthesea.passaura/cache/WebView/Crashpad: No such file or directory (2)
+I/ActivityManager(  496): Start proc 6160:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+I/ActivityManager(  496): Start proc 6170:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.inthesea.passaura/org.chromium.content.app.SandboxedProcessService0:0}
+[07:44:52] ===== PART C2: the same app code in Chrome 83 (screenshot-able) =====
+[07:44:54] web build: 200
+[07:45:04] --- dump chrome-step-1 (6658 bytes)
   node|Welcome to Chrome||com.android.chrome:id/title|[258,609][821,684]
   node|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.||com.android.chrome:id/tos_and_privacy|[66,1190][1014,1371]
   node|Help make Chrome better by sending usage statistics and crash reports to Google.||com.android.chrome:id/send_report_checkbox|[66,1459][1014,1579]
   node|Accept & continue||com.android.chrome:id/terms_accept|[340,2048][740,2072]
-[07:40:44] tap[chrome] 'Accept & continue' -> 540 2060
-[07:40:51] --- dump chrome-step-2 (7361 bytes)
+[07:45:04] tap[chrome] 'Accept & continue' -> 540 2060
+[07:45:12] --- dump chrome-step-2 (7361 bytes)
   node|Turn on sync?||com.android.chrome:id/signin_title|[44,563][420,638]
   node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,682][1036,793]
   node|Google may use your history to personalize Search, ads, and other Google services||com.android.chrome:id/signin_sync_description|[44,793][1036,892]
   node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,983][1036,1036]
   node|No thanks||com.android.chrome:id/negative_button|[44,2032][293,2072]
   node|Add account||com.android.chrome:id/positive_button|[738,2032][1036,2072]
-[07:40:51] tap[chrome] 'No thanks' -> 168 2052
-[07:40:59] --- dump chrome-step-3 (14294 bytes)
+[07:45:12] tap[chrome] 'No thanks' -> 168 2052
+[07:45:20] --- dump chrome-step-3 (8261 bytes)
   node||Web View||[0,145][1080,2072]
   node||Home|com.android.chrome:id/home_button|[0,145][132,299]
   node|localhost:8099/index.html||com.android.chrome:id/url_bar|[159,153][789,291]
   node||1 open tab, tap to switch tabs|com.android.chrome:id/tab_switcher_button|[816,145][948,299]
   node||More options|com.android.chrome:id/menu_button|[948,145][1080,299]
-  node||Arabic||[132,2054][335,2072]
-  node|ARABIC||com.android.chrome:id/translate_infobar_tab_text|[0,0][0,0]
-  node||English||[335,2054][562,2072]
-  node|ENGLISH||com.android.chrome:id/translate_infobar_tab_text|[0,0][0,0]
-  node||More options|com.android.chrome:id/translate_infobar_menu_button|[794,2054][926,2072]
-  node||Close|com.android.chrome:id/infobar_close_button|[926,2054][1080,2072]
-[07:40:59] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
-[07:40:59] chrome onboarding finished at step 3
-[07:41:32] web shots: 73010 out/w1.png 73010 out/w2.png 73010 out/w3.png 73010 out/w4.png 73010 out/w5.png 73010 out/w6.png 73010 out/w7.png 73010 out/w8.png 
-[07:41:32] web dumps: 26921 out/w1.xml 26921 out/w2.xml 26921 out/w3.xml 26921 out/w4.xml 26921 out/w5.xml 26921 out/w6.xml 26921 out/w7.xml 26921 out/w8.xml 
-[07:41:32] toast text seen: out/w1.xml:تعذر الوصول إلى قاعدة البيانات المحلية (IndexedDB). هذه الميزة غير متوفرة حاليًا على هذا الجهاز. out/w2.xml:تعذر الوصول إلى قاعدة البيانات المحلية (IndexedDB). هذه الميزة غير متوفرة حاليًا على هذا الجهاز. 
-[07:41:32] SKIP PART B: this image's WebView is too old for the app (crypto.randomUUID), needs API 33+
-[07:41:32] ===== PUBLISH =====
-[07:41:32] publishing to assets/capture-emulator-33
+[07:45:21] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
+[07:45:21] chrome onboarding finished at step 3
+[07:45:54] web shots: 73614 out/w1.png 73614 out/w2.png 73614 out/w3.png 73614 out/w4.png 73614 out/w5.png 73614 out/w6.png 73614 out/w7.png 73614 out/w8.png 
+[07:45:54] web dumps: 26921 out/w1.xml 26921 out/w2.xml 26921 out/w3.xml 26921 out/w4.xml 26921 out/w5.xml 26921 out/w6.xml 26921 out/w7.xml 26921 out/w8.xml 
+[07:45:54] toast text seen: out/w1.xml:تعذر الوصول إلى قاعدة البيانات المحلية (IndexedDB). هذه الميزة غير متوفرة حاليًا على هذا الجهاز. out/w2.xml:تعذر الوصول إلى قاعدة البيانات المحلية (IndexedDB). هذه الميزة غير متوفرة حاليًا على هذا الجهاز. 
+[07:45:54] SKIP PART B: this image's WebView is too old for the app (crypto.randomUUID), needs API 33+
+[07:45:54] ===== PUBLISH =====
+[07:45:54] publishing to assets/capture-emulator-33

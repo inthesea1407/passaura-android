@@ -1,130 +1,317 @@
-[09:59:48] sdk=33 model=sdk_gphone64_x86_64 size=Physical size: 1080x2340
+[10:14:50] sdk=33 model=sdk_gphone64_x86_64 size=Physical size: 1080x2340
 package:com.android.chrome
 package:com.android.vending
 package:com.google.android.documentsui
 package:com.google.android.packageinstaller
-[09:59:49] hide_error_dialogs=1
-[09:59:51] PART A skipped on this image: the install dialogs are captured on API 30, and this emulator is too slow to carry both
-[09:59:51] ===== PART B =====
-[09:59:51] webview:     versionName=109.0.5414.123
-[09:59:51] chrome:      versionName=109.0.5414.123
-[09:59:51] webview package version:     versionName=109.0.5414.123
-[09:59:52] installed: package:com.inthesea.passaura
-[10:00:01] enable PassAura as the autofill service
-[10:00:02] autofill_service=com.inthesea.passaura/.autofill.PassAuraAutofillService
-[10:00:02] pref now: <?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="require_auth" value="false" /></map>
-[10:00:04] local login page: 200
-[10:00:04] open saucedemo.com in Chrome (a public test site, fake credentials only)
-[10:00:16] --- dump chrome-step-1 (7270 bytes)
-  node|Welcome to Chrome||com.android.chrome:id/title|[263,1109][816,1191]
-  node|By continuing, you agree to the Terms of Service.
-To help improve the app, Chrome sends usage and crash data to Google. Manage||com.android.chrome:id/tos_and_privacy|[66,1279][1014,1460]
-  node|Accept & continue||com.android.chrome:id/terms_accept|[314,2076][765,2208]
-[10:00:17] tap[chrome] 'Accept & continue' -> 539 2142
-[10:00:23] --- dump chrome-step-2 (7991 bytes)
-  node|Turn on sync?||com.android.chrome:id/signin_title|[44,484][420,561]
-  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,605][1036,716]
-  node|Google may use your history to personalize Search and other Google services||com.android.chrome:id/signin_sync_description|[44,716][1036,815]
-  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,906][1036,959]
-  node|No thanks||com.android.chrome:id/negative_button|[44,2098][286,2230]
-  node|Add account||com.android.chrome:id/positive_button|[672,2098][1036,2230]
-[10:00:23] tap[chrome] 'No thanks' -> 165 2164
-[10:00:29] --- dump chrome-step-3 (4454 bytes)
-  node|Chrome notifications make things easier||com.android.chrome:id/notification_permission_rationale_title|[71,1326][1009,1478]
-  node|You’ll be able to easily manage media controls, Incognito sessions, downloads and more||com.android.chrome:id/notification_permission_rationale_message|[71,1511][1009,1610]
-  node|No thanks||com.android.chrome:id/negative_button|[446,1638][688,1770]
-  node|Continue||com.android.chrome:id/positive_button|[710,1638][1009,1770]
-[10:00:29] tap[chrome] 'No thanks' -> 567 1704
-[10:00:34] --- dump chrome-step-4 (9333 bytes)
-  node||Web View||[0,66][1080,2274]
-  node||Home|com.android.chrome:id/home_button|[0,66][132,220]
-  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,66][220,220]
-  node|saucedemo.com||com.android.chrome:id/url_bar|[231,74][794,212]
-  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,66][948,220]
-  node||More options|com.android.chrome:id/menu_button|[948,66][1080,220]
-[10:00:34] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
-[10:00:34] chrome onboarding finished at step 4
-[10:00:41] --- dump b01-chrome-login (19302 bytes)
-  node|Swag Labs|||[0,220][1080,2275]
-  node|Swag Labs|||[0,220][1080,517]
-  node|Login|||[159,558][921,1144]
-  node|Login||login-button|[159,965][921,1102]
-  node|Accepted usernames are:|||[159,1328][921,1386]
-  node|standard_user|||[159,1449][464,1501]
-  node|locked_out_user|||[159,1515][511,1567]
-  node|problem_user|||[159,1581][440,1633]
-  node|performance_glitch_user|||[159,1647][695,1699]
-  node|error_user|||[159,1713][396,1765]
-  node|visual_user|||[159,1779][418,1831]
-  node|Password for all users:|||[159,1894][921,1955]
-  node|secret_sauce|||[159,2010][440,2065]
-  node||Home|com.android.chrome:id/home_button|[0,66][132,220]
-  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,66][220,220]
-  node|saucedemo.com||com.android.chrome:id/url_bar|[231,74][794,212]
-  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,66][948,220]
-  node||More options|com.android.chrome:id/menu_button|[948,66][1080,220]
-[10:00:41] wait for the page to finish loading
-[10:00:41] the login form is up at step 1
-[10:00:41] type fake credentials and submit, so Android offers to save them with PassAura
-[10:00:41] tap[user] 'user-name' -> 540 613
-[10:00:43] tap[pass] 'password' -> 540 761
-[10:00:45] tap[login] 'login-button' -> 540 1033
-[10:00:59] --- dump b02-save-prompt (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:00:59] accept the save prompt (PassAura writes it into its native autofill list)
-[10:01:00] tap[save] no match in: Save حفظ Save password حفظ كلمة المرور
-[10:01:12] --- dump b03-after-save (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:12] reload the page, then let PassAura fill it
-[10:01:18] --- dump b04-page-again (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:24] --- dump b04-page-again (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:30] --- dump b04-page-again (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:37] --- dump b04-page-again (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:39] --- dump b04-page-again (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:39] record 30s while autofill fills the password
-[10:01:42] tap[user2] no match in: user-name Username
-[10:01:48] --- dump b05-autofill-popup (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:48] tap[pick] no match in: PassAura
-[10:01:54] --- dump b06-after-pick (5169 bytes)
-  node||Help|com.android.chrome:id/password_dialog_help_button|[910,656][1042,788]
-  node|Change your password||com.android.chrome:id/password_manager_dialog_title|[93,1173][987,1294]
-  node|The password you just used was found in a data breach. Google Password Manager recommends changing your password now.||com.android.chrome:id/password_manager_dialog_details|[93,1327][987,1490]
-  node|OK||com.android.chrome:id/positive_button|[789,1557][1031,1689]
-[10:01:54] the autofill service audit trail (native storage, read as root)
-[10:01:54] audit files: 
-[10:01:54] audit tail: 
-[10:01:54] wait for screenrecord to close the file (otherwise the mp4 has no moov atom)
-[10:02:09] TIMEOUT/FAIL: adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4
-[10:02:13] video: -rw-r--r-- 1 runner runner 105339 Dec 28 10:02 out/autofill.mp4
-[10:02:13] ===== PUBLISH =====
-[10:02:13] publishing to assets/capture-emulator-33
+[10:14:50] hide_error_dialogs=1
+[10:14:53] PART A skipped on this image: the install dialogs are captured on API 30, and this emulator is too slow to carry both
+[10:14:53] ===== PART B =====
+[10:14:53] webview:     versionName=109.0.5414.123
+[10:14:53] chrome:      versionName=109.0.5414.123
+[10:14:53] webview package version:     versionName=109.0.5414.123
+[10:14:55] installed: package:com.inthesea.passaura
+[10:15:04] enable PassAura as the autofill service
+[10:15:05] autofill_service=com.inthesea.passaura/.autofill.PassAuraAutofillService
+[10:15:05] pref now: <?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="require_auth" value="false" /></map>
+[10:15:07] local login page: 200
+[10:15:07] open saucedemo.com in Chrome (a public test site, fake credentials only)
+[10:15:20] --- dump chrome-step-1 (7194 bytes)
+  node|Welcome to Chrome||com.android.chrome:id/title|[0,962][1080,1039]
+  node|Add account to device||com.android.chrome:id/signin_fre_continue_button|[66,1779][1014,1911]
+  node|Use without an account||com.android.chrome:id/signin_fre_dismiss_button|[66,1911][1014,2043]
+  node|By continuing, you agree to the Terms of Service. To help improve the app, Chrome sends usage and crash data to Google. Manage||com.android.chrome:id/signin_fre_footer|[66,2076][1014,2208]
+[10:15:20] tap[chrome] 'Use without an account' -> 540 1977
+[10:15:27] --- dump chrome-step-2 (4454 bytes)
+  node|Chrome notifications make things easier||com.android.chrome:id/notification_permission_rationale_title|[71,1361][1009,1513]
+  node|You’ll be able to easily manage media controls, Incognito sessions, downloads and more||com.android.chrome:id/notification_permission_rationale_message|[71,1546][1009,1645]
+  node|No thanks||com.android.chrome:id/negative_button|[446,1673][688,1805]
+  node|Continue||com.android.chrome:id/positive_button|[710,1673][1009,1805]
+[10:15:27] tap[chrome] 'No thanks' -> 567 1739
+[10:15:32] --- dump chrome-step-3 (9355 bytes)
+  node||Web View||[0,136][1080,2274]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[10:15:33] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
+[10:15:33] chrome onboarding finished at step 3
+[10:15:39] --- dump b01-chrome-login (19326 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[10:15:39] wait for the page to finish loading
+[10:15:39] the login form is up at step 1
+[10:15:39] type fake credentials and submit, so Android offers to save them with PassAura
+[10:15:39] tap[user] 'user-name' -> 540 683
+[10:15:42] tap[pass] 'password' -> 540 831
+[10:15:44] tap[login] 'login-button' -> 540 1103
+[10:15:59] --- dump b02-save-prompt (37330 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Open Menu||react-burger-menu-btn|[55,345][110,400]
+  node|Open Menu|||[55,345][110,400]
+  node|Swag Labs|||[134,301][946,433]
+  node|Cart, empty|||[915,314][1028,430]
+  node|Products|||[38,493][253,562]
+  node|Sort products|||[926,485][1039,573]
+  node|View details for Sauce Labs Backpack||item_4_img_link|[66,721][1014,1412]
+  node|View details for Sauce Labs Backpack||item_4_title_link|[93,1456][948,1530]
+  node|carry.allTheThings() with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection.|||[93,1546][948,1714]
+  node|$29.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-backpack|[0,0][0,0]
+  node|View details for Sauce Labs Bike Light||item_0_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Bike Light||item_0_title_link|[0,0][0,0]
+  node|A red light isn't the desired state in testing but it sure helps when riding your bike at night. Water-resistant with 3 lighting modes, 1 AAA battery included.|||[0,0][0,0]
+  node|$9.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-bike-light|[0,0][0,0]
+  node|View details for Sauce Labs Bolt T-Shirt||item_1_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Bolt T-Shirt||item_1_title_link|[0,0][0,0]
+  node|Get your testing superhero on with the Sauce Labs bolt T-shirt. From American Apparel, 100% ringspun combed cotton, heather gray with red bolt.|||[0,0][0,0]
+  node|$15.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-bolt-t-shirt|[0,0][0,0]
+  node|View details for Sauce Labs Fleece Jacket||item_5_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Fleece Jacket||item_5_title_link|[0,0][0,0]
+  node|It's not every day that you come across a midweight quarter-zip fleece jacket capable of handling everything from a relaxing day outdoors to a busy day at the office.|||[0,0][0,0]
+  node|$49.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-fleece-jacket|[0,0][0,0]
+  node|View details for Sauce Labs Onesie||item_2_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Onesie||item_2_title_link|[0,0][0,0]
+  node|Rib snap infant onesie for the junior automation engineer in development. Reinforced 3-snap bottom closure, two-needle hemmed sleeved and bottom won't unravel.|||[0,0][0,0]
+  node|$7.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-onesie|[0,0][0,0]
+  node|View details for Test.allTheThings() T-Shirt (Red)||item_3_img_link|[0,0][0,0]
+  node|View details for Test.allTheThings() T-Shirt (Red)||item_3_title_link|[0,0][0,0]
+  node|This classic Sauce Labs t-shirt is perfect to wear when cozying up to your keyboard to automate a few tests. Super-soft and comfy ringspun combed cotton.|||[0,0][0,0]
+  node|$15.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-test.allthethings()-t-shirt-(red)|[0,0][0,0]
+  node||X||[0,0][0,0]
+  node|X|||[0,0][0,0]
+  node||Facebook||[0,0][0,0]
+  node|Facebook|||[0,0][0,0]
+  node||LinkedIn||[0,0][0,0]
+  node|LinkedIn|||[0,0][0,0]
+  node|© 2026 Sauce Labs. All Rights Reserved. Terms of Service | Privacy Policy|||[0,0][0,0]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com/inventory.html||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+  node|Save password?||com.android.chrome:id/message_title|[165,301][681,360]
+  node|To Google Password Manager on this device||com.android.chrome:id/message_description|[165,360][681,443]
+  node||More options|com.android.chrome:id/message_secondary_button|[681,306][802,438]
+  node|Save||com.android.chrome:id/message_primary_button|[805,268][1047,476]
+[10:15:59] accept the save prompt (PassAura writes it into its native autofill list)
+[10:15:59] tap[save] 'Save' -> 423 330
+[10:16:12] --- dump b03-after-save (37330 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Open Menu||react-burger-menu-btn|[55,345][110,400]
+  node|Open Menu|||[55,345][110,400]
+  node|Swag Labs|||[134,301][946,433]
+  node|Cart, empty|||[915,314][1028,430]
+  node|Products|||[38,493][253,562]
+  node|Sort products|||[926,485][1039,573]
+  node|View details for Sauce Labs Backpack||item_4_img_link|[66,721][1014,1412]
+  node|View details for Sauce Labs Backpack||item_4_title_link|[93,1456][948,1530]
+  node|carry.allTheThings() with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection.|||[93,1546][948,1714]
+  node|$29.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-backpack|[0,0][0,0]
+  node|View details for Sauce Labs Bike Light||item_0_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Bike Light||item_0_title_link|[0,0][0,0]
+  node|A red light isn't the desired state in testing but it sure helps when riding your bike at night. Water-resistant with 3 lighting modes, 1 AAA battery included.|||[0,0][0,0]
+  node|$9.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-bike-light|[0,0][0,0]
+  node|View details for Sauce Labs Bolt T-Shirt||item_1_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Bolt T-Shirt||item_1_title_link|[0,0][0,0]
+  node|Get your testing superhero on with the Sauce Labs bolt T-shirt. From American Apparel, 100% ringspun combed cotton, heather gray with red bolt.|||[0,0][0,0]
+  node|$15.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-bolt-t-shirt|[0,0][0,0]
+  node|View details for Sauce Labs Fleece Jacket||item_5_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Fleece Jacket||item_5_title_link|[0,0][0,0]
+  node|It's not every day that you come across a midweight quarter-zip fleece jacket capable of handling everything from a relaxing day outdoors to a busy day at the office.|||[0,0][0,0]
+  node|$49.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-fleece-jacket|[0,0][0,0]
+  node|View details for Sauce Labs Onesie||item_2_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Onesie||item_2_title_link|[0,0][0,0]
+  node|Rib snap infant onesie for the junior automation engineer in development. Reinforced 3-snap bottom closure, two-needle hemmed sleeved and bottom won't unravel.|||[0,0][0,0]
+  node|$7.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-onesie|[0,0][0,0]
+  node|View details for Test.allTheThings() T-Shirt (Red)||item_3_img_link|[0,0][0,0]
+  node|View details for Test.allTheThings() T-Shirt (Red)||item_3_title_link|[0,0][0,0]
+  node|This classic Sauce Labs t-shirt is perfect to wear when cozying up to your keyboard to automate a few tests. Super-soft and comfy ringspun combed cotton.|||[0,0][0,0]
+  node|$15.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-test.allthethings()-t-shirt-(red)|[0,0][0,0]
+  node||X||[0,0][0,0]
+  node|X|||[0,0][0,0]
+  node||Facebook||[0,0][0,0]
+  node|Facebook|||[0,0][0,0]
+  node||LinkedIn||[0,0][0,0]
+  node|LinkedIn|||[0,0][0,0]
+  node|© 2026 Sauce Labs. All Rights Reserved. Terms of Service | Privacy Policy|||[0,0][0,0]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com/inventory.html||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+  node|Save password?||com.android.chrome:id/message_title|[165,301][681,360]
+  node|To Google Password Manager on this device||com.android.chrome:id/message_description|[165,360][681,443]
+  node||More options|com.android.chrome:id/message_secondary_button|[681,306][802,438]
+  node|Save||com.android.chrome:id/message_primary_button|[805,268][1047,476]
+[10:16:12] the save sheet is still up
+[10:16:12] tap[save2] 'Save' -> 423 330
+[10:16:19] --- dump b03b-after-save (37330 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Open Menu||react-burger-menu-btn|[55,345][110,400]
+  node|Open Menu|||[55,345][110,400]
+  node|Swag Labs|||[134,301][946,433]
+  node|Cart, empty|||[915,314][1028,430]
+  node|Products|||[38,493][253,562]
+  node|Sort products|||[926,485][1039,573]
+  node|View details for Sauce Labs Backpack||item_4_img_link|[66,721][1014,1412]
+  node|View details for Sauce Labs Backpack||item_4_title_link|[93,1456][948,1530]
+  node|carry.allTheThings() with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection.|||[93,1546][948,1714]
+  node|$29.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-backpack|[0,0][0,0]
+  node|View details for Sauce Labs Bike Light||item_0_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Bike Light||item_0_title_link|[0,0][0,0]
+  node|A red light isn't the desired state in testing but it sure helps when riding your bike at night. Water-resistant with 3 lighting modes, 1 AAA battery included.|||[0,0][0,0]
+  node|$9.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-bike-light|[0,0][0,0]
+  node|View details for Sauce Labs Bolt T-Shirt||item_1_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Bolt T-Shirt||item_1_title_link|[0,0][0,0]
+  node|Get your testing superhero on with the Sauce Labs bolt T-shirt. From American Apparel, 100% ringspun combed cotton, heather gray with red bolt.|||[0,0][0,0]
+  node|$15.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-bolt-t-shirt|[0,0][0,0]
+  node|View details for Sauce Labs Fleece Jacket||item_5_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Fleece Jacket||item_5_title_link|[0,0][0,0]
+  node|It's not every day that you come across a midweight quarter-zip fleece jacket capable of handling everything from a relaxing day outdoors to a busy day at the office.|||[0,0][0,0]
+  node|$49.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-fleece-jacket|[0,0][0,0]
+  node|View details for Sauce Labs Onesie||item_2_img_link|[0,0][0,0]
+  node|View details for Sauce Labs Onesie||item_2_title_link|[0,0][0,0]
+  node|Rib snap infant onesie for the junior automation engineer in development. Reinforced 3-snap bottom closure, two-needle hemmed sleeved and bottom won't unravel.|||[0,0][0,0]
+  node|$7.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-sauce-labs-onesie|[0,0][0,0]
+  node|View details for Test.allTheThings() T-Shirt (Red)||item_3_img_link|[0,0][0,0]
+  node|View details for Test.allTheThings() T-Shirt (Red)||item_3_title_link|[0,0][0,0]
+  node|This classic Sauce Labs t-shirt is perfect to wear when cozying up to your keyboard to automate a few tests. Super-soft and comfy ringspun combed cotton.|||[0,0][0,0]
+  node|$15.99|||[0,0][0,0]
+  node|Add to cart||add-to-cart-test.allthethings()-t-shirt-(red)|[0,0][0,0]
+  node||X||[0,0][0,0]
+  node|X|||[0,0][0,0]
+  node||Facebook||[0,0][0,0]
+  node|Facebook|||[0,0][0,0]
+  node||LinkedIn||[0,0][0,0]
+  node|LinkedIn|||[0,0][0,0]
+  node|© 2026 Sauce Labs. All Rights Reserved. Terms of Service | Privacy Policy|||[0,0][0,0]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com/inventory.html||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+  node|Save password?||com.android.chrome:id/message_title|[165,301][681,360]
+  node|To Google Password Manager on this device||com.android.chrome:id/message_description|[165,360][681,443]
+  node||More options|com.android.chrome:id/message_secondary_button|[681,306][802,438]
+  node|Save||com.android.chrome:id/message_primary_button|[805,268][1047,476]
+[10:16:19] reload the page, then let PassAura fill it
+[10:16:26] --- dump b04-page-again (19326 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[10:16:28] --- dump b04-page-again (19326 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[10:16:28] record 30s while autofill fills the password
+[10:16:31] tap[user2] 'user-name' -> 540 683
+[10:16:38] --- dump b05-autofill-popup (19326 bytes)
+  node|Swag Labs|||[0,290][1080,1509]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1509]
+  node|locked_out_user|||[159,1585][511,1509]
+  node|problem_user|||[159,1651][440,1509]
+  node|performance_glitch_user|||[159,1717][695,1509]
+  node|error_user|||[159,1783][396,1509]
+  node|visual_user|||[159,1849][418,1509]
+  node|Password for all users:|||[159,1964][921,1509]
+  node|secret_sauce|||[159,2080][440,1509]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[10:16:38] tap[pick] no match in: PassAura
+[10:16:44] --- dump b06-after-pick (19326 bytes)
+  node|Swag Labs|||[0,290][1080,1509]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1509]
+  node|locked_out_user|||[159,1585][511,1509]
+  node|problem_user|||[159,1651][440,1509]
+  node|performance_glitch_user|||[159,1717][695,1509]
+  node|error_user|||[159,1783][396,1509]
+  node|visual_user|||[159,1849][418,1509]
+  node|Password for all users:|||[159,1964][921,1509]
+  node|secret_sauce|||[159,2080][440,1509]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[10:16:44] the autofill service audit trail (native storage, read as root)
+[10:16:44] audit files: 
+[10:16:44] audit tail: 
+[10:16:44] wait for screenrecord to close the file (otherwise the mp4 has no moov atom)
+[10:16:58] TIMEOUT/FAIL: adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4
+[10:17:04] video: -rw-r--r-- 1 runner runner 665986 Dec 28 10:17 out/autofill.mp4
+[10:17:04] ===== PUBLISH =====
+[10:17:04] publishing to assets/capture-emulator-33

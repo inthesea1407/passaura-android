@@ -3,6 +3,8 @@ set +e
 mkdir -p out; L=out/run.log; : > "$L"; P=com.inthesea.passaura
 s(){ echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$L"; }
 adb wait-for-device; adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+adb root >/dev/null 2>&1; sleep 5; adb wait-for-device
+adb shell wm size 1080x1920 >/dev/null 2>&1; adb shell wm density 420 >/dev/null 2>&1; sleep 3
 adb shell dumpsys webviewupdate > out/wv.txt 2>&1
 WV=$(grep -oE "[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" out/wv.txt | head -1); s "WEBVIEW_VERSION=$WV"
 SIZE=$(adb shell wm size | tr -d '\r' | grep -oE "[0-9]+x[0-9]+" | head -1); s "SCREEN=$SIZE"

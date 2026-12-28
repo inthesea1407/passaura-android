@@ -47,6 +47,8 @@ jobs:
           import pathlib
           p = pathlib.Path('app/build.gradle')
           s = p.read_text()
+          s = s.replace('    namespace "com.inthesea.passaura"',
+                        '    namespace "com.inthesea.passaura"\n    buildFeatures { buildConfig true }', 1)
           s = s.replace('    defaultConfig {\n        applicationId "com.inthesea.passaura"',
                         '    defaultConfig {\n        applicationId "com.inthesea.passaura"\n        buildConfigField "boolean", "CAPTURE_BUILD", "false"', 1)
           s = s.replace('        debug {\n',
@@ -59,7 +61,11 @@ jobs:
       - name: Build the capture APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug -x verifyWebAssetsFresh --no-daemon --stacktrace
+          set +e
+          ./gradlew assembleDebug -x verifyWebAssetsFresh --no-daemon > /tmp/build.log 2>&1
+          rc=$?
+          tail -60 /tmp/build.log
+          exit $rc
 
       - name: Publish the APK to this branch (never a release)
         if: always()
@@ -68,6 +74,7 @@ jobs:
           ls -la app/build/outputs/apk/debug/ || true
           mkdir -p capture-build
           cp app/build/outputs/apk/debug/app-debug.apk capture-build/PassAura-capture-debug.apk || true
+          cp /tmp/build.log capture-build/build-error.txt 2>/dev/null || true
           ls -la capture-build || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -37,7 +37,7 @@ jobs:
           n = 0
           for p in root.rglob('*.java'):
               s = p.read_text()
-              s2 = pat.sub('if (!BuildConfig.CAPTURE_BUILD) getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);', s)
+              s2 = pat.sub('if (!BuildConfig.CAPTURE_BUILD) getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);', s)
               if s2 != s:
                   p.write_text(s2)
                   n += 1

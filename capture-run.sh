@@ -123,7 +123,12 @@ say "===== PART A ====="
 # did not open it on a title tap, so this tries the icon, then the provider URI, then
 # pm install (which installs with no dialog - the shell holds INSTALL_PACKAGES - and is
 # what makes the startup-error evidence possible on API 30).
-T adb push /tmp/apk/PassAura-3.12.5.apk /sdcard/Download/
+T adb wait-for-device
+for i in 1 2 3; do
+  if T adb push /tmp/apk/PassAura-3.12.5.apk /sdcard/Download/; then break; fi
+  say "push to /sdcard failed, retry $i"
+  sleep 5
+done
 T adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/PassAura-3.12.5.apk >/dev/null 2>&1
 T adb shell content call --uri content://media/external/file --method scan_file --arg /sdcard/Download/PassAura-3.12.5.apk >> "$LOG" 2>&1
 sleep 2
@@ -194,6 +199,9 @@ if [ "${sdknum:-0}" -lt 33 ]; then
   T adb shell am force-stop com.android.chrome
   sleep 2
   T adb shell am start -a android.intent.action.VIEW -d "http://localhost:8099/index.html" -p com.android.chrome
+  sleep 6
+  dismiss_chrome
+  sleep 3
   for i in 1 2 3 4 5 6 7 8; do
     sleep 2
     T adb exec-out screencap -p > "out/w$i.png" 2>/dev/null
@@ -268,8 +276,18 @@ say "local login page: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1
 
 say "launch PassAura and create the vault"
 T adb shell am start -n com.inthesea.passaura/.MainActivity
-sleep 15
+# This emulator is slow enough that the WebView app trips the ANR watchdog on first paint.
+# Wait in 10s steps, dismiss "Wait" on the ANR dialog, and only act once a real screen is up.
+for i in 1 2 3 4 5 6 7 8; do
+  sleep 10
+  T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  T adb pull /sdcard/ui.xml out/ui-last.xml >/dev/null 2>&1
+  if has "aerr_wait"; then say "step $i: ANR dialog, tapping Wait"; T adb shell input tap 540 1339; fi
+  if has "epTitle" || has "authTitle" || has "homeAddLoginBtn"; then say "step $i: the app is up"; break; fi
+  say "step $i: waiting for the app"
+done
 dump b01-app-launch
+if has "aerr_wait"; then say "ANR again, tapping Wait"; T adb shell input tap 540 1339; sleep 5; fi
 say "edition picker: tap the free card by coordinate (its text node is one merged line)"
 T adb shell input tap 550 1022
 sleep 4

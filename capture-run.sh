@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# v21 - single-workflow branch: only the API 33 workflow lives here now.
 # PassAura 3.12.5 - two captures on a real Android emulator (GitHub runner, KVM):
 #   A) the dialogs Android shows when installing the APK from outside Google Play
 #   B) a screen recording of PassAura filling a password with autofill
@@ -316,13 +317,14 @@ tapfirst pass "password" "Password" || true
 textype "secret_sauce"
 sleep 1
 tapfirst login "login-button" "Login" || true
-sleep 8
+sleep 12
 dump b02-save-prompt
 
 say "accept the save prompt (PassAura writes it into its native autofill list)"
 tapfirst save "Save" "حفظ" "Save password" "حفظ كلمة المرور" || true
-sleep 8
+sleep 10
 dump b03-after-save
+if has "Save"; then say "the save sheet is still up"; tapfirst save2 "Save" "حفظ" || true; sleep 5; dump b03b-after-save; fi
 
 say "reload the page, then let PassAura fill it"
 T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome

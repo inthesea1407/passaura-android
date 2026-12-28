@@ -57,6 +57,18 @@ jobs:
           PY
           grep -n "CAPTURE_BUILD\|applicationIdSuffix" app/build.gradle
           grep -rn "CAPTURE_BUILD" app/src/main/java | head -12
+          # Capture build only: cheaper key derivation so the emulator survives it.
+          # This edit lives in this CI job and is never committed back to the source.
+          python3 - <<'PY2'
+          import pathlib
+          p = pathlib.Path('web_src/src/js/crypto.js'); s = p.read_text()
+          old = "        time: 3,\n        mem: 65536, // 64 MiB in KiB"
+          new = "        time: 1,\n        mem: 19456, // capture build only: 19 MiB, t=1"
+          assert old in s, 'kdf constants not found'
+          p.write_text(s.replace(old, new, 1))
+          print('kdf lowered for the capture build')
+          PY2
+          python3 tools/build_web.py
 
       - name: Build the capture APK
         run: |

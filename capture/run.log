@@ -1,132 +1,401 @@
-[07:43:36] sdk=30 model=sdk_gphone_x86_64 size=Physical size: 1080x2340
+[08:06:37] sdk=33 model=sdk_gphone64_x86_64 size=Physical size: 1080x2340
 package:com.android.chrome
 package:com.android.vending
 package:com.google.android.documentsui
 package:com.google.android.packageinstaller
-[07:43:41] ===== PART A =====
+[08:06:40] ===== PART A =====
 Result: Bundle[{android.intent.extra.STREAM=null}]
-[07:43:46] downloads dir: total 7688
--rw------- 1 u0_a159 u0_a159 7868004 2026-12-28 07:42 PassAura-3.12.5.apk
-[07:43:47] files app asks for install permission: 0
-[07:43:47] a1: Downloads app, tap the APK icon
-[07:43:57] --- dump a1-downloads (21522 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
-  node|Images|||[22,453][292,585]
-  node|Audio|||[314,453][556,585]
-  node|Videos|||[578,453][839,585]
-  node|Documents|||[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
-  node||Show roots||[22,167][176,299]
-  node|Downloads|||[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
-  node||More options||[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:44:11] --- dump a2-tap-icon (21522 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
-  node|Images|||[22,453][292,585]
-  node|Audio|||[314,453][556,585]
-  node|Videos|||[578,453][839,585]
-  node|Documents|||[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
-  node||Show roots||[22,167][176,299]
-  node|Downloads|||[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
-  node||More options||[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:44:11] tap[apk] 'PassAura-3.12.5.apk' -> 350 1271
-[07:44:20] --- dump a2b-tap-title (21522 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
-  node|Images|||[22,453][292,585]
-  node|Audio|||[314,453][556,585]
-  node|Videos|||[578,453][839,585]
-  node|Documents|||[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
-  node||Show roots||[22,167][176,299]
-  node|Downloads|||[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
-  node||More options||[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:44:21] a2: still no dialog from the Files app
-[07:44:21] a2c: the same file through the storage provider URI
-[07:44:31] --- dump a2c-content-uri (21522 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
-  node|Images|||[22,453][292,585]
-  node|Audio|||[314,453][556,585]
-  node|Videos|||[578,453][839,585]
-  node|Documents|||[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
-  node||Show roots||[22,167][176,299]
-  node|Downloads|||[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
-  node||More options||[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:44:31] a3: pm install from /data/local/tmp - /sdcard is blocked for system_server by SELinux
+[08:06:58] downloads dir: total 7688
+-rw-rw---- 1 u0_a169 media_rw 7868004 2026-12-28 08:04 PassAura-3.12.5.apk
+[08:06:59] files app asks for install permission: 0
+[08:06:59] a1: Downloads app, tap the APK icon
+[08:07:08] --- dump a1-downloads (20401 bytes)
+  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,271][303,403]
+  node|Images|||[66,403][335,535]
+  node|Audio|||[357,403][599,535]
+  node|Videos|||[621,403][882,535]
+  node|Documents|||[904,403][1080,535]
+  node|Files in Downloads||com.google.android.documentsui:id/header_title|[66,535][882,700]
+  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,551][1014,683]
+  node||Show roots||[0,136][154,268]
+  node|Downloads|||[198,165][471,239]
+  node||Search|com.google.android.documentsui:id/option_menu_search|[816,136][948,268]
+  node||More options||[948,136][1080,268]
+  node|PassAura-3.12.5.apk||android:id/title|[204,1196][496,1249]
+  node|7.87 MB||com.google.android.documentsui:id/details|[204,1249][328,1293]
+  node|8:04 AM||com.google.android.documentsui:id/date|[339,1249][463,1293]
+[08:07:19] --- dump a2-tap-icon (4997 bytes)
+  node|Your phone and personal data are more vulnerable to attack by unknown apps. By installing this app, you agree that you are responsible for any damage to your phone or loss of data that may result from its use.||android:id/message|[71,985][1009,1304]
+  node|Cancel||android:id/button2|[570,1315][754,1464]
+  node|Continue||android:id/button1|[754,1315][976,1464]
+[08:07:19] tap[apk] no match in: PassAura-3.12.5.apk PassAura
+[08:07:30] --- dump a2b-tap-title (4997 bytes)
+  node|Your phone and personal data are more vulnerable to attack by unknown apps. By installing this app, you agree that you are responsible for any damage to your phone or loss of data that may result from its use.||android:id/message|[71,985][1009,1304]
+  node|Cancel||android:id/button2|[570,1315][754,1464]
+  node|Continue||android:id/button1|[754,1315][976,1464]
+[08:07:30] a2: the block dialog appeared
+[08:07:30] a2c: the same file through the storage provider URI
+[08:07:41] --- dump a2c-content-uri (4997 bytes)
+  node|Your phone and personal data are more vulnerable to attack by unknown apps. By installing this app, you agree that you are responsible for any damage to your phone or loss of data that may result from its use.||android:id/message|[71,985][1009,1304]
+  node|Cancel||android:id/button2|[570,1315][754,1464]
+  node|Continue||android:id/button1|[754,1315][976,1464]
+[08:07:41] a2c: the block dialog appeared
+[08:07:41] a3: pm install from /data/local/tmp - /sdcard is blocked for system_server by SELinux
 Success
-[07:44:31] passaura after pm install: package:com.inthesea.passaura
-[07:44:36] --- dump a3-after-pm-install (21522 bytes)
-  node|Downloads||com.google.android.documentsui:id/breadcrumb_text|[0,321][303,453]
-  node|Images|||[22,453][292,585]
-  node|Audio|||[314,453][556,585]
-  node|Videos|||[578,453][839,585]
-  node|Documents|||[861,453][1080,585]
-  node|FILES IN DOWNLOADS||com.google.android.documentsui:id/header_title|[66,585][882,750]
-  node||List view|com.google.android.documentsui:id/sub_menu_list|[882,601][1014,733]
-  node||Show roots||[22,167][176,299]
-  node|Downloads|||[220,196][493,270]
-  node||Search|com.google.android.documentsui:id/option_menu_search|[794,167][926,299]
-  node||More options||[926,167][1058,299]
-  node|PassAura-3.12.5.apk||android:id/title|[205,1245][495,1298]
-  node|7.87 MB||com.google.android.documentsui:id/details|[205,1298][329,1342]
-  node|7:42 AM||com.google.android.documentsui:id/date|[340,1298][464,1342]
-[07:44:36] ===== PART B =====
-[07:44:36] webview:     versionName=83.0.4103.106
-[07:44:36] chrome:      versionName=83.0.4103.106
-[07:44:37] webview package version:     versionName=83.0.4103.106
-[07:44:37] ===== PART C: startup error evidence =====
-[07:44:52] --- dump c10-after-relaunch (2136 bytes)
-[07:44:52] logcat hits:
-E/chromium( 6107): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.inthesea.passaura/cache/WebView/Crashpad: No such file or directory (2)
-I/ActivityManager(  496): Start proc 6160:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
-I/ActivityManager(  496): Start proc 6170:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.inthesea.passaura/org.chromium.content.app.SandboxedProcessService0:0}
-[07:44:52] ===== PART C2: the same app code in Chrome 83 (screenshot-able) =====
-[07:44:54] web build: 200
-[07:45:04] --- dump chrome-step-1 (6658 bytes)
-  node|Welcome to Chrome||com.android.chrome:id/title|[258,609][821,684]
-  node|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.||com.android.chrome:id/tos_and_privacy|[66,1190][1014,1371]
-  node|Help make Chrome better by sending usage statistics and crash reports to Google.||com.android.chrome:id/send_report_checkbox|[66,1459][1014,1579]
-  node|Accept & continue||com.android.chrome:id/terms_accept|[340,2048][740,2072]
-[07:45:04] tap[chrome] 'Accept & continue' -> 540 2060
-[07:45:12] --- dump chrome-step-2 (7361 bytes)
-  node|Turn on sync?||com.android.chrome:id/signin_title|[44,563][420,638]
-  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,682][1036,793]
-  node|Google may use your history to personalize Search, ads, and other Google services||com.android.chrome:id/signin_sync_description|[44,793][1036,892]
-  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,983][1036,1036]
-  node|No thanks||com.android.chrome:id/negative_button|[44,2032][293,2072]
-  node|Add account||com.android.chrome:id/positive_button|[738,2032][1036,2072]
-[07:45:12] tap[chrome] 'No thanks' -> 168 2052
-[07:45:20] --- dump chrome-step-3 (8261 bytes)
-  node||Web View||[0,145][1080,2072]
-  node||Home|com.android.chrome:id/home_button|[0,145][132,299]
-  node|localhost:8099/index.html||com.android.chrome:id/url_bar|[159,153][789,291]
-  node||1 open tab, tap to switch tabs|com.android.chrome:id/tab_switcher_button|[816,145][948,299]
-  node||More options|com.android.chrome:id/menu_button|[948,145][1080,299]
-[07:45:21] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
-[07:45:21] chrome onboarding finished at step 3
-[07:45:54] web shots: 73614 out/w1.png 73614 out/w2.png 73614 out/w3.png 73614 out/w4.png 73614 out/w5.png 73614 out/w6.png 73614 out/w7.png 73614 out/w8.png 
-[07:45:54] web dumps: 26921 out/w1.xml 26921 out/w2.xml 26921 out/w3.xml 26921 out/w4.xml 26921 out/w5.xml 26921 out/w6.xml 26921 out/w7.xml 26921 out/w8.xml 
-[07:45:54] toast text seen: out/w1.xml:تعذر الوصول إلى قاعدة البيانات المحلية (IndexedDB). هذه الميزة غير متوفرة حاليًا على هذا الجهاز. out/w2.xml:تعذر الوصول إلى قاعدة البيانات المحلية (IndexedDB). هذه الميزة غير متوفرة حاليًا على هذا الجهاز. 
-[07:45:54] SKIP PART B: this image's WebView is too old for the app (crypto.randomUUID), needs API 33+
-[07:45:54] ===== PUBLISH =====
-[07:45:54] publishing to assets/capture-emulator-33
+[08:07:42] passaura after pm install: package:com.inthesea.passaura
+[08:07:48] --- dump a3-after-pm-install (4997 bytes)
+  node|Your phone and personal data are more vulnerable to attack by unknown apps. By installing this app, you agree that you are responsible for any damage to your phone or loss of data that may result from its use.||android:id/message|[71,985][1009,1304]
+  node|Cancel||android:id/button2|[570,1315][754,1464]
+  node|Continue||android:id/button1|[754,1315][976,1464]
+[08:07:48] ===== PART B =====
+[08:07:48] webview:     versionName=109.0.5414.123
+[08:07:48] chrome:      versionName=109.0.5414.123
+[08:07:48] webview package version:     versionName=109.0.5414.123
+[08:07:49] installed: package:com.inthesea.passaura
+[08:07:59] enable PassAura as the autofill service
+[08:07:59] autofill_service=com.inthesea.passaura/.autofill.PassAuraAutofillService
+[08:07:59] pref now: <?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="require_auth" value="false" /></map>
+[08:08:01] local login page: 200
+[08:08:01] launch PassAura and create the vault
+[08:08:15] step 1: waiting for the app
+[08:08:27] step 2: waiting for the app
+[08:08:40] step 3: the app is up
+[08:08:42] --- dump b01-app-launch (17384 bytes)
+  node|PassAura Enterprise|||[0,136][1080,2276]
+  node|اختر نسخة PassAura||epTitle|[66,598][1034,708]
+  node|يمكنك تغيير النسخة لاحقًا من الإعدادات.||epSub|[66,721][1034,787]
+  node|مجاني بدون كود. فحص روابط مرتين يوميًا.|||[66,845][1034,1200]
+  node|Plus بكود تفعيل. يفتح متصفح الكوكيز وأدوات المطورين وتغيير الأيقونة وفحص تسريبات كلمات المرور و٥٠ فحص روابط شهريًا.|||[66,1247][1034,1758]
+  node|بريميوم بكود تفعيل. كل الميزات مفتوحة وفحص الروابط غير محدود.|||[66,1805][1034,2239]
+  node|لا إعلانات ولا عملات في أي نسخة. Plus وPremium بكود تفعيل من موقع PassAura.||epNote|[82,2283][1017,2276]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,922][800,1013]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,1016][800,1071]
+  node|كلمة المرور الرئيسية|||[118,1145][981,1205]
+  node|إظهار|||[145,1249][247,1351]
+  node|تأكيد كلمة المرور|||[118,1420][981,1480]
+  node|إظهار|||[145,1522][247,1626]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1709][981,1843]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1879][863,1978]
+  node|AES-256-GCM|||[693,2096][836,2124]
+  node|Zero Knowledge|||[442,2096][618,2124]
+  node|Local Storage|||[220,2096][371,2124]
+  node|PassAura Enterprise|||[599,2198][833,2231]
+  node|•|||[572,2198][583,2231]
+  node|Secure Password Manager|||[247,2198][552,2231]
+  node|تم بنجاح||toastMessage|[759,1970][874,2022]
+[08:08:42] edition picker: tap the free card by coordinate (its text node is one merged line)
+[08:08:48] --- dump b01b-after-edition (13824 bytes)
+  node|PassAura Enterprise|||[0,136][1080,2276]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,922][800,1013]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,1016][800,1071]
+  node|كلمة المرور الرئيسية|||[118,1145][981,1205]
+  node|إظهار|||[145,1249][247,1351]
+  node|تأكيد كلمة المرور|||[118,1420][981,1480]
+  node|إظهار|||[145,1522][247,1626]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1709][981,1843]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1879][863,1978]
+  node|AES-256-GCM|||[693,2096][836,2124]
+  node|Zero Knowledge|||[442,2096][618,2124]
+  node|Local Storage|||[220,2096][371,2124]
+  node|PassAura Enterprise|||[599,2198][833,2231]
+  node|•|||[572,2198][583,2231]
+  node|Secure Password Manager|||[247,2198][552,2231]
+  node|تم بنجاح||toastMessage|[759,1970][874,2022]
+[08:08:48] tap[anr] no match in: aerr_wait
+[08:08:48] tap[master] 'masterPasswordInput' -> 549 1298
+[08:08:57] --- dump b02a-typed-master (12837 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,922][800,1013]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,1016][800,1071]
+  node|كلمة المرور الرئيسية|||[118,1145][981,1205]
+  node|••••••••••••••••••||masterPasswordInput|[123,1227][976,1370]
+  node|إظهار|||[145,1249][247,1351]
+  node|تأكيد كلمة المرور|||[118,1420][981,1480]
+  node|إظهار|||[145,1522][247,1509]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1709][981,1509]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1879][863,1509]
+  node|AES-256-GCM|||[693,2096][836,1509]
+  node|Zero Knowledge|||[442,2096][618,1509]
+  node|Local Storage|||[220,2096][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:08:57] tap[confirm] 'confirmPasswordInput' -> 549 1505
+[08:09:04] --- dump b02b-typed-both (12869 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:09:04] scroll down to reach the create button
+[08:09:08] tap[create] 'authSubmitBtn' -> 549 1388
+[08:09:33] tap[anr] no match in: aerr_wait
+[08:09:57] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:09:57] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b03-after-create.xml
+[08:09:57] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:09:57] --- dump b03-after-create (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:09:57] tap[later] no match in: لاحقًا Later
+[08:10:01] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:01] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b04-home.xml
+[08:10:01] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:01] --- dump b04-home (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:01] add one login for a real domain
+[08:10:01] tap[addlogin] no match in: حساب جديد homeAddLoginBtn Login
+[08:10:05] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:05] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b05-modal.xml
+[08:10:05] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:05] --- dump b05-modal (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:05] tap[namefield] no match in: Facebook / Gmail / GitHub platformName
+[08:10:05] TIMEOUT/FAIL: adb shell input text SauceDemo
+[08:10:05] tap[emailfield] no match in: accountEmail البريد الإلكتروني
+[08:10:05] TIMEOUT/FAIL: adb shell input text standard_user
+[08:10:05] tap[passfield] 'كلمة المرور' -> 549 787
+[08:10:05] TIMEOUT/FAIL: adb shell input tap 549 787
+[08:10:05] TIMEOUT/FAIL: adb shell input text secret_sauce
+[08:10:05] tap[urlfield] no match in: https://example.com accountUrl
+[08:10:05] TIMEOUT/FAIL: adb shell input text https://www.saucedemo.com
+[08:10:06] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:06] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b06-modal-filled.xml
+[08:10:06] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:06] --- dump b06-modal-filled (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:06] TIMEOUT/FAIL: adb shell input keyevent KEYCODE_BACK
+[08:10:07] tap[save] no match in: حفظ إضافة Save
+[08:10:12] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:12] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b07-saved.xml
+[08:10:12] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:12] --- dump b07-saved (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:12] open saucedemo.com in Chrome
+[08:10:12] TIMEOUT/FAIL: adb shell am start -a android.intent.action.VIEW -d https://www.saucedemo.com -p com.android.chrome
+[08:10:20] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:20] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/chrome-step-1.xml
+[08:10:20] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:20] --- dump chrome-step-1 (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:20] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
+[08:10:20] chrome onboarding finished at step 1
+[08:10:24] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:24] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b08-chrome-login.xml
+[08:10:24] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:24] --- dump b08-chrome-login (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:30] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:30] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b09-chrome-ready.xml
+[08:10:30] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:30] --- dump b09-chrome-ready (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:30] TIMEOUT/FAIL: adb shell settings get secure autofill_service
+[08:10:30] autofill_service=[08:10:30] TIMEOUT/FAIL: adb shell settings get secure autofill_service
+[08:10:30] record 30s while autofill fills the password
+[08:10:30] TIMEOUT/FAIL: adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4
+[08:10:34] tap[userfield] no match in: Username user-name البريد الإلكتروني
+[08:10:38] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:38] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b10-autofill-popup.xml
+[08:10:38] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:38] --- dump b10-autofill-popup (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:38] tap[pick] 'PassAura' -> 540 822
+[08:10:38] TIMEOUT/FAIL: adb shell input tap 540 822
+[08:10:42] TIMEOUT/FAIL: adb shell uiautomator dump /sdcard/ui.xml
+[08:10:42] TIMEOUT/FAIL: adb pull /sdcard/ui.xml out/b11-after-pick.xml
+[08:10:42] TIMEOUT/FAIL: adb exec-out screencap -p
+[08:10:42] --- dump b11-after-pick (0 bytes)
+  node|PassAura Enterprise|||[0,136][1080,1509]
+  node|PassAura|||[404,290][676,562]
+  node|PassAura|||[55,598][1028,721]
+  node|ENTERPRISE SECURITY|||[349,752][731,785]
+  node|إعداد PassAura لأول مرة||authTitle|[222,534][800,628]
+  node|حماية كلمات المرور والبيانات الحساسة|||[222,628][800,686]
+  node|كلمة المرور الرئيسية|||[118,757][981,818]
+  node|••••••••••••••••••||masterPasswordInput|[123,842][976,983]
+  node|إظهار|||[145,862][247,963]
+  node|تأكيد كلمة المرور|||[118,1032][981,1093]
+  node|••••••••••••••••••||confirmPasswordInput|[123,1115][976,1258]
+  node|إظهار|||[145,1137][247,1238]
+  node|إنشاء وتشفير البيانات||authSubmitBtn|[118,1321][981,1456]
+  node|مش عارف كلمة المرور؟ ارجع لنسخة الأمان||safetyCopyLink|[236,1491][863,1509]
+  node|AES-256-GCM|||[693,1709][836,1509]
+  node|Zero Knowledge|||[442,1709][618,1509]
+  node|Local Storage|||[220,1709][371,1509]
+  node|تم بنجاح||toastMessage|[759,1203][874,1255]
+[08:10:52] TIMEOUT/FAIL: adb pull /sdcard/autofill.mp4 out/autofill.mp4
+[08:10:52] video: 
+[08:10:52] ===== PUBLISH =====
+[08:10:52] publishing to assets/capture-emulator-33

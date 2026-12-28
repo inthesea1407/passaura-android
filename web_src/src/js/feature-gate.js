@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   var GATES = { openCookieBrowserBtn: 'cookieBrowser', breachScanBtn: 'breachScan', travelModeToggleBtn: 'travelMode' };
-  var NAMES = { cookieBrowser: 'متصفح الكوكيز', changeIcon: 'تغيير الأيقونة', travelMode: 'وضع السفر', breachScan: 'فحص تسريبات كل كلمات المرور', linkScanner: 'فحص الروابط', devTools: 'أدوات المطورين' };
-  var NAMES_EN = { travelMode: 'Travel Mode', cookieBrowser: 'Cookie browser', changeIcon: 'Change icon', breachScan: 'Password breach scan', linkScanner: 'Link scanner', devTools: 'Developer tools' };
+  var NAMES = { shareLink: 'مشاركة الباسورد بلينك', cookieBrowser: 'متصفح الكوكيز', changeIcon: 'تغيير الأيقونة', travelMode: 'وضع السفر', breachScan: 'فحص تسريبات كل كلمات المرور', linkScanner: 'فحص الروابط', devTools: 'أدوات المطورين' };
+  var NAMES_EN = { shareLink: 'Password link sharing', travelMode: 'Travel Mode', cookieBrowser: 'Cookie browser', changeIcon: 'Change icon', breachScan: 'Password breach scan', linkScanner: 'Link scanner', devTools: 'Developer tools' };
   document.addEventListener('click', function (ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest('button,[id],[data-feature]') : null; if (!t) return;
     var f = t.getAttribute('data-feature') || GATES[t.id]; if (!f) return;

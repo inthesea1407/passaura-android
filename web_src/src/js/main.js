@@ -469,6 +469,7 @@ class PassAuraApp {
             else if (btn.classList.contains('btn-copy-totp')) { const code = TOTPManager.generate(acc.totp); if (code) { const ok = await SecureClipboard.copy(code); this.showToast(ok ? '📋' : '⚠️', ok ? t('copiedTotpToast') : 'تعذر الوصول إلى الحافظة.'); } }
             else if (btn.classList.contains('btn-edit')) { this.openAccountModal(acc); } 
             else if (btn.classList.contains('btn-fav')) { this.toggleFavorite(id); } 
+            else if (btn.classList.contains('btn-share')) { if (window.PassAuraShareLink) window.PassAuraShareLink.openSheet(acc); }
             else if (btn.classList.contains('btn-delete')) { this.deleteAccount(id); }
         });
         ['mousemove', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
@@ -1482,6 +1483,7 @@ class PassAuraApp {
                         <button class="action-btn btn-copy-user" aria-label="نسخ اسم المستخدم" title="نسخ اسم المستخدم">👤</button>
                         <button class="action-btn btn-edit" aria-label="${t('editAccountAria')}" title="${t('editTitle')}">✏️</button>
                         <button class="action-btn btn-fav ${acc.isFavorite ? 'active' : ''}" aria-label="${t('favAria')}" title="${t('favTitle')}">⭐</button>
+                        <button class="action-btn btn-share" data-feature="shareLink" aria-label="${t('shareLinkAria')}" title="${t('shareLinkTitle')}">🔗</button>
                         <button class="action-btn btn-delete delete" aria-label="${t('deleteAccountAria')}" title="${t('deleteTitle')}">🗑️</button>
                     </div>
                 </div>

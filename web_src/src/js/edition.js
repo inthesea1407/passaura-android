@@ -10,9 +10,9 @@
   'use strict';
   // true = allowed, false = locked. Numbers are limits (Infinity = unlimited).
   const TABLE = {
-    premium: { cookieBrowser: true, adBlocker: true, linkScanner: true, breachScan: true, devTools: true, changeIcon: true, cloudSync: true, aiGenerator: true, vault3d: true, autofill: true, travelMode: true, maxItems: Infinity },
-    plus:    { cookieBrowser: true, adBlocker: true, linkScanner: true, breachScan: true, devTools: true, changeIcon: true, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, maxItems: 100 },
-    free:    { cookieBrowser: false, adBlocker: false, linkScanner: true, breachScan: false, devTools: false, changeIcon: false, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, maxItems: 100 }
+    premium: { cookieBrowser: true, adBlocker: true, linkScanner: true, breachScan: true, devTools: true, changeIcon: true, cloudSync: true, aiGenerator: true, vault3d: true, autofill: true, travelMode: true, shareLink: true, maxItems: Infinity },
+    plus:    { cookieBrowser: true, adBlocker: true, linkScanner: true, breachScan: true, devTools: true, changeIcon: true, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, shareLink: true, maxItems: 100 },
+    free:    { cookieBrowser: false, adBlocker: false, linkScanner: true, breachScan: false, devTools: false, changeIcon: false, cloudSync: false, aiGenerator: false, vault3d: false, autofill: true, travelMode: false, shareLink: false, maxItems: 100 }
   };
   // Link-check allowance (the on-device link checker): a fixed number per edition, never coins.
   const LINKS = { premium: { n: Infinity, unit: '' }, plus: { n: 50, unit: 'month' }, free: { n: 2, unit: 'day' } };

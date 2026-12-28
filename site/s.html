@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>رسالة آمنة من PassAura</title>
+<meta property="og:title" content="رسالة آمنة من PassAura">
+<meta property="og:description" content="لينك مشاركة يفتح مرة واحدة. اضغط «افتح» لعرضه.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PassAura">
+<meta name="theme-color" content="#0a1020">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(120% 80% at 50% 0%, #16223c 0%, #0a1020 60%, #070b14 100%);
+    color: #eef3ff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+    padding: 24px;
+  }
+  main { width: 100%; max-width: 460px; }
+  .card {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 22px; padding: 26px 22px; backdrop-filter: blur(6px);
+  }
+  .mark { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .mark span.logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #245cc1, #74a2ef);
+  }
+  .mark strong { font-size: 19px; letter-spacing: .2px; }
+  h1 { font-size: 21px; margin: 6px 0 8px; }
+  p.hint { margin: 0 0 18px; color: #b9c6e2; font-size: 15px; line-height: 1.7; }
+  button {
+    width: 100%; border: 0; border-radius: 14px; padding: 15px 18px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(135deg, #245cc1, #74a2ef); color: #fff; cursor: pointer; font-family: inherit;
+  }
+  button[hidden] { display: none; }
+  button:disabled { opacity: .7; cursor: default; }
+  a.app {
+    display: block; text-align: center; margin-top: 12px; padding: 13px 18px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.18); color: #dfe8ff; text-decoration: none; font-weight: 700; font-size: 16px;
+  }
+  #status { margin: 14px 0 0; font-size: 15px; color: #ffd0d0; min-height: 1px; }
+  #status:empty { margin: 0; }
+  #fields { margin-top: 16px; display: grid; gap: 10px; }
+  #fields[hidden] { display: none; }
+  .row {
+    display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+  }
+  .row .k { font-size: 12.5px; color: #9fb0d4; }
+  .row .v { font-size: 15.5px; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  p.warn { margin: 16px 0 0; font-size: 13px; color: #93a3c4; line-height: 1.7; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="mark"><span class="logo" aria-hidden="true"></span><strong>PassAura</strong></div>
+    <h1 id="title">رسالة آمنة من PassAura</h1>
+    <p class="hint" id="hint">ده لينك مشاركة يفتح مرة واحدة. اضغط «افتح» لعرض البيانات.</p>
+    <button id="openBtn" type="button">افتح</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="fields" hidden></div>
+    <a class="app" id="appBtn" href="/download">نزّل PassAura</a>
+    <p class="warn" id="warn">اللي يفتح اللينك يقدر يعمل سكرين شوت.</p>
+  </div>
+</main>
+<script src="/assets/share.js" defer></script>
+</body>
+</html>

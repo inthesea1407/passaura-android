@@ -43,7 +43,7 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -netdelay none -netspeed full
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -netdelay none -netspeed full -memory 4096 -cores 4
           script: bash capture-run.sh
 
       - name: Publish captures to the API 33 branch

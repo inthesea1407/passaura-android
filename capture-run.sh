@@ -311,7 +311,7 @@ PKG=com.inthesea.passaura.capture
 say "installed: $(T adb shell pm list packages | grep -i passaura | tr -d '\r')"
 
 say "launch the capture build"
-T adb shell am start -n $PKG/.MainActivity
+T adb shell am start -n $PKG/com.inthesea.passaura.MainActivity
 for i in 1 2 3 4 5 6 7 8; do
   sleep 10
   T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1

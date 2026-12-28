@@ -2576,6 +2576,8 @@ class PassAuraApp {
             }
             const scoreLabel = score >= 80 ? t('securityScoreStrong') : score >= 50 ? t('securityScoreMedium') : t('securityScoreNeedsWork');
             const scoreClass = score >= 80 ? 'good' : score >= 50 ? 'medium' : 'low';
+            // The security card takes exactly these three numbers, so card and screen cannot disagree.
+            this.securityStats = { score: score, accounts: total, duplicates: duplicates };
 
             setSafeHTML(overview, `
                 <div class="security-score-card">
@@ -2585,6 +2587,7 @@ class PassAuraApp {
                         <h3>${this.escapeHTML(t('securityScoreTitle'))}</h3>
                         <p>${this.escapeHTML(scoreLabel)}</p>
                     </div>
+                    <button id="securityCardBtn" class="settings-btn" type="button">${this.escapeHTML(t('securityCardButton'))}</button>
                 </div>
                 <div class="security-metrics">
                     <div class="security-metric"><strong>${total}</strong><span>${this.escapeHTML(t('securityMetricAccounts'))}</span></div>
@@ -2592,6 +2595,9 @@ class PassAuraApp {
                     <div class="security-metric ${duplicates ? 'warn' : ''}"><strong>${duplicates}</strong><span>${this.escapeHTML(t('securityMetricDuplicates'))}</span></div>
                     <div class="security-metric ${noTotp ? 'warn' : ''}"><strong>${noTotp}</strong><span>${this.escapeHTML(t('securityMetricNoTotp'))}</span></div><div class="security-metric ${old ? 'warn' : ''}"><strong>${old}</strong><span>كلمات قديمة</span></div><div class="security-metric"><strong>${passkeyCount}</strong><span>Passkeys</span></div><div class="security-metric ${noDomain ? 'warn' : ''}"><strong>${noDomain}</strong><span>بدون نطاق</span></div>
                 </div>`);
+
+            const securityCardBtn = document.getElementById('securityCardBtn');
+            if (securityCardBtn) securityCardBtn.addEventListener('click', () => this.makeSecurityCard());
 
             let alerts = [];
             if (weak > 0) alerts.push(`<div class="security-alert">${this.escapeHTML(t('weakAccountsAlert', weak))}</div>`);
@@ -2604,6 +2610,16 @@ class PassAuraApp {
             console.error('[renderSecurityCenter FAILED]', err.message, '\n', err.stack);
             if (container) container.innerText = `⚠️ ${t('uiLoadFailed')}: ${err.message}`;
             this.showFatalError(`renderSecurityCenter: ${err.message}`);
+        }
+    }
+
+    async makeSecurityCard() {
+        if (!window.PassAuraSecurityCard) return this.showToast('⚠️', t('securityCardFailed'));
+        try {
+            await window.PassAuraSecurityCard.save(this.securityStats || { score: 0, accounts: 0, duplicates: 0 });
+        } catch (err) {
+            if (err && err.message === 'empty-vault') return this.showToast('ℹ️', t('securityCardEmpty'));
+            this.showToast('⚠️', t('securityCardFailed'));
         }
     }
 

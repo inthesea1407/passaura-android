@@ -27,7 +27,9 @@
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function unb64u(text) {
-    var t = String(text).replace(/-/g, '+').replace(/_/g, '/');
+    // Postgres encode(bytea,'base64') inserts a newline every 76 characters, and the server may
+    // hand back standard base64 while the link carries base64url: accept both, ignore whitespace.
+    var t = String(text).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
     while (t.length % 4) t += '=';
     var s = atob(t), out = new Uint8Array(s.length);
     for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
@@ -95,6 +97,10 @@
 
   // ------------------------------------------------------------------ page
   function lang() {
+    // The page ships in Arabic. A browser that asks for English gets the English
+    // wording and the English download link; everything else stays Arabic.
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    if (/^en/i.test(nav)) return 'en';
     var l = (document.documentElement.lang || '').toLowerCase();
     return l.indexOf('en') === 0 ? 'en' : 'ar';
   }
@@ -146,13 +152,22 @@
   }
 
   function boot() {
-    var s = STRINGS[lang()];
+    var code = lang();
+    var s = STRINGS[code];
+    if (code === 'en') {
+      document.documentElement.lang = 'en';
+      document.documentElement.dir = 'ltr';
+    }
+    document.title = s.title;
     text('title', s.title);
     text('hint', s.hint);
     text('warn', s.warn);
     var btn = $('openBtn');
     var appBtn = $('appBtn');
-    if (appBtn) appBtn.textContent = s.app;
+    if (appBtn) {
+      appBtn.textContent = s.app;
+      appBtn.href = code === 'en' ? '/en/download' : '/download';
+    }
     if (!btn) return;
     btn.textContent = s.open;
 

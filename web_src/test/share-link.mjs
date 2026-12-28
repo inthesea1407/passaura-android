@@ -127,7 +127,9 @@ function makeServer({ now = () => Date.now() } = {}) {
       const reply = obj => ({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(obj)) });
       if (fn === 'share_create') {
         if (!body.p_id || !body.p_ct) return reply({ status: 'bad-ct' });
-        const bytes = Buffer.from(body.p_ct.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+        // Postgres decode(...,'base64') rejects the base64url alphabet, so the mock does too
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body.p_ct)) return reply({ status: 'bad-ct' });
+        const bytes = Buffer.from(body.p_ct, 'base64');
         if (bytes.length > 8192) return reply({ status: 'ct-too-large' });
         if (!body.p_exp_ms || body.p_exp_ms <= now() || body.p_exp_ms - now() > 24 * 3600 * 1000) return reply({ status: 'exp-out-of-range' });
         rows.set(body.p_id, { ct: bytes, exp: body.p_exp_ms, opened_at: null });
@@ -243,8 +245,22 @@ await test('6. only the ciphertext, the id and the expiry leave the device', asy
   assert.equal(opts.referrerPolicy, 'no-referrer');
   assert.equal(opts.credentials, 'omit');
   assert.ok(opts.headers.apikey, 'publishable key is sent as apikey');
+  assert.ok(/^[A-Za-z0-9+/]+={0,2}$/.test(body.p_ct), 'p_ct is standard base64');
+  assert.ok(!/[-_]/.test(body.p_ct), 'p_ct carries no base64url characters');
   assert.ok(out.url.includes('#k='));
   assert.equal(body.p_exp_ms, out.exp);
+});
+
+await test('6b. wire is standard base64, the fragment stays base64url, and both are the same bytes', async () => {
+  const exp = Date.now() + 3600e3;
+  const sealed = await Share.sealFields({ pass: PASS }, 'id-enc-1', exp);
+  assert.ok(/^[A-Za-z0-9+/]+={0,2}$/.test(sealed.wire), 'wire is standard base64');
+  assert.ok(!/[-_]/.test(sealed.wire), 'no base64url characters on the wire');
+  assert.ok(!/[+/=]/.test(sealed.blob), 'fragment blob has no +, / or =');
+  assert.deepEqual(Buffer.from(sealed.wire, 'base64'), Buffer.from(sealed.blob, 'base64url'), 'same bytes');
+  const b = bootApp();
+  const out = await b.win.PassAuraShareLink.create(ACC, { minutes: 60 });
+  assert.ok(!/[+/=]/.test(out.url.split('#')[1].split('#k=')[0].split('.')[1]), 'the link stays url-safe');
 });
 
 await test('7. Free edition cannot build a link', async () => {
@@ -278,7 +294,7 @@ await test('10. loading the page burns nothing; the button opens it exactly once
     title: fakeEl('title'), hint: fakeEl('hint'), warn: fakeEl('warn'),
     openBtn: fakeEl('openBtn'), appBtn: fakeEl('appBtn'), status: fakeEl('status'), fields: fakeEl('fields')
   };
-  await seed(server, 'id-once-1', sealed.blob, exp);
+  await seed(server, 'id-once-1', sealed.wire, exp);
   const page = bootPage({ hash, elements: els, fetchImpl: server.handle });
   page.win.PassAuraSharePage.boot();
   assert.equal(page.calls.length, 0, 'a link preview (a plain GET) burns nothing');
@@ -302,7 +318,7 @@ await test('10b. two concurrent opens: exactly one gets the ciphertext', async (
   const exp = Date.now() + 3600e3;
   const sealed = await Share.sealFields({ pass: PASS }, 'id-race-1', exp);
   const url = 'https://passaura.vercel.app/s#id-race-1.' + sealed.blob + '#k=' + sealed.keyB64;
-  await seed(server, 'id-race-1', sealed.blob, exp);
+  await seed(server, 'id-race-1', sealed.wire, exp);
   const page = bootPage({ hash: '#id-race-1.' + sealed.blob + '#k=' + sealed.keyB64, fetchImpl: server.handle });
   const both = await Promise.allSettled([
     page.win.PassAuraSharePage.openLink(url),
@@ -320,7 +336,7 @@ await test('10c. an expired link says expired and gives no ciphertext', async ()
   const exp = clock + 60000; // one minute
   const sealed = await Share.sealFields({ pass: PASS }, 'id-exp-1', exp);
   const url = 'https://passaura.vercel.app/s#id-exp-1.' + sealed.blob + '#k=' + sealed.keyB64;
-  await seed(server, 'id-exp-1', sealed.blob, exp);
+  await seed(server, 'id-exp-1', sealed.wire, exp);
   const page = bootPage({ hash: '#id-exp-1.' + sealed.blob + '#k=' + sealed.keyB64, fetchImpl: server.handle });
   await page.win.PassAuraSharePage.openLink(url).catch(() => {});
   clock = exp + 1000;

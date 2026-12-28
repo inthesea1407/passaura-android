@@ -1,6 +1,8 @@
 /* PassAura Share Link (Plus) — send a vault item as a link that opens once.
  *
  * What leaves the device: an opaque AES-256-GCM blob, its expiry, and a random id. Nothing else.
+ * Encoding: the wire value (p_ct) is standard base64 because Postgres decode(...,'base64') rejects
+ * base64url; the fragment in the link stays base64url so the URL needs no escaping.
  *   - the key is random 256-bit (crypto.getRandomValues), never derived from a password;
  *   - it travels in the URL fragment (#k=...), which browsers never send to a server;
  *   - the id and the expiry are authenticated as AAD, so a link cannot be re-pointed or extended;
@@ -34,8 +36,16 @@
     for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
+  // Postgres decode(...,'base64') accepts the standard alphabet only: base64url (- and _) is rejected.
+  // The wire uses this; the link fragment keeps base64url.
+  function b64std(buf) {
+    var b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    var s = '';
+    for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
   function unb64u(text) {
-    var t = String(text).replace(/-/g, '+').replace(/_/g, '/');
+    var t = String(text).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
     while (t.length % 4) t += '=';
     var s = atob(t), out = new Uint8Array(s.length);
     for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
@@ -70,7 +80,8 @@
       );
     }).then(function (ct) {
       if (ct.byteLength > MAX_CT) throw new Error('too-large');
-      return { blob: b64u(concat(iv, new Uint8Array(ct))), keyB64: b64u(key) };
+      var bytes = concat(iv, new Uint8Array(ct));
+      return { blob: b64u(bytes), wire: b64std(bytes), keyB64: b64u(key) };
     });
   }
 
@@ -144,7 +155,7 @@
     try { exp = minutesToExp(opts.minutes == null ? 60 : opts.minutes); } catch (e) { return Promise.reject(e); }
     var id = uuid();
     return sealFields(fields, id, exp).then(function (sealed) {
-      return rpc('share_create', { p_id: id, p_ct: sealed.blob, p_exp_ms: exp })
+      return rpc('share_create', { p_id: id, p_ct: sealed.wire, p_exp_ms: exp })
         .then(function (reply) {
           if (reply && reply.status && reply.status !== 'ok') throw new Error(reply.status);
           return { url: buildUrl(id, sealed.blob, sealed.keyB64), id: id, exp: exp };

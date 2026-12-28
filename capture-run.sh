@@ -305,59 +305,93 @@ HTML
 sleep 2
 say "local login page: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/login.html)"
 
-say "open saucedemo.com in Chrome (a public test site, fake credentials only)"
+say "launch PassAura and create the vault (6 GB emulator, long waits)"
+T adb shell am start -n com.inthesea.passaura/.MainActivity
+for i in 1 2 3 4 5 6 7 8; do
+  sleep 10
+  T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  T adb pull /sdcard/ui.xml out/ui-last.xml >/dev/null 2>&1
+  if has "epTitle" || has "authTitle" || has "homeAddLoginBtn"; then say "step $i: the app is up"; break; fi
+  say "step $i: waiting for the app"
+done
+dump b01-app-launch
+say "edition picker: the free card"
+T adb shell input tap 550 1022
+sleep 5
+dump b01b-after-edition
+tapfirst master "masterPasswordInput" || true
+sleep 2
+textype "DemoPass2026Strong"
+sleep 2
+dump b02a-typed-master
+tapfirst confirm "confirmPasswordInput" || true
+sleep 2
+textype "DemoPass2026Strong"
+sleep 2
+dump b02b-typed-both
+for i in 1 2; do T adb shell input swipe 540 1700 540 700 250; sleep 1; done
+sleep 1
+tapfirst create "authSubmitBtn" "إنشاء وتشفير" || true
+say "waiting out the key derivation"
+for i in 1 2 3 4 5 6; do
+  sleep 20
+  if T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
+    T adb pull /sdcard/ui.xml out/ui-last.xml >/dev/null 2>&1
+    say "step $i: device answers, screen now: $(grep -o 'homeAddLoginBtn\|authTitle\|masterPasswordInput' out/ui-last.xml | head -1)"
+    if has "homeAddLoginBtn" || has "vaultTitle"; then say "the vault is open"; break; fi
+  else
+    say "step $i: adb is not answering yet"
+  fi
+done
+dump b03-after-create
+tapfirst later "لاحقًا" "Later" "تخطي" || true
+sleep 3
+dump b04-home
+
+say "add the saucedemo login through the app"
+tapfirst addlogin "حساب جديد" "homeAddLoginBtn" "Login" || true
+sleep 5
+dump b05-modal
+tapfirst namefield "platformName" "Facebook / Gmail / GitHub" || true
+textype "SauceDemo"
+tapfirst emailfield "accountEmail" || true
+textype "standard_user"
+tapfirst passfield "accountPassword" || true
+textype "secret_sauce"
+tapfirst urlfield "accountUrl" "https://example.com" || true
+textype "https://www.saucedemo.com"
+sleep 1
+dump b06-modal-filled
+T adb shell input keyevent KEYCODE_BACK
+sleep 1
+tapfirst save "حفظ" "إضافة" "Save" || true
+sleep 6
+dump b07-saved
+
+say "open saucedemo.com in Chrome"
 T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome
 sleep 10
 dismiss_chrome
 sleep 4
-dump b01-chrome-login
-say "wait for the page to finish loading"
-for i in 1 2 3 4 5 6; do
+for i in 1 2 3 4 5; do
   if has "user-name" || has "login-button"; then say "the login form is up at step $i"; break; fi
   sleep 5
-  dump b01-chrome-login
+  dump b08-chrome-login
 done
+dump b08-chrome-login
 
-say "type fake credentials and submit, so Android offers to save them with PassAura"
-tapfirst user "user-name" "Username" || true
-textype "standard_user"
-tapfirst pass "password" "Password" || true
-textype "secret_sauce"
-sleep 1
-tapfirst login "login-button" "Login" || true
-sleep 12
-dump b02-save-prompt
-
-say "accept the save prompt (PassAura writes it into its native autofill list)"
-tapfirst save "Save" "حفظ" "Save password" "حفظ كلمة المرور" || true
-sleep 10
-dump b03-after-save
-if has "Save"; then say "the save sheet is still up"; tapfirst save2 "Save" "حفظ" || true; sleep 5; dump b03b-after-save; fi
-
-say "reload the page, then let PassAura fill it"
-T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome
-for i in 1 2 3 4; do
-  if has "user-name" || has "login-button"; then break; fi
-  sleep 4
-  dump b04-page-again
-done
-dump b04-page-again
-say "record 30s while autofill fills the password"
+say "record 30s while PassAura fills the password"
 (T adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4 >/dev/null 2>&1 &)
 sleep 3
-tapfirst user2 "user-name" "Username" || true
-sleep 4
-dump b05-autofill-popup
+tapfirst user2 "user-name" || true
+sleep 5
+dump b09-autofill-popup
 tapfirst pick "PassAura" || true
-sleep 4
-dump b06-after-pick
-say "the autofill service audit trail (native storage, read as root)"
+sleep 5
+dump b10-after-pick
+say "the autofill service audit trail"
 T adb shell "find /data/data/com.inthesea.passaura -name '*audit*'" > out/audit-files.txt 2>&1
-T adb shell "cat /data/data/com.inthesea.passaura/files/*autofill* 2>/dev/null | tail -40" > out/audit-log.txt 2>&1
-say "audit files: $(cat out/audit-files.txt 2>/dev/null | tr '\n' ' ')"
-say "audit tail: $(cat out/audit-log.txt 2>/dev/null | tr '\n' ' ' | tail -c 700)"
-
-say "wait for screenrecord to close the file (otherwise the mp4 has no moov atom)"
+say "wait for screenrecord to close the file"
 T adb shell 'for i in $(seq 1 20); do pidof screenrecord >/dev/null 2>&1 || break; sleep 2; done'
 sleep 3
 T adb pull /sdcard/autofill.mp4 out/autofill.mp4

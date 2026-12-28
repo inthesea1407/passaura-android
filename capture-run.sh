@@ -348,10 +348,18 @@ sleep 3
 tapfirst user2 "user-name" "Username" || true
 sleep 4
 dump b05-autofill-popup
-tapfirst pick "PassAura" "standard_user" "SauceDemo" || true
+tapfirst pick "PassAura" || true
 sleep 4
 dump b06-after-pick
-sleep 8
+say "the autofill service audit trail (native storage, read as root)"
+T adb shell "find /data/data/com.inthesea.passaura -name '*audit*'" > out/audit-files.txt 2>&1
+T adb shell "cat /data/data/com.inthesea.passaura/files/*autofill* 2>/dev/null | tail -40" > out/audit-log.txt 2>&1
+say "audit files: $(cat out/audit-files.txt 2>/dev/null | tr '\n' ' ')"
+say "audit tail: $(cat out/audit-log.txt 2>/dev/null | tr '\n' ' ' | tail -c 700)"
+
+say "wait for screenrecord to close the file (otherwise the mp4 has no moov atom)"
+T adb shell 'for i in $(seq 1 20); do pidof screenrecord >/dev/null 2>&1 || break; sleep 2; done'
+sleep 3
 T adb pull /sdcard/autofill.mp4 out/autofill.mp4
 say "video: $(ls -l out/autofill.mp4 2>/dev/null)"
 

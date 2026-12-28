@@ -135,10 +135,16 @@ T adb shell am start -a android.intent.action.VIEW_DOWNLOADS
 sleep 5
 dump a1-downloads
 T adb shell input tap 297 1024
-sleep 6
+T adb exec-out screencap -p > out/a2-frame1.png 2>/dev/null
+sleep 1; T adb exec-out screencap -p > out/a2-frame2.png 2>/dev/null
+sleep 1; T adb exec-out screencap -p > out/a2-frame3.png 2>/dev/null
+sleep 2
 dump a2-tap-icon
 tapfirst apk "PassAura-3.12.5.apk" "PassAura" || true
-sleep 6
+T adb exec-out screencap -p > out/a2b-frame1.png 2>/dev/null
+sleep 1; T adb exec-out screencap -p > out/a2b-frame2.png 2>/dev/null
+sleep 1; T adb exec-out screencap -p > out/a2b-frame3.png 2>/dev/null
+sleep 3
 dump a2b-tap-title
 if has "unknown apps" || has "not allowed"; then say "a2: the block dialog appeared"; else say "a2: still no dialog from the Files app"; fi
 
@@ -148,8 +154,9 @@ sleep 8
 dump a2c-content-uri
 if has "unknown apps" || has "not allowed"; then say "a2c: the block dialog appeared"; fi
 
-say "a3: pm install - the shell holds INSTALL_PACKAGES, so this installs with no dialog"
-T adb shell pm install -r -d /sdcard/Download/PassAura-3.12.5.apk >> "$LOG" 2>&1
+say "a3: pm install from /data/local/tmp - /sdcard is blocked for system_server by SELinux"
+T adb push /tmp/apk/PassAura-3.12.5.apk /data/local/tmp/PassAura.apk
+T adb shell pm install -r -d /data/local/tmp/PassAura.apk >> "$LOG" 2>&1
 say "passaura after pm install: $(T adb shell pm list packages | grep -i passaura)"
 sleep 3
 dump a3-after-pm-install
@@ -263,14 +270,12 @@ say "launch PassAura and create the vault"
 T adb shell am start -n com.inthesea.passaura/.MainActivity
 sleep 15
 dump b01-app-launch
-say "edition picker: take the free edition"
-tapfirst edition "مجاني بدون كود" "مجاني" "Free" || true
-sleep 5
-dump b01b-after-edition
-say "license gate: skip it, never type a code there"
-tapfirst skip "رجوع" "licenseSkipBtn" "تخطي" "Skip" || true
+say "edition picker: tap the free card by coordinate (its text node is one merged line)"
+T adb shell input tap 550 1022
 sleep 4
-dump b01c-after-license
+dump b01b-after-edition
+if has "epTitle"; then say "picker still up, tapping again"; T adb shell input tap 550 1022; sleep 4; dump b01c-after-edition; fi
+if has "epTitle"; then say "picker still up after two taps"; fi
 tapfirst anr "aerr_wait" || true
 tapfirst master "masterPasswordInput" || true
 sleep 2
@@ -316,10 +321,11 @@ dump b07-saved
 
 say "open saucedemo.com in Chrome"
 T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome
-sleep 18
+sleep 8
+dismiss_chrome
+sleep 4
 dump b08-chrome-login
-tapfirst chrome2 "Accept & continue" "No thanks" "Got it" "Next" "No, thanks" || true
-sleep 3
+sleep 6
 dump b09-chrome-ready
 say "autofill_service=$(T adb shell settings get secure autofill_service | tr -d '\r')"
 

@@ -15,6 +15,16 @@ dump() {
   T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   T adb pull /sdcard/ui.xml "out/$1.xml" >/dev/null 2>&1
   cp -f "out/$1.xml" out/ui-last.xml 2>/dev/null
+  # This emulator is slow enough that the launcher (or the app) throws an ANR dialog that
+  # covers everything. Dismiss it and read the screen again, or every later tap goes nowhere.
+  if grep -q aerr_wait out/ui-last.xml 2>/dev/null; then
+    say "ANR dialog over the screen before $1 - tapping Wait"
+    T adb shell input tap 540 1339
+    sleep 3
+    T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    T adb pull /sdcard/ui.xml "out/$1.xml" >/dev/null 2>&1
+    cp -f "out/$1.xml" out/ui-last.xml 2>/dev/null
+  fi
   T adb exec-out screencap -p > "out/$1.png" 2>/dev/null
   say "--- dump $1 ($(wc -c < "out/$1.xml" 2>/dev/null || echo 0) bytes)"
   texts

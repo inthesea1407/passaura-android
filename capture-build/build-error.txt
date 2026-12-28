@@ -29,14 +29,19 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:mergeDebugShaders
-> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:processDebugJavaRes NO-SOURCE
-> Task :app:processDebugResources
 > Task :app:compressDebugAssets
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugJavaResource
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugStartupProfile
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugResources
+> Task :app:mergeExtDexDebug
 
 > Task :app:compileDebugJavaWithJavac
 warning: unknown enum constant Scope.LIBRARY
@@ -53,28 +58,21 @@ warning: unknown enum constant Scope.LIBRARY
 warning: unknown enum constant Scope.LIBRARY
 warning: unknown enum constant Scope.LIBRARY
 warning: unknown enum constant Scope.LIBRARY
-/home/runner/work/passaura-android/passaura-android/app/src/main/java/com/inthesea/passaura/CookieBrowserActivity.java:26: error: package WindowManager does not exist
-        if (!BuildConfig.CAPTURE_BUILD) getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-                                                                          ^
-/home/runner/work/passaura-android/passaura-android/app/src/main/java/com/inthesea/passaura/CookieBrowserActivity.java:26: error: package WindowManager does not exist
-        if (!BuildConfig.CAPTURE_BUILD) getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-                                                                                                                  ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-2 errors
 13 warnings
 
-> Task :app:compileDebugJavaWithJavac FAILED
+> Task :app:mergeLibDexDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:mergeProjectDexDebug
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileDebugJavaWithJavac'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info option to get more log output.
-> Run with --scan to get full insights.
-
-BUILD FAILED in 38s
-20 actionable tasks: 20 executed
+BUILD SUCCESSFUL in 49s
+33 actionable tasks: 33 executed

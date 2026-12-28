@@ -292,90 +292,42 @@ HTML
 sleep 2
 say "local login page: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/login.html)"
 
-say "launch PassAura and create the vault"
-T adb shell am start -n com.inthesea.passaura/.MainActivity
-# This emulator is slow enough that the WebView app trips the ANR watchdog on first paint.
-# Wait in 10s steps, dismiss "Wait" on the ANR dialog, and only act once a real screen is up.
-for i in 1 2 3 4 5 6 7 8; do
-  sleep 10
-  T adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  T adb pull /sdcard/ui.xml out/ui-last.xml >/dev/null 2>&1
-  if has "aerr_wait"; then say "step $i: ANR dialog, tapping Wait"; grab_anr; T adb shell input tap 540 1339; fi
-  if has "epTitle" || has "authTitle" || has "homeAddLoginBtn"; then say "step $i: the app is up"; break; fi
-  say "step $i: waiting for the app"
-done
-dump b01-app-launch
-if has "aerr_wait"; then say "ANR again, tapping Wait"; grab_anr; T adb shell input tap 540 1339; sleep 5; fi
-say "edition picker: tap the free card by coordinate (its text node is one merged line)"
-T adb shell input tap 550 1022
-sleep 4
-dump b01b-after-edition
-if has "epTitle"; then say "picker still up, tapping again"; T adb shell input tap 550 1022; sleep 4; dump b01c-after-edition; fi
-if has "epTitle"; then say "picker still up after two taps"; fi
-tapfirst anr "aerr_wait" || true
-tapfirst master "masterPasswordInput" || true
-sleep 2
-textype "DemoPass2026Strong"
-sleep 2
-dump b02a-typed-master
-tapfirst confirm "confirmPasswordInput" || true
-sleep 2
-textype "DemoPass2026Strong"
-sleep 2
-dump b02b-typed-both
-say "scroll down to reach the create button"
-for i in 1 2; do T adb shell input swipe 540 1700 540 700 250; sleep 1; done
-sleep 1
-tapfirst create "authSubmitBtn" "إنشاء وتشفير" "إنشاء" || true
-say "creating the vault: the key derivation is slow here, so wait it out instead of poking adb"
-sleep 60
-tapfirst anr "aerr_wait" || true
-sleep 5
-dump b03-after-create
-tapfirst later "لاحقًا" "Later" || true
-sleep 3
-dump b04-home
-
-say "add one login for a real domain"
-tapfirst addlogin "حساب جديد" "homeAddLoginBtn" "Login" || true
-sleep 4
-dump b05-modal
-tapfirst namefield "Facebook / Gmail / GitHub" "platformName" || true
-textype "SauceDemo"
-tapfirst emailfield "accountEmail" "البريد الإلكتروني" || true
-textype "standard_user"
-tapfirst passfield "accountPassword" "كلمة المرور" || true
-textype "secret_sauce"
-tapfirst urlfield "https://example.com" "accountUrl" || true
-textype "https://www.saucedemo.com"
-sleep 1
-dump b06-modal-filled
-T adb shell input keyevent KEYCODE_BACK
-sleep 1
-tapfirst save "حفظ" "إضافة" "Save" || true
-sleep 5
-dump b07-saved
-
-say "open saucedemo.com in Chrome"
+say "open saucedemo.com in Chrome (a public test site, fake credentials only)"
 T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome
-sleep 8
+sleep 10
 dismiss_chrome
 sleep 4
-dump b08-chrome-login
-sleep 6
-dump b09-chrome-ready
-say "autofill_service=$(T adb shell settings get secure autofill_service | tr -d '\r')"
+dump b01-chrome-login
 
+say "type fake credentials and submit, so Android offers to save them with PassAura"
+tapfirst user "Username" "user-name" || true
+textype "standard_user"
+tapfirst pass "Password" "password" || true
+textype "secret_sauce"
+sleep 1
+tapfirst login "Login" "login-button" || true
+sleep 8
+dump b02-save-prompt
+
+say "accept the save prompt (PassAura writes it into its native autofill list)"
+tapfirst save "Save" "حفظ" "Save password" "حفظ كلمة المرور" || true
+sleep 8
+dump b03-after-save
+
+say "reload the page, then let PassAura fill it"
+T adb shell am start -a android.intent.action.VIEW -d "https://www.saucedemo.com" -p com.android.chrome
+sleep 8
+dump b04-page-again
 say "record 30s while autofill fills the password"
 (T adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/autofill.mp4 >/dev/null 2>&1 &)
 sleep 3
-tapfirst userfield "Username" "user-name" "البريد الإلكتروني" || true
+tapfirst user2 "Username" "user-name" || true
 sleep 4
-dump b10-autofill-popup
-tapfirst pick "PassAura" "SauceDemo" || true
+dump b05-autofill-popup
+tapfirst pick "PassAura" "standard_user" "SauceDemo" || true
 sleep 4
-dump b11-after-pick
-sleep 10
+dump b06-after-pick
+sleep 8
 T adb pull /sdcard/autofill.mp4 out/autofill.mp4
 say "video: $(ls -l out/autofill.mp4 2>/dev/null)"
 

@@ -1,32 +1,32 @@
-[11:11:44] sdk=33 model=sdk_gphone64_x86_64 size=Physical size: 1080x2340
+[11:23:00] sdk=33 model=sdk_gphone64_x86_64 size=Physical size: 1080x2340
 package:com.android.chrome
 package:com.android.vending
 package:com.google.android.documentsui
 package:com.google.android.packageinstaller
-[11:11:45] hide_error_dialogs=1
-[11:11:47] PART A skipped on this image: the install dialogs are captured on API 30, and this emulator is too slow to carry both
-[11:11:47] ===== PART B =====
-[11:11:47] webview:     versionName=109.0.5414.123
-[11:11:48] chrome:      versionName=109.0.5414.123
-[11:11:48] webview package version:     versionName=109.0.5414.123
-[11:11:50] installed: package:com.inthesea.passaura
-[11:12:00] enable PassAura as the autofill service
-[11:12:00] autofill_service=com.inthesea.passaura/.autofill.PassAuraAutofillService
-[11:12:00] pref now: <?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="require_auth" value="false" /></map>
-[11:12:02] local login page: 200
-[11:12:02] install the CAPTURE build (separate package, FLAG_SECURE off, cheaper KDF - never published)
-[11:12:03] installed: package:com.inthesea.passaura
+[11:23:01] hide_error_dialogs=1
+[11:23:04] PART A skipped on this image: the install dialogs are captured on API 30, and this emulator is too slow to carry both
+[11:23:04] ===== PART B =====
+[11:23:04] webview:     versionName=109.0.5414.123
+[11:23:06] chrome:      versionName=109.0.5414.123
+[11:23:07] webview package version:     versionName=109.0.5414.123
+[11:23:17] installed: package:com.inthesea.passaura
+[11:23:26] enable PassAura as the autofill service
+[11:23:26] autofill_service=com.inthesea.passaura/.autofill.PassAuraAutofillService
+[11:23:27] pref now: <?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="require_auth" value="false" /></map>
+[11:23:29] local login page: 200
+[11:23:29] install the CAPTURE build (separate package, FLAG_SECURE off, cheaper KDF - never published)
+[11:23:29] installed: package:com.inthesea.passaura
 package:com.inthesea.passaura.capture
-[11:12:03] launch the capture build
-[11:12:15] step 1: waiting for the app
-[11:12:28] step 2: waiting for the app
-[11:12:41] step 3: waiting for the app
-[11:12:53] step 4: waiting for the app
-[11:13:05] step 5: waiting for the app
-[11:13:17] step 6: waiting for the app
-[11:13:29] step 7: waiting for the app
-[11:13:41] step 8: waiting for the app
-[11:13:44] --- dump b01-app-launch (12646 bytes)
+[11:23:29] launch the capture build
+[11:23:42] step 1: waiting for the app
+[11:23:54] step 2: waiting for the app
+[11:24:06] step 3: waiting for the app
+[11:24:19] step 4: waiting for the app
+[11:24:31] step 5: waiting for the app
+[11:24:43] step 6: waiting for the app
+[11:24:56] step 7: waiting for the app
+[11:25:08] step 8: waiting for the app
+[11:25:11] --- dump b01-app-launch (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -40,8 +40,8 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:13:44] edition picker: the free card
-[11:13:52] --- dump b01b-after-edition (12646 bytes)
+[11:25:11] edition picker: the free card
+[11:25:19] --- dump b01b-after-edition (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -55,10 +55,10 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:13:52] master password
-[11:13:52] tap[master] no match in: masterPasswordInput
-[11:13:59] tap[confirm] no match in: confirmPasswordInput
-[11:14:07] --- dump b02-typed (12646 bytes)
+[11:25:19] master password
+[11:25:19] tap[master] no match in: masterPasswordInput
+[11:25:27] tap[confirm] no match in: confirmPasswordInput
+[11:25:35] --- dump b02-typed (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -72,14 +72,14 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:14:10] tap[create] no match in: authSubmitBtn إنشاء وتشفير
-[11:14:10] wait for the vault (capture build: cheap KDF)
-[11:14:22] step 1: waiting for the vault
-[11:14:34] step 2: waiting for the vault
-[11:14:46] step 3: waiting for the vault
-[11:14:58] step 4: waiting for the vault
-[11:15:10] step 5: waiting for the vault
-[11:15:12] --- dump b03-home (12646 bytes)
+[11:25:38] tap[create] no match in: authSubmitBtn إنشاء وتشفير
+[11:25:38] wait for the vault (capture build: cheap KDF)
+[11:25:50] step 1: waiting for the vault
+[11:26:02] step 2: waiting for the vault
+[11:26:14] step 3: waiting for the vault
+[11:26:27] step 4: waiting for the vault
+[11:26:39] step 5: waiting for the vault
+[11:26:41] --- dump b03-home (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -93,8 +93,8 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:15:12] tap[later] no match in: لاحقًا Later تخطي Skip
-[11:15:17] --- dump b04-home-ready (12646 bytes)
+[11:26:42] tap[later] no match in: لاحقًا Later تخطي Skip
+[11:26:46] --- dump b04-home-ready (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -108,9 +108,9 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:15:17] add one login so the vault has content
-[11:15:17] tap[addlogin] no match in: homeAddLoginBtn
-[11:15:25] --- dump b05-modal (12646 bytes)
+[11:26:46] add one login so the vault has content
+[11:26:46] tap[addlogin] no match in: homeAddLoginBtn
+[11:26:54] --- dump b05-modal (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -124,11 +124,11 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:15:25] tap[namefield] no match in: platformName
-[11:15:26] tap[emailfield] no match in: accountEmail
-[11:15:27] tap[passfield] no match in: accountPassword
-[11:15:28] tap[urlfield] no match in: accountUrl
-[11:15:34] --- dump b06-modal-filled (12646 bytes)
+[11:26:54] tap[namefield] no match in: platformName
+[11:26:55] tap[emailfield] no match in: accountEmail
+[11:26:57] tap[passfield] no match in: accountPassword
+[11:26:58] tap[urlfield] no match in: accountUrl
+[11:27:05] --- dump b06-modal-filled (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -142,8 +142,8 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:15:35] tap[save] no match in: حفظ إضافة Save
-[11:15:44] --- dump b07-saved (12646 bytes)
+[11:27:06] tap[save] no match in: حفظ إضافة Save
+[11:27:15] --- dump b07-saved (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -157,9 +157,9 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:15:44] record 30s of the app itself: home -> generator -> vault
-[11:15:46] tap[gen] no match in: homeGeneratorBtn
-[11:15:53] --- dump b08-generator (12646 bytes)
+[11:27:15] record 30s of the app itself: home -> generator -> vault
+[11:27:17] tap[gen] no match in: homeGeneratorBtn
+[11:27:25] --- dump b08-generator (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -173,8 +173,8 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:15:54] tap[genbtn] no match in: accGenBtn generateNewPassBtn
-[11:16:00] --- dump b09-generated (12646 bytes)
+[11:27:25] tap[genbtn] no match in: accGenBtn generateNewPassBtn
+[11:27:31] --- dump b09-generated (12646 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -188,7 +188,7 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:16:06] --- dump b10-back-home (12645 bytes)
+[11:27:37] --- dump b10-back-home (12645 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -202,9 +202,9 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:16:06] tap[vault] no match in: homeOpenVaultBtn
-[11:16:14] TIMEOUT/FAIL: adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/app.mp4
-[11:16:14] --- dump b11-vault (12645 bytes)
+[11:27:37] tap[vault] no match in: homeOpenVaultBtn
+[11:27:45] TIMEOUT/FAIL: adb shell screenrecord --time-limit 30 --bit-rate 8000000 /sdcard/app.mp4
+[11:27:45] --- dump b11-vault (12645 bytes)
   node|Mon, Dec 28|Mon, Dec 28|com.google.android.apps.nexuslauncher:id/date|[103,226][1021,287]
   node|Gmail|Gmail||[310,1413][519,1685]
   node|Photos|Photos||[561,1413][770,1685]
@@ -218,7 +218,7 @@ package:com.inthesea.passaura.capture
   node||Google app|com.google.android.apps.nexuslauncher:id/g_icon|[83,2072][215,2204]
   node||Voice search|com.google.android.apps.nexuslauncher:id/mic_icon|[732,2052][864,2225]
   node||Google Lens|com.google.android.apps.nexuslauncher:id/lens_icon|[864,2052][996,2225]
-[11:16:14] wait for screenrecord to close the file
-[11:16:19] video: -rw-r--r-- 1 runner runner 568955 Dec 28 11:16 out/app.mp4
-[11:16:19] ===== PUBLISH =====
-[11:16:19] publishing to assets/capture-emulator-33
+[11:27:45] wait for screenrecord to close the file
+[11:27:48] video: -rw-r--r-- 1 runner runner 667895 Dec 28 11:27 out/app.mp4
+[11:27:48] ===== PUBLISH =====
+[11:27:48] publishing to assets/capture-emulator-33

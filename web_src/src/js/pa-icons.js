@@ -192,7 +192,15 @@
 
   // Text-style pictographs the app writes without the emoji selector (e.g. the plain eye) are matched too, because they are in MAP.
   var ALT = Object.keys(MAP).filter(function (k) { return Array.from(k).length === 1; }).join('');
-  var EMOJI = new RegExp('(?:[' + ALT + ']|\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F)\\uFE0F?(?:\\u200D(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F?))*', 'gu');
+  // Unicode property escapes (\p{...}) need Chromium 64+. On anything older the
+  // constructor throws a SyntaxError that would kill this whole file, so fall back
+  // to explicit emoji ranges: the icons still swap, just with a coarser match.
+  var EMOJI;
+  try {
+    EMOJI = new RegExp('(?:[' + ALT + ']|\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F)\\uFE0F?(?:\\u200D(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F?))*', 'gu');
+  } catch (e) {
+    EMOJI = new RegExp('(?:[' + ALT + ']|[\\u2190-\\u21FF\\u2300-\\u23FF\\u25A0-\\u27BF\\u2B00-\\u2BFF\\u00A9\\u00AE\\u203C\\u2049\\u2122\\u2139\\u3030\\u303D\\u3297\\u3299\\uFE0F]|[\\uD83C-\\uD83E][\\uDC00-\\uDFFF])(?:\\uFE0F)?(?:\\u200D(?:[\\uD83C-\\uD83E][\\uDC00-\\uDFFF]|[\\uFE0F]))*', 'g');
+  }
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, SELECT: 1, TITLE: 1, NOSCRIPT: 1, SVG: 1, CODE: 1, PRE: 1 };
 
   function softGradients() {

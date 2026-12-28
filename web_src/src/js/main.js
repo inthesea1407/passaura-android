@@ -126,6 +126,59 @@ class PassAuraApp {
         banner.appendChild(line);
     }
 
+    // Storage could not be opened: an unreadable vault, no IndexedDB, or a
+    // WebView that threw before the first screen finished. A red banner over a
+    // dead screen is not an answer, and neither is closing the app. The user
+    // gets a screen that says what happened, that their data was not touched,
+    // and a retry button. Nothing in here writes to storage.
+    showStorageFailure(err, detail) {
+        const message = String((err && err.message) || err || '');
+        console.error('[STORAGE FAILED]', message, detail ? '\n' + detail : '');
+        const lang = (typeof PassAuraI18n !== 'undefined' && PassAuraI18n.current) ? PassAuraI18n.current : 'ar';
+        const txt = (key, fallback) => {
+            const value = (typeof t === 'function') ? t(key) : key;
+            return value === key ? fallback : value;
+        };
+        const old = document.getElementById('storageFailureScreen');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+
+        const screen = document.createElement('div');
+        screen.id = 'storageFailureScreen';
+        screen.setAttribute('role', 'alertdialog');
+        screen.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(9,12,20,.97);color:#fff;' +
+            'display:flex;flex-direction:column;justify-content:center;gap:14px;padding:26px;font-size:15px;line-height:1.6;overflow:auto;' +
+            (lang === 'en' ? 'direction:ltr;text-align:left;' : 'direction:rtl;text-align:right;');
+
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:19px;font-weight:700;';
+        title.textContent = '⚠️ ' + txt('storageFailTitle', 'تعذر فتح خزنة PassAura');
+
+        const body = document.createElement('div');
+        body.textContent = txt('storageFailBody', 'لم يتمكن التطبيق من الوصول إلى التخزين المحلي على هذا الجهاز، ولم يتم حذف بياناتك ولم تُستبدل. حدّث "عرض نظام أندرويد" (Android System WebView) من متجر Play، أو أغلق التطبيق وافتحه مرة أخرى، ثم أعد المحاولة.');
+
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.style.cssText = 'padding:14px 18px;border-radius:12px;border:0;background:#245cc1;color:#fff;font-size:16px;font-weight:600;';
+        retry.textContent = txt('storageFailRetry', 'إعادة المحاولة');
+        retry.addEventListener('click', () => {
+            if (screen.parentNode) screen.parentNode.removeChild(screen);
+            if (this.authSubmitBtn) this.authSubmitBtn.disabled = false;
+            this.checkAuthStatus();
+        });
+
+        const diag = document.createElement('div');
+        diag.style.cssText = 'font-size:12px;opacity:.7;white-space:pre-wrap;word-break:break-word;';
+        diag.textContent = txt('storageFailDiag', 'تفاصيل التشخيص: ') + (detail || message) +
+            (window.PassAuraCompat ? '\n' + window.PassAuraCompat.report() : '');
+
+        screen.appendChild(title);
+        screen.appendChild(body);
+        screen.appendChild(retry);
+        screen.appendChild(diag);
+        document.body.appendChild(screen);
+        if (this.authSubmitBtn) this.authSubmitBtn.disabled = true;
+    }
+
     initDOM() {
         this.authScreen = document.getElementById('authScreen');
         this.mainApp = document.getElementById('mainApp');
@@ -494,7 +547,8 @@ class PassAuraApp {
             if (DBManager.backend && DBManager.backend.broken) {
                 let detail = '';
                 try { detail = window.PassAuraAndroid && window.PassAuraAndroid.getStorageError ? window.PassAuraAndroid.getStorageError() : ''; } catch (_) {}
-                this.showFatalError('تعذرت قراءة خزنة PassAura من تخزين أندرويد. لم يتم إنشاء خزنة جديدة أو استبدال بياناتك.' + (detail ? '\nتفاصيل التشخيص: ' + detail : '') + '\nأغلق التطبيق وافتحه مجددًا، ولا تمسح بياناته.');
+                // Never create a new vault over an unreadable one; show it and let the user retry.
+                this.showStorageFailure(new Error('native-vault-read-failed'), detail);
                 return;
             }
             await DBManager.initMetadata();
@@ -524,11 +578,12 @@ class PassAuraApp {
                 // DBManager.open() throws (instead of returning) when the native vault cannot be read.
                 // Show the real reason; never create a new vault over the unreadable one.
                 const why = String(err.message || '').replace('native-vault-read-failed', '').replace(/^:\s*/, '');
-                this.showFatalError('تعذرت قراءة خزنة PassAura من تخزين أندرويد. لم يتم إنشاء خزنة جديدة أو استبدال بياناتك.' + (why ? '\nتفاصيل التشخيص: ' + why : '') + '\nأغلق التطبيق وافتحه مجددًا، ولا تمسح بياناته.');
+                this.showStorageFailure(err, why);
                 return;
             }
-            this.showToast('❌', t('dbAccessError'));
-            this.showFatalError(`checkAuthStatus: ${err.message}`);
+            // Anything else (an old WebView missing an API, IndexedDB refused, quota, a bug in a
+            // startup step) lands here: the app stays open, explains itself and offers a retry.
+            this.showStorageFailure(err);
         }
     }
 

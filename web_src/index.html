@@ -11,6 +11,11 @@
 
     <!-- PassAura Font -->
     <link rel="stylesheet" href="src/css/style.css">
+    <!-- WebView compatibility layer: must stay FIRST and must not be deferred.
+         Old WebViews (Android 8-11 devices that never updated Android System
+         WebView) lack crypto.randomUUID and friends, which used to kill the
+         first screen. See src/js/compat.js. -->
+    <script src="src/js/compat.js"></script>
     <script src="src/js/device-profile.js"></script>
 
     <!-- Security libraries -->

@@ -225,6 +225,9 @@ fi
 if [ "${sdknum:-0}" -lt 33 ]; then
   say "SKIP PART B: this image's WebView is too old for the app (crypto.randomUUID), needs API 33+"
   publish
+  say "killing the emulator"
+  T adb emu kill || true
+  sleep 3
   say "done"
   exit 0
 fi
@@ -371,4 +374,9 @@ say "video: $(ls -l out/autofill.mp4 2>/dev/null)"
 
 publish
 
+# Kill the emulator ourselves: the emulator action's own cleanup hangs on this image,
+# which leaves the job "in progress" for the full 45 minutes and starves later runs.
+say "killing the emulator"
+T adb emu kill || true
+sleep 3
 say "done"

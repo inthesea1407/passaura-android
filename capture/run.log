@@ -1,59 +1,176 @@
-[08:54:11] sdk=33 model=sdk_gphone64_x86_64 size=Physical size: 1080x2340
+[09:01:39] sdk=33 model=sdk_gphone64_x86_64 size=Physical size: 1080x2340
 package:com.android.chrome
 package:com.android.vending
 package:com.google.android.documentsui
 package:com.google.android.packageinstaller
-[08:54:17] PART A skipped on this image: the install dialogs are captured on API 30, and this emulator is too slow to carry both
-[08:54:17] ===== PART B =====
-[08:54:17] webview:     versionName=109.0.5414.123
-[08:54:17] chrome:      versionName=109.0.5414.123
-[08:54:17] webview package version:     versionName=109.0.5414.123
-[08:54:24] installed: package:com.inthesea.passaura
-[08:54:33] enable PassAura as the autofill service
-[08:54:33] autofill_service=com.inthesea.passaura/.autofill.PassAuraAutofillService
-[08:54:33] pref now: <?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="require_auth" value="false" /></map>
-[08:54:36] local login page: 200
-[08:54:36] open saucedemo.com in Chrome (a public test site, fake credentials only)
-[08:54:50] --- dump chrome-step-1 (4151 bytes)
-  node|Pixel Launcher isn't responding||android:id/alertTitle|[137,1033][943,1100]
-  node|Close app||android:id/aerr_close|[71,1141][1009,1273]
-  node|Wait||android:id/aerr_wait|[71,1273][1009,1405]
-[08:54:50] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
-[08:54:50] chrome onboarding finished at step 1
-[08:54:57] --- dump b01-chrome-login (4151 bytes)
-  node|Pixel Launcher isn't responding||android:id/alertTitle|[137,1033][943,1100]
-  node|Close app||android:id/aerr_close|[71,1141][1009,1273]
-  node|Wait||android:id/aerr_wait|[71,1273][1009,1405]
-[08:54:57] type fake credentials and submit, so Android offers to save them with PassAura
-[08:54:57] tap[user] no match in: Username user-name
-[08:54:58] tap[pass] no match in: Password password
-[08:54:59] tap[login] no match in: Login login-button
-[08:55:09] --- dump b02-save-prompt (4150 bytes)
-  node|Pixel Launcher isn't responding||android:id/alertTitle|[137,1033][943,1100]
-  node|Close app||android:id/aerr_close|[71,1141][1009,1273]
-  node|Wait||android:id/aerr_wait|[71,1273][1009,1405]
-[08:55:09] accept the save prompt (PassAura writes it into its native autofill list)
-[08:55:10] tap[save] no match in: Save حفظ Save password حفظ كلمة المرور
-[08:55:20] --- dump b03-after-save (4150 bytes)
-  node|Pixel Launcher isn't responding||android:id/alertTitle|[137,1033][943,1100]
-  node|Close app||android:id/aerr_close|[71,1141][1009,1273]
-  node|Wait||android:id/aerr_wait|[71,1273][1009,1405]
-[08:55:21] reload the page, then let PassAura fill it
-[08:55:31] --- dump b04-page-again (4150 bytes)
-  node|Pixel Launcher isn't responding||android:id/alertTitle|[137,1033][943,1100]
-  node|Close app||android:id/aerr_close|[71,1141][1009,1273]
-  node|Wait||android:id/aerr_wait|[71,1273][1009,1405]
-[08:55:31] record 30s while autofill fills the password
-[08:55:34] tap[user2] no match in: Username user-name
-[08:55:41] --- dump b05-autofill-popup (4150 bytes)
-  node|Pixel Launcher isn't responding||android:id/alertTitle|[137,1033][943,1100]
-  node|Close app||android:id/aerr_close|[71,1141][1009,1273]
-  node|Wait||android:id/aerr_wait|[71,1273][1009,1405]
-[08:55:41] tap[pick] no match in: PassAura standard_user SauceDemo
-[08:55:47] --- dump b06-after-pick (4150 bytes)
-  node|Pixel Launcher isn't responding||android:id/alertTitle|[137,1033][943,1100]
-  node|Close app||android:id/aerr_close|[71,1141][1009,1273]
-  node|Wait||android:id/aerr_wait|[71,1273][1009,1405]
-[08:55:55] video: -rw-r--r-- 1 runner runner 64921 Dec 28 08:55 out/autofill.mp4
-[08:55:56] ===== PUBLISH =====
-[08:55:56] publishing to assets/capture-emulator-33
+[09:01:42] PART A skipped on this image: the install dialogs are captured on API 30, and this emulator is too slow to carry both
+[09:01:42] ===== PART B =====
+[09:01:42] webview:     versionName=109.0.5414.123
+[09:01:43] chrome:      versionName=109.0.5414.123
+[09:01:43] webview package version:     versionName=109.0.5414.123
+[09:01:47] installed: package:com.inthesea.passaura
+[09:01:56] enable PassAura as the autofill service
+[09:01:57] autofill_service=com.inthesea.passaura/.autofill.PassAuraAutofillService
+[09:01:57] pref now: <?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="require_auth" value="false" /></map>
+[09:01:59] local login page: 200
+[09:01:59] open saucedemo.com in Chrome (a public test site, fake credentials only)
+[09:02:13] --- dump chrome-step-1 (7280 bytes)
+  node|Welcome to Chrome||com.android.chrome:id/title|[263,1144][816,1226]
+  node|By continuing, you agree to the Terms of Service.
+To help improve the app, Chrome sends usage and crash data to Google. Manage||com.android.chrome:id/tos_and_privacy|[66,1314][1014,1495]
+  node|Accept & continue||com.android.chrome:id/terms_accept|[314,2076][765,2208]
+[09:02:13] tap[chrome] 'Accept & continue' -> 539 2142
+[09:02:21] --- dump chrome-step-2 (8004 bytes)
+  node|Turn on sync?||com.android.chrome:id/signin_title|[44,554][420,631]
+  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,675][1036,786]
+  node|Google may use your history to personalize Search and other Google services||com.android.chrome:id/signin_sync_description|[44,786][1036,885]
+  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,976][1036,1029]
+  node|No thanks||com.android.chrome:id/negative_button|[44,2098][286,2230]
+  node|Add account||com.android.chrome:id/positive_button|[672,2098][1036,2230]
+[09:02:21] tap[chrome] 'No thanks' -> 165 2164
+[09:02:29] --- dump chrome-step-3 (8004 bytes)
+  node|Turn on sync?||com.android.chrome:id/signin_title|[44,554][420,631]
+  node|Sync your passwords, history & more on all devices||com.android.chrome:id/signin_sync_title|[44,675][1036,786]
+  node|Google may use your history to personalize Search and other Google services||com.android.chrome:id/signin_sync_description|[44,786][1036,885]
+  node|You can always choose what to sync in settings.||com.android.chrome:id/signin_details_description|[44,976][1036,1029]
+  node|No thanks||com.android.chrome:id/negative_button|[44,2098][286,2230]
+  node|Add account||com.android.chrome:id/positive_button|[672,2098][1036,2230]
+[09:02:29] tap[chrome] 'No thanks' -> 165 2164
+[09:02:35] --- dump chrome-step-4 (9355 bytes)
+  node||Web View||[0,136][1080,2274]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[09:02:35] tap[chrome] no match in: Accept & continue No thanks No, thanks Got it Next Skip Not now Use without an account
+[09:02:35] chrome onboarding finished at step 4
+[09:02:42] --- dump b01-chrome-login (19326 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[09:02:42] type fake credentials and submit, so Android offers to save them with PassAura
+[09:02:42] tap[user] 'Username' -> 540 1427
+[09:02:43] tap[pass] 'Password' -> 540 831
+[09:02:47] tap[login] 'Login' -> 540 921
+[09:02:58] --- dump b02-save-prompt (19351 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|••••••••••••||password|[159,776][921,886]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[09:02:58] accept the save prompt (PassAura writes it into its native autofill list)
+[09:02:58] tap[save] no match in: Save حفظ Save password حفظ كلمة المرور
+[09:03:08] --- dump b03-after-save (19351 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|••••••••••••||password|[159,776][921,886]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[09:03:08] reload the page, then let PassAura fill it
+[09:03:19] --- dump b04-page-again (19326 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[09:03:19] record 30s while autofill fills the password
+[09:03:22] tap[user2] 'Username' -> 540 1427
+[09:03:29] --- dump b05-autofill-popup (19326 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[09:03:29] tap[pick] 'standard_user' -> 311 1545
+[09:03:35] --- dump b06-after-pick (19326 bytes)
+  node|Swag Labs|||[0,290][1080,2276]
+  node|Swag Labs|||[0,290][1080,587]
+  node|Login|||[159,628][921,1214]
+  node|Login||login-button|[159,1035][921,1172]
+  node|Accepted usernames are:|||[159,1398][921,1456]
+  node|standard_user|||[159,1519][464,1571]
+  node|locked_out_user|||[159,1585][511,1637]
+  node|problem_user|||[159,1651][440,1703]
+  node|performance_glitch_user|||[159,1717][695,1769]
+  node|error_user|||[159,1783][396,1835]
+  node|visual_user|||[159,1849][418,1901]
+  node|Password for all users:|||[159,1964][921,2025]
+  node|secret_sauce|||[159,2080][440,2135]
+  node||Home|com.android.chrome:id/home_button|[0,136][132,290]
+  node||Connection is secure|com.android.chrome:id/location_bar_status_icon|[154,136][220,290]
+  node|saucedemo.com||com.android.chrome:id/url_bar|[231,144][794,282]
+  node||Switch or close tabs|com.android.chrome:id/tab_switcher_button|[816,136][948,290]
+  node||More options|com.android.chrome:id/menu_button|[948,136][1080,290]
+[09:03:43] video: -rw-r--r-- 1 runner runner 199607 Dec 28 09:03 out/autofill.mp4
+[09:03:43] ===== PUBLISH =====
+[09:03:43] publishing to assets/capture-emulator-33

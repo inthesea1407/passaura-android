@@ -43,7 +43,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 6144 -cores 4
-          script: bash .github/acc/acc-3126.sh
+          script: bash .github/workflows/acc-3126.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -133,6 +133,8 @@ dismiss_chrome() {
 
 say "sdk=$(T adb shell getprop ro.build.version.sdk | tr -d '\r') model=$(T adb shell getprop ro.product.model | tr -d '\r') size=$(T adb shell wm size | tr -d '\r')"
 T adb shell pm list packages 2>/dev/null | grep -iE 'chrome|vending|documentsui|packageinstaller' | sort >> "$LOG"
+T adb shell settings put global hide_error_dialogs 1
+say "hide_error_dialogs=$(T adb shell settings get global hide_error_dialogs | tr -d '\r')"
 T adb shell input keyevent KEYCODE_WAKEUP
 T adb shell wm dismiss-keyguard
 sleep 2

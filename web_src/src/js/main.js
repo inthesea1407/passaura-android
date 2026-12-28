@@ -2587,14 +2587,14 @@ class PassAuraApp {
                         <h3>${this.escapeHTML(t('securityScoreTitle'))}</h3>
                         <p>${this.escapeHTML(scoreLabel)}</p>
                     </div>
-                    <button id="securityCardBtn" class="settings-btn" type="button">${this.escapeHTML(t('securityCardButton'))}</button>
                 </div>
                 <div class="security-metrics">
                     <div class="security-metric"><strong>${total}</strong><span>${this.escapeHTML(t('securityMetricAccounts'))}</span></div>
                     <div class="security-metric ${weak ? 'warn' : ''}"><strong>${weak}</strong><span>${this.escapeHTML(t('securityMetricWeak'))}</span></div>
                     <div class="security-metric ${duplicates ? 'warn' : ''}"><strong>${duplicates}</strong><span>${this.escapeHTML(t('securityMetricDuplicates'))}</span></div>
                     <div class="security-metric ${noTotp ? 'warn' : ''}"><strong>${noTotp}</strong><span>${this.escapeHTML(t('securityMetricNoTotp'))}</span></div><div class="security-metric ${old ? 'warn' : ''}"><strong>${old}</strong><span>كلمات قديمة</span></div><div class="security-metric"><strong>${passkeyCount}</strong><span>Passkeys</span></div><div class="security-metric ${noDomain ? 'warn' : ''}"><strong>${noDomain}</strong><span>بدون نطاق</span></div>
-                </div>`);
+                </div>
+                <div class="settings-actions"><button id="securityCardBtn" class="settings-btn" type="button"><span>🖼️</span><span>${this.escapeHTML(t('securityCardButton'))}</span><span>›</span></button></div>`);
 
             const securityCardBtn = document.getElementById('securityCardBtn');
             if (securityCardBtn) securityCardBtn.addEventListener('click', () => this.makeSecurityCard());

@@ -14,7 +14,7 @@
       free: ['مجاني', 'بدون كود. فحص روابط مرتين يوميًا.'],
       plus: ['Plus', 'بكود تفعيل. يفتح متصفح الكوكيز وأدوات المطورين وتغيير الأيقونة وفحص تسريبات كلمات المرور و٥٠ فحص روابط شهريًا.'],
       premium: ['بريميوم', 'بكود تفعيل. كل الميزات مفتوحة وفحص الروابط غير محدود.'],
-      note: 'لا إعلانات ولا عملات في أي نسخة. Plus وPremium بكود تفعيل من موقع PassAura.',
+      note: 'لا إعلانات ولا عملات في أي نسخة. Plus وPremium بكود تفعيل، تقدر تشتريه من جوه التطبيق أو من موقع PassAura.',
       drop: 'سيتوقف Premium على هذا الجهاز (الكود يبقى مسجّلًا ويمكنك إدخاله مجددًا). متابعة؟',
       cooldown: 'يمكنك التبديل بين مجاني وPlus مرة واحدة كل 15 يومًا. المتبقي: ',
       clock: 'تم اكتشاف تغيير في ساعة الجهاز. صحّح الوقت قبل التبديل.'
@@ -24,7 +24,7 @@
       free: ['Free', 'No code. Two link checks a day.'],
       plus: ['Plus', 'With an activation code. Unlocks the cookie browser, developer tools, the launcher icon, the breach scan and 50 link checks a month.'],
       premium: ['Premium', 'With an activation code. Every feature unlocked, unlimited link checks.'],
-      note: 'No ads and no coins in any edition. Plus and Premium both need an activation code from the PassAura site.',
+      note: 'No ads and no coins in any edition. Plus and Premium both need an activation code, which you can buy inside the app or from the PassAura site.',
       drop: 'Premium will stop on this device (the code stays registered; you can enter it again). Continue?',
       cooldown: 'You can switch between Free and Plus once every 15 days. Time remaining: ',
       clock: 'A device-clock rollback was detected. Correct the clock before switching.'

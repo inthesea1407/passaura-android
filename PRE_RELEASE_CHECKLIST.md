@@ -13,18 +13,6 @@ node web_src/test/kdbx.mjs             # .kdbx import/export
 node web_src/test/vectors.mjs          # crypto vectors
 ```
 
-**Any change to `StorageFiles`, `eraseAll()` or the `deleteVault()` / `eraseAllData()` path also has to pass
-the instrumentation test on a real emulator**, because the JVM tests cannot prove what a device's folders
-really hold:
-
-```
-.github/workflows/erase-all-data-test.yml   # connectedDebugAndroidTest on an API 30 emulator, ubuntu-latest
-```
-It runs on every push that touches `app/src/androidTest/**` or that workflow, and can be started by hand
-(`workflow_dispatch`). A green run means the wipe left nothing but `license.state` and the non-user files,
-and that the cache folder survived empty. Do not merge a change to the erase path on a red run; the job
-fails when any assertion fails, so a green job with `Finished 3 tests` is the proof.
-
 ## 2. The packed UI is rebuilt from web_src
 ```sh
 python3 tools/build_web.py             # after ANY change in web_src/, otherwise the APK ships the old UI

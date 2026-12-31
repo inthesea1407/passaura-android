@@ -51,6 +51,7 @@
 <script src="src/js/edition.js" defer></script>
 <script src="src/js/link-quota.js" defer></script>
 <script src="src/js/edition-picker.js" defer></script>
+    <script src="src/js/purchase.js" defer></script>
 <script src="src/js/emergency.js" defer></script>
 <script src="src/js/icons.js" defer></script>
 <script src="src/js/security-wall.js" defer></script>
@@ -134,6 +135,7 @@
             <input id="licenseCodeInput" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PA-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
             <button id="licenseActivateBtn" class="primary-btn" type="button">تفعيل</button>
             <button id="licenseSkipBtn" class="secondary-btn" type="button">→ رجوع</button>
+            <button id="licenseBuyBtn" class="secondary-btn" type="button">🛒 شراء كود جديد</button>
             <button id="licenseTrialBtn" class="secondary-btn" type="button" data-link="https://passaura.vercel.app/index.html">🎁 احصل على تجربة 7 أيام من موقع PassAura</button>
             <p class="license-help">اطلب التجربة من الموقع، ثم انسخ الكود الذي يصلك والصقه في الأعلى.</p>
             <div class="license-links">
@@ -152,6 +154,37 @@
             <p>كنت على Plus مجانًا. من 3.12.3 بقى Plus بكود تفعيل، فأنت الآن على النسخة المجانية. بياناتك كلها موجودة.</p>
             <button id="plusEndedOk" class="primary-btn" type="button">تمام</button>
             <p class="license-help">لو عايز Plus، الكود بيتطلب من موقع PassAura.</p>
+        </div>
+    </section>
+    <!-- In-app purchase: picks edition + duration and opens the official WhatsApp with the order ready.
+         Nothing is paid inside the app, and no wallet number or card is shown anywhere here. -->
+    <section id="buySheet" class="license-gate" hidden>
+        <div class="license-card buy-card">
+            <button id="buyClose" class="buy-close" type="button" data-buy-close aria-label="إغلاق">✕</button>
+            <div class="buy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9.2" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle>
+                    <path d="M2.6 3h2.3l2.4 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"></path>
+                </svg>
+            </div>
+            <h2 id="buyTitle">شراء كود PassAura</h2>
+            <p id="buySub">اختر النسخة والمدة. الدفع والتسليم على واتساب الرسمي.</p>
+            <div class="buy-plans">
+                <button type="button" class="buy-chip" data-buy-plan="plus">Plus</button>
+                <button type="button" class="buy-chip" data-buy-plan="premium">Premium</button>
+            </div>
+            <div class="buy-durs">
+                <button type="button" class="buy-chip" data-buy-dur="month" id="buyDur-month">شهر</button>
+                <button type="button" class="buy-chip" data-buy-dur="year" id="buyDur-year">سنة</button>
+                <button type="button" class="buy-chip" data-buy-dur="life" id="buyDur-life">مدى الحياة</button>
+            </div>
+            <p class="buy-total"><span id="buyTotalLabel">الإجمالي</span> <b id="buyPrice">150 ج.م</b></p>
+            <p class="license-help buy-code-line"><span id="buyCodeLine">كود الطلب:</span> <span class="buy-code" dir="ltr"><code id="buyCode">PA-</code></span></p>
+            <button id="buySendBtn" class="primary-btn" type="button">أرسل الطلب عبر واتساب</button>
+            <button id="buyHaveCodeBtn" class="secondary-btn buy-ghost" type="button">عندي كود بالفعل</button>
+            <p class="license-help" id="buyPerDevice">السعر لكل جهاز.</p>
+            <p class="license-help" id="buyAfter">بعد التحويل هيوصلك كود التفعيل على واتساب.</p>
+            <p class="license-help" id="buyNote">السعر النهائي يتأكد على واتساب قبل التحويل.</p>
         </div>
     </section>
 
@@ -987,6 +1020,7 @@
 <div class="settings-actions">
 <button id="licenseCopyDeviceBtn" class="settings-btn" type="button"><span>📋</span><span>نسخ رقم الجهاز</span><span>›</span></button>
 <button id="licenseChangeBtn" class="settings-btn" type="button"><span>🔑</span><span>تفعيل / تغيير الكود</span><span>›</span></button>
+<button id="licenseBuySettingsBtn" class="settings-btn" type="button"><span>🛒</span><span>شراء كود Plus / Premium</span><span>›</span></button>
 <button id="editionChangeBtn" class="settings-btn" type="button"><span>🔄</span><span>تغيير النسخة (مجاني / Plus / بريميوم)</span><span>›</span></button>
 </div>
 </div>

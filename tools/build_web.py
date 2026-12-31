@@ -31,14 +31,9 @@ MINIFY_JS = r"""
 const fs=require('fs'),path=require('path');
 const esbuild=require(process.argv[2]);const root=process.argv[3];let a=0,b=0;
 (function walk(d){for(const n of fs.readdirSync(d)){const p=path.join(d,n);
- if(fs.statSync(p).isDirectory()){walk(p);continue;}
- if(n.endsWith('.js')){const s=fs.readFileSync(p,'utf8');const o=esbuild.transformSync(s,{loader:'js',minify:true,target:'es2018',legalComments:'none',charset:'utf8'});fs.writeFileSync(p,o.code);a+=s.length;b+=o.code.length;}
- else if(n.endsWith('.css')){const s=fs.readFileSync(p,'utf8');const o=esbuild.transformSync(s,{loader:'css',minify:true,legalComments:'none',charset:'utf8'});
-  // esbuild collapses top/right/bottom/left back into inset:, and inset: only exists from
-  // Chromium 87 - on the WebView 83 the app must still run on, the offsets would be dropped
-  // and the full-screen overlays would lose their box. Re-expand single-value insets here.
-  o.code=o.code.replace(/(^|[;{])\s*inset:([^;}]+)/g,function(_,pre,v){v=v.trim();return pre+'top:'+v+';right:'+v+';bottom:'+v+';left:'+v+';inset:'+v;});
-  fs.writeFileSync(p,o.code);a+=s.length;b+=o.code.length;}
+ if(fs.statSync(p).isDirectory()){if(n==='libs')continue;walk(p);continue;}
+ if(n.endsWith('.js')&&!n.endsWith('.min.js')){const s=fs.readFileSync(p,'utf8');const o=esbuild.transformSync(s,{loader:'js',minify:true,target:'es2018',legalComments:'none',charset:'utf8'});fs.writeFileSync(p,o.code);a+=s.length;b+=o.code.length;}
+ else if(n.endsWith('.css')){const s=fs.readFileSync(p,'utf8');const o=esbuild.transformSync(s,{loader:'css',minify:true,legalComments:'none',charset:'utf8'});fs.writeFileSync(p,o.code);a+=s.length;b+=o.code.length;}
 }})(root);
 console.log('minified',a,'->',b,'bytes');
 """

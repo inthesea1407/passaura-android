@@ -14,6 +14,9 @@
     var en = window.PassAuraI18n && window.PassAuraI18n.current === 'en';
     alert(en ? '"' + (NAMES_EN[f] || f) + '" is part of Plus and Premium. Open Settings > Activation to see the editions.'
              : '"' + (NAMES[f] || f) + '" متاحة في نسختي Plus وPremium. افتح الإعدادات > الترخيص لمعرفة النسخ.');
+    // The shortest route to a code: the buy sheet, opened on the edition that unlocks this feature.
+    var need = (window.PassAuraEdition && window.PassAuraEdition._table && window.PassAuraEdition._table.plus[f]) ? 'plus' : 'premium';
+    if (window.PassAuraPurchase) { window.PassAuraPurchase.open(need); return; }
     var c = document.getElementById('licenseInfoCard'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, true);
 })();

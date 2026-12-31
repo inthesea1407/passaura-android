@@ -49,6 +49,7 @@ public final class EraseAllTest {
         run("eraseAll() keeps files that are not user data", EraseAllTest::keepsNonDataFiles);
         run("every data file name in the sources is in StorageFiles.DATA_FILES", () -> everyNameListed(repoRoot));
         run("eraseAll() removes .pax backups from the legacy external folder only", EraseAllTest::legacyExternalPaxOnly);
+        run("eraseAll() clears the cache folder (leftover transfer files, cached pages)", EraseAllTest::clearsCache);
         run("eraseAll() reports failure when a file cannot be deleted", EraseAllTest::reportsFailure);
 
         System.out.println();
@@ -118,6 +119,23 @@ public final class EraseAllTest {
 
         if (new File(externalDir, "PassAura-1699999999999.pax").exists()) throw new AssertionError(".pax survived");
         if (!new File(externalDir, "notes.txt").exists()) throw new AssertionError("a file the user put there was deleted");
+    }
+
+    private static void clearsCache() throws Exception {
+        File filesDir = tempDir();
+        File cacheDir = tempDir();
+        write(new File(cacheDir, "pa_send_pw_1699999999999.tmp"), "site,user,password\n");
+        File webviewCache = new File(cacheDir, "WebView/Default/HTTP Cache");
+        webviewCache.mkdirs();
+        write(new File(webviewCache, "page"), "rendered page");
+
+        StorageFiles.eraseAll(filesDir, null, cacheDir);
+
+        if (StorageFiles.cacheHasFiles(cacheDir)) {
+            throw new AssertionError("the cache folder still holds: " + Arrays.toString(cacheDir.list())
+                    + " (transferSendPasswords() writes the password CSV there)");
+        }
+        if (!cacheDir.isDirectory()) throw new AssertionError("the cache folder itself should stay");
     }
 
     private static void reportsFailure() throws Exception {

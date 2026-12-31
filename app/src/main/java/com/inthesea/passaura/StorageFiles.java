@@ -84,6 +84,22 @@ public final class StorageFiles {
      *                          backups; only *.pax files are removed there, nothing the user put there.
      */
     public static boolean eraseAll(File filesDir, File legacyExternalDir) {
+        return eraseAll(filesDir, legacyExternalDir, null);
+    }
+
+    /**
+     * Erases every data file: the vault, its .tmp/.bak/.unreadable copies, the Autofill list and its
+     * audit log, the cookie vault, the decoy shadow, the in-app backups and the app's cache.
+     * Returns true only when nothing from {@link #remaining(File)} is left.
+     *
+     * @param legacyExternalDir the app's external folder, where builds up to 3.12.238 wrote .pax
+     *                          backups; only *.pax files are removed there, nothing the user put there.
+     * @param cacheDir the app's cache folder. transferSendPasswords() writes the password CSV there
+     *                 (pa_send_pw_*.tmp) before a transfer, and the WebView keeps rendered pages from the
+     *                 cookie browser there, so an interrupted transfer used to leave plain-text passwords
+     *                 behind after "delete all data". The folder itself stays; its contents go.
+     */
+    public static boolean eraseAll(File filesDir, File legacyExternalDir, File cacheDir) {
         if (filesDir == null) return false;
         for (String name : DATA_FILES) {
             delete(new File(filesDir, name));
@@ -99,7 +115,22 @@ public final class StorageFiles {
                 }
             }
         }
+        if (cacheDir != null && cacheDir.isDirectory()) {
+            File[] children = cacheDir.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    if (child.isDirectory()) deleteTree(child); else delete(child);
+                }
+            }
+        }
         return remaining(filesDir).isEmpty();
+    }
+
+    /** True when the cache folder still holds anything (a leftover transfer file, a cached page). */
+    public static boolean cacheHasFiles(File cacheDir) {
+        if (cacheDir == null || !cacheDir.isDirectory()) return false;
+        File[] children = cacheDir.listFiles();
+        return children != null && children.length > 0;
     }
 
     private static void delete(File file) {

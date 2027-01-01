@@ -127,10 +127,11 @@ public final class PassAuraBridge {
     // ---- autofill: save new logins automatically (see PassAuraAutofillService) ----
     /** "التحقق بالبصمة قبل الملء التلقائي": true (default) = every fill needs the device authentication. */
     @JavascriptInterface public boolean autofillGetRequireAuth() {
-        try { return activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).getBoolean("require_auth", true); } catch (Throwable t) { return true; }
+        return true;   // 3.13: the native service always authenticates; the old setting cannot switch that off
     }
     @JavascriptInterface public void autofillSetRequireAuth(boolean on) {
-        try { activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).edit().putBoolean("require_auth", on).apply(); } catch (Throwable ignored) { }
+        // Recorded only: the value is no longer consulted (the native service always authenticates).
+        try { activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).edit().putBoolean("require_auth", true).apply(); } catch (Throwable ignored) { }
     }
     @JavascriptInterface public boolean autofillGetAutoSave() {
         try { return activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).getBoolean("auto_save", true); } catch (Throwable t) { return true; }
@@ -550,9 +551,57 @@ public final class PassAuraBridge {
     /** Mirror of the unlocked web vault for the Autofill service: [{id,name,username,password,url,domain,packageName}] */
     @JavascriptInterface public int setAutofillCredentials(String json) {
         try {
-            return new VaultRepository(activity).replaceFromWeb(new JSONArray(json));
+            AutofillMigration.migrate(activity);
+            JSONArray array = new JSONArray(json);
+            int stored = new VaultRepository(activity).replaceFromWeb(array);
+            if (stored < 0) {
+                // The mirror needs a recent device authentication to be sealed. Ask for it now instead
+                // of writing every password under a key that needs nobody (which is what 3.12 did).
+                com.inthesea.passaura.autofill.AutofillSealActivity.stash(array.toString());
+                activity.runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            activity.startActivity(new Intent(activity,
+                                    com.inthesea.passaura.autofill.AutofillSealActivity.class));
+                        } catch (Throwable ignored) { }
+                    }
+                });
+                return array.length();
+            }
+            return stored;
         } catch (Exception e) {
             return -1;
+        }
+    }
+
+    /**
+     * Optional second wrap for the mirror, keyed by a key the web layer derives from the master password
+     * (32 bytes, base64). With it the mirror opens with either that key or the device authentication, so
+     * binding Autofill to the master password is a one-line change on the web side. Nothing calls it yet.
+     */
+    @JavascriptInterface public boolean setAutofillMirrorKey(String base64Key) {
+        try {
+            if (base64Key == null) return false;
+            byte[] key = android.util.Base64.decode(base64Key, android.util.Base64.NO_WRAP);
+            if (key.length != com.inthesea.passaura.autofill.AutofillSeal.KEY_BYTES) return false;
+            return com.inthesea.passaura.autofill.AutofillMirror.get(activity).addKeyWrap(key);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Settings diagnostics: is a mirror stored, is a session open, could this device have one, how many saves wait. */
+    @JavascriptInterface public String getAutofillMirrorStatus() {
+        try {
+            com.inthesea.passaura.autofill.AutofillMirrorStore store =
+                    com.inthesea.passaura.autofill.AutofillMirror.get(activity);
+            return "{\"exists\":" + store.exists()
+                    + ",\"sessionMs\":" + store.sessionRemainingMs()
+                    + ",\"deviceKeyAvailable\":" + store.keyAvailable()
+                    + ",\"pending\":" + new AutofillPendingStore(activity).size()
+                    + ",\"lastError\":\"" + store.lastError() + "\"}";
+        } catch (Throwable t) {
+            return "{\"exists\":false,\"sessionMs\":0,\"deviceKeyAvailable\":false,\"pending\":0,\"lastError\":\"unavailable\"}";
         }
     }
 

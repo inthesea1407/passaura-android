@@ -85,6 +85,8 @@
             <activity android:name=".AuthActivity" android:exported="false" />
         <activity android:name=".SaveLoginActivity" android:exported="false" />
         <activity android:name=".AutofillAuthActivity" android:exported="false" />
+        <activity android:name=".autofill.AutofillSealActivity" android:exported="false"
+            android:excludeFromRecents="true" android:noHistory="true" />
         <activity-alias android:name=".LauncherIconDefault" android:targetActivity=".MainActivity" android:enabled="true" android:exported="true" android:icon="@drawable/ic_passaura_launcher" android:label="PassAura">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>

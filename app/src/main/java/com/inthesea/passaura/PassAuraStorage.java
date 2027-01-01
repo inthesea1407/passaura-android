@@ -103,15 +103,16 @@ public final class PassAuraStorage {
     public synchronized void save(String json) throws Exception {
         if (json == null || json.isEmpty()) throw new IOException("Empty vault");
         JSONObject parsed = new JSONObject(json);
-        JSONArray keep = null;
+        // 3.12 kept the Autofill mirror in this file as plaintext. 3.13 keeps it sealed in its own file,
+        // so a write from the web layer must first move what is still here, then drop the key: carrying it
+        // over (as this method used to) would put every password back into the Keystore-only container.
         try {
-            keep = new JSONObject(load()).optJSONArray("autofill");
+            AutofillMigration.migrate(context);
         } catch (Exception loadFailure) {
             // An existing file we cannot decrypt must never be overwritten without a copy.
             preserveUnreadable();
         }
-        parsed.remove("autofill");
-        if (keep != null) parsed.put("autofill", keep);
+        parsed.remove(AutofillMigration.LEGACY_KEY);
         commit(parsed.toString());
     }
 

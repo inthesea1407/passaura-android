@@ -40,6 +40,16 @@ public final class LoginMatcher {
         return result;
     }
 
+    /** Wraps vault records for {@link #match(List, String, String)}. */
+    public static List<LoginRecord> from(List<VaultRecord> records) {
+        ArrayList<LoginRecord> out = new ArrayList<>();
+        if (records == null) return out;
+        for (VaultRecord r : records) {
+            out.add(new LoginRecord(r, r.domain == null || r.domain.isEmpty() ? r.url : r.domain, r.packageName));
+        }
+        return out;
+    }
+
     public static String normalize(String value) {
         if (value == null) return "";
         String s = value.trim().toLowerCase(Locale.ROOT);

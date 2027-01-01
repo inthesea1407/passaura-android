@@ -52,6 +52,23 @@ public final class QuickCopyActivity extends Activity {
             finish();
             return;
         }
+        // The mirror is sealed since 3.13: open it now that the user authenticated (and move a 3.12
+        // plaintext list out of the vault container first, if this install still has one).
+        try {
+            AutofillMigration.migrate(this);
+            com.inthesea.passaura.autofill.AutofillMirrorStore mirror =
+                    com.inthesea.passaura.autofill.AutofillMirror.get(this);
+            if (!mirror.sessionOpen() && mirror.openWithUserAuth() == null) {
+                Toast.makeText(this, "تعذر فتح بيانات الملء (" + mirror.lastError() + "). افتح PassAura مرة واحدة ثم حاول.",
+                        Toast.LENGTH_LONG).show();
+                finish();
+                return;
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر فتح بيانات الملء", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         showAccounts();
     }
 

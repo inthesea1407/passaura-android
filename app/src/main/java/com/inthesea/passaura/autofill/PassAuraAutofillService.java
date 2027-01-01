@@ -10,10 +10,9 @@ import android.view.autofill.AutofillValue;
 import android.text.InputType;
 import android.widget.RemoteViews;
 import android.widget.Toast;
-import android.os.Build;
+import com.inthesea.passaura.AutofillMigration;
 import com.inthesea.passaura.AutofillAuthActivity;
 import com.inthesea.passaura.PendingLogin;
-import com.inthesea.passaura.SaveLoginActivity;
 import com.inthesea.passaura.R;
 import com.inthesea.passaura.VaultRecord;
 import com.inthesea.passaura.VaultRepository;
@@ -24,10 +23,20 @@ import java.util.List;
 /**
  * Native Android Autofill service.
  *
- * Sensitive datasets are authenticated. The authentication Activity returns a
- * complete FillResponse through AutofillService.EXTRA_AUTHENTICATION_RESULT,
- * which is the Android-supported way to release the real credentials only
- * after authentication.
+ * 3.13 security change (1 Jan 2027): this service no longer reads the credential list before the user
+ * authenticates. 3.12 loaded every saved login and 2FA secret at the moment a form appeared, from a
+ * container that a device Keystore key alone could open, and with the "fingerprint before autofill"
+ * setting off it filled the password into the page with no prompt at all.
+ *
+ * Now the mirror is sealed (see {@link AutofillMirrorStore}) and there are exactly two states:
+ *
+ *  - no session (locked phone, or more than three minutes since the last authentication): one row is
+ *    offered, it carries no account name, username or code, and tapping it asks the user to
+ *    authenticate. Nothing is decrypted until that succeeds.
+ *  - a live session (the owner's rule: one authentication buys three minutes): the mirror is read, the
+ *    matching logins are offered, and an exact match fills without asking again. Anything less certain
+ *    (a subdomain, a related site, a financial account, a manual pick) still shows its confirmation,
+ *    and a 2FA code is always generated when the user taps, not before.
  */
 public final class PassAuraAutofillService extends AutofillService {
     private VaultRepository repo;
@@ -35,6 +44,10 @@ public final class PassAuraAutofillService extends AutofillService {
     @Override public void onCreate() {
         super.onCreate();
         repo = new VaultRepository(this);
+        try {
+            // A 3.12 install keeps its plaintext mirror inside the vault container: move it out now.
+            AutofillMigration.migrate(this);
+        } catch (Exception ignored) { }
     }
 
     @Override public void onFillRequest(FillRequest request,
@@ -93,207 +106,106 @@ public final class PassAuraAutofillService extends AutofillService {
             String webDomain = WebTrust.trustedDomain(packageName, domainHolder[0]);
 
             AppCatalogNative.get(this);   // load the app/site catalog once (used by LoginMatcher + TrustGuard)
-            List<VaultRecord> allSaved = repo.all();
 
-            // A non-browser app naming a domain the user has a saved login for is posing as that
-            // site. Nothing is offered for it (WebTrust), and the attempt is recorded and shown,
-            // so the form in front of the user is not silently treated as the real site.
-            String claimedDomain = LoginMatcher.normalize(domainHolder[0]);
-            if (!claimedDomain.isEmpty() && !WebTrust.isBrowser(packageName)) {
-                for (VaultRecord saved : allSaved) {
-                    String savedSite = LoginMatcher.normalize(saved.domain == null || saved.domain.isEmpty() ? saved.url : saved.domain);
-                    if (claimedDomain.equals(savedSite)) {
-                        repo.logAutofillAudit("BLOCKED", "BLOCK", claimedDomain, packageName, "SPOOFED_WEB_DOMAIN");
-                        Toast.makeText(this, "PassAura: تطبيق غير متصفح ادّعى أنه موقع محفوظ لديك — تم منع الملء",
-                                Toast.LENGTH_LONG).show();
-                        break;
+            final AutofillMirrorStore mirror = AutofillMirror.get(this);
+            final long sessionLeft = mirror.sessionRemainingMs();
+            final boolean unlocked = AutofillPolicy.sessionValid(sessionLeft);
+
+            // The only time credentials are read is inside a live session. When locked, nothing is read.
+            List<VaultRecord> saved = new ArrayList<>();
+            if (unlocked) {
+                String payload = mirror.sessionPayload();
+                if (payload != null) {
+                    try {
+                        saved = VaultRepository.parse(payload);
+                    } catch (Exception e) {
+                        saved = new ArrayList<>();
+                        repo.logAutofillAudit("MIRROR_ERROR", "BLOCK", webDomain, packageName, e.getClass().getSimpleName());
                     }
                 }
             }
-            List<VaultRecord> candidates =
-                    LoginMatcher.match(toLoginRecords(allSaved), webDomain, packageName);
-            // Best match first: exact domain / package (AUTO) before related sites (CONFIRM), then by name.
-            candidates = new ArrayList<VaultRecord>(candidates);   // sortable copy
-            final String curDomain = webDomain, curPackage = packageName;
-            java.util.Collections.sort(candidates, new java.util.Comparator<VaultRecord>() {
-                @Override public int compare(VaultRecord a, VaultRecord b) {
-                    int la = TrustGuard.evaluate(a, curDomain, curPackage).level, lb = TrustGuard.evaluate(b, curDomain, curPackage).level;
-                    if (la != lb) return la == TrustGuard.AUTO ? -1 : 1;
-                    String na = a.name == null ? "" : a.name, nb = b.name == null ? "" : b.name;
-                    return na.compareToIgnoreCase(nb);
-                }
-            });
 
-            // IMPORTANT: build a response even when no credential matches. Android
-            // needs SaveInfo in this response to offer "Save password" after the
-            // user's first successful login on a new site/app.
             FillResponse.Builder response = new FillResponse.Builder();
-
-            if (candidates.isEmpty()) {
-                // No credential is released when the domain does not match.
-                // Keep the SaveInfo response alive so new credentials can still be saved.
-                if (webDomain != null && !webDomain.isEmpty()) {
-                    try {
-                        for (VaultRecord saved : allSaved) {
-                            if (TrustGuard.looksLikeDeceptiveDomain(webDomain, saved.domain == null || saved.domain.isEmpty() ? saved.url : saved.domain)) {
-                                Toast.makeText(this,
-                                        "PassAura: تم منع الملء — النطاق الحالي مختلف عن النطاق المحفوظ",
-                                        Toast.LENGTH_LONG).show();
-                                repo.logAutofillAudit("BLOCKED", "BLOCK", webDomain, packageName,
-                                        "DOMAIN_MISMATCH");
-                                break;
-                            }
-                        }
-                    } catch (Exception ignored) {}
-                }
-            }
-            // Keyboard (IME) inline suggestions: Gboard / Samsung Keyboard on Android 11+.
-            // The suggestion only shows a label; the credential is still released
-            // after PassAura authentication, exactly like the dropdown presentation.
-            final InlineHelper.Request inlineReq = InlineHelper.from(request);
+            InlineHelper.Request inlineReq = InlineHelper.from(request);
             int datasetIndex = 0;
 
-            // On a code-only screen there is no username/password box: a Dataset without values would be invalid, so skip this loop.
-            for (VaultRecord record : (otpOnly ? new ArrayList<VaultRecord>() : candidates)) {
-                TrustGuard.Decision decision = TrustGuard.evaluate(record, webDomain, packageName);
-                if (!decision.allowed()) {
-                    repo.logAutofillAudit("BLOCKED", "BLOCK", webDomain, packageName, decision.code);
-                    continue;
-                }
-                repo.logAutofillAudit("OFFERED",
-                        decision.level == TrustGuard.AUTO ? "AUTO" : "CONFIRM",
-                        webDomain, packageName, decision.code);
+            if (unlocked && !saved.isEmpty()) {
+                // A non-browser app naming a domain the user has a saved login for is posing as that
+                // site. Nothing is offered for it (WebTrust), and the attempt is recorded and shown.
+                warnIfSpoofed(saved, packageName, webDomain);
+                if (webDomain != null && !webDomain.isEmpty()) warnIfDeceptive(saved, webDomain, packageName);
 
-                // Setting "fingerprint before autofill" = OFF: exact matches and app-package matches are filled directly.
-                // Financial accounts and related-site (catalog) matches ALWAYS keep the confirmation + fingerprint.
-                if (!requireAuth(this) && !decision.code.startsWith("FINANCIAL")
-                        && (decision.level == TrustGuard.AUTO || "PACKAGE_MATCH".equals(decision.code))) {
-                    if (fillDirect(response, record, usernameIds, passwordIds, inlineReq, datasetIndex, webDomain, packageName)) {
-                        datasetIndex++;
+                List<VaultRecord> candidates = LoginMatcher.match(toLoginRecords(saved), webDomain, packageName);
+                candidates = new ArrayList<VaultRecord>(candidates);
+                final String curDomain = webDomain, curPackage = packageName;
+                java.util.Collections.sort(candidates, new java.util.Comparator<VaultRecord>() {
+                    @Override public int compare(VaultRecord a, VaultRecord b) {
+                        int la = TrustGuard.evaluate(a, curDomain, curPackage).level, lb = TrustGuard.evaluate(b, curDomain, curPackage).level;
+                        if (la != lb) return la == TrustGuard.AUTO ? -1 : 1;
+                        String na = a.name == null ? "" : a.name, nb = b.name == null ? "" : b.name;
+                        return na.compareToIgnoreCase(nb);
+                    }
+                });
+
+                for (VaultRecord record : candidates) {
+                    TrustGuard.Decision decision = TrustGuard.evaluate(record, webDomain, packageName);
+                    if (!decision.allowed()) {
+                        repo.logAutofillAudit("BLOCKED", "BLOCK", webDomain, packageName, decision.code);
                         continue;
                     }
+                    if (otpOnly && (record.totp == null || record.totp.isEmpty())) continue;
+                    repo.logAutofillAudit("OFFERED",
+                            decision.level == TrustGuard.AUTO ? "AUTO" : "CONFIRM",
+                            webDomain, packageName, AutofillPolicy.reason(sessionLeft) + " " + decision.code);
+
+                    // Inside the session an exact match fills at once; a 2FA code is always generated on
+                    // the tap, and anything less certain keeps its confirmation.
+                    if (!otpOnly && AutofillPolicy.mayFillWithoutPrompt(sessionLeft, decision.level)) {
+                        if (fillDirect(response, record, usernameIds, passwordIds, inlineReq, datasetIndex, webDomain, packageName)) {
+                            datasetIndex++;
+                            continue;
+                        }
+                    }
+                    datasetIndex = addAuthDataset(response, record, usernameIds, passwordIds, otpIds, otpOnly,
+                            decision, webDomain, packageName, inlineReq, datasetIndex);
                 }
 
-                Intent authIntent = new Intent(this, AutofillAuthActivity.class)
-                        .putExtra(AutofillAuthActivity.EXTRA_USER_ID, record.id)
-                        .putExtra(AutofillAuthActivity.EXTRA_USERNAME_IDS,
-                                new ArrayList<>(usernameIds))
-                        .putExtra(AutofillAuthActivity.EXTRA_PASSWORD_IDS,
-                                new ArrayList<>(passwordIds))
-                        .putExtra(AutofillAuthActivity.EXTRA_DATASET_LABEL,
-                                record.name == null || record.name.isEmpty()
-                                        ? record.username : record.name)
-                        .putExtra(AutofillAuthActivity.EXTRA_TRUST_LEVEL, decision.level)
-                        .putExtra(AutofillAuthActivity.EXTRA_TRUST_CODE, decision.code)
-                        .putExtra(AutofillAuthActivity.EXTRA_TRUST_REASON, decision.reason)
-                        .putExtra(AutofillAuthActivity.EXTRA_CURRENT_DOMAIN, webDomain == null ? "" : webDomain)
-                        .putExtra(AutofillAuthActivity.EXTRA_CURRENT_PACKAGE, packageName);
-
-                PendingIntent pi = PendingIntent.getActivity(
-                        this,
-                        Math.abs(record.id.hashCode()),
-                        authIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-                RemoteViews presentation = buildRow(
-                        record.name == null || record.name.isEmpty() ? record.username : record.name,
-                        maskUser(record.username), record.packageName, record.domain);
-
-                Dataset.Builder ds = new Dataset.Builder();
-
-                // Do not release the password before authentication.
-                // Username is also withheld so the whole credential set is
-                // released atomically after authentication.
-                String label = record.name == null || record.name.isEmpty()
-                        ? record.username : record.name;
-                String sub = record.username == null ? "" : record.username;
-                Object inline = inlineReq == null ? null
-                        : InlineHelper.build(this, inlineReq, datasetIndex, label, sub);
-                datasetIndex++;
-                for (AutofillId id : usernameIds) {
-                    InlineHelper.setValue(ds, id, presentation, inline);
+                // Manual pick: when the matcher is not sure (unknown app, new site) the user can still
+                // choose an account from the vault. Inside the session this is a tap, not a prompt.
+                if (!saved.isEmpty() && (!usernameIds.isEmpty() || !passwordIds.isEmpty() || !otpIds.isEmpty())) {
+                    datasetIndex = addPickDataset(response, usernameIds, passwordIds, otpIds, otpOnly,
+                            webDomain, packageName, inlineReq, datasetIndex);
                 }
-                for (AutofillId id : passwordIds) {
-                    InlineHelper.setValue(ds, id, presentation, inline);
-                }
-
-                ds.setAuthentication(pi.getIntentSender());
-                response.addDataset(ds.build());
-            }
-
-            // Manual pick: when the matcher is not sure (unknown app, new site) the user can still choose an account from the vault.
-            if (!allSaved.isEmpty() && (!usernameIds.isEmpty() || !passwordIds.isEmpty())) {
-                Intent pickIntent = new Intent(this, AutofillAuthActivity.class)
+            } else {
+                // Locked, or the three minutes ran out: offer one row and no account data at all.
+                String title = mirror.exists() ? "فتح PassAura للملء" : "PassAura: افتح التطبيق مرة واحدة";
+                String subtitle = mirror.exists()
+                        ? "بعد التحقق من هويتك (بصمة أو قفل الجهاز)"
+                        : "لا توجد بيانات ملء محفوظة على هذا الجهاز بعد";
+                Intent auth = new Intent(this, AutofillAuthActivity.class)
                         .putExtra(AutofillAuthActivity.EXTRA_PICK_MODE, true)
+                        .putExtra(AutofillAuthActivity.EXTRA_OTP_ONLY, otpOnly)
                         .putExtra(AutofillAuthActivity.EXTRA_USERNAME_IDS, new ArrayList<>(usernameIds))
                         .putExtra(AutofillAuthActivity.EXTRA_PASSWORD_IDS, new ArrayList<>(passwordIds))
+                        .putExtra(AutofillAuthActivity.EXTRA_OTP_IDS, new ArrayList<>(otpIds))
                         .putExtra(AutofillAuthActivity.EXTRA_CURRENT_DOMAIN, webDomain == null ? "" : webDomain)
                         .putExtra(AutofillAuthActivity.EXTRA_CURRENT_PACKAGE, packageName);
-                PendingIntent pickPi = PendingIntent.getActivity(this, 9100, pickIntent,
+                PendingIntent pi = PendingIntent.getActivity(this, 9200, auth,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                RemoteViews pickRow = buildRow("اختر حسابًا من PassAura", "بحث يدوي في خزنتك", "", "");
-                Dataset.Builder pick = new Dataset.Builder();
-                Object pickInline = inlineReq == null ? null
-                        : InlineHelper.build(this, inlineReq, datasetIndex, "اختر حسابًا", "PassAura");
-                datasetIndex++;
-                for (AutofillId id : usernameIds) InlineHelper.setValue(pick, id, pickRow, pickInline);
-                for (AutofillId id : passwordIds) InlineHelper.setValue(pick, id, pickRow, pickInline);
-                pick.setAuthentication(pickPi.getIntentSender());
-                response.addDataset(pick.build());
-            }
-
-            // 2FA code screen: offer the current TOTP code of the matching account(s). Always behind confirmation + device authentication.
-            if (otpOnly) {
-                for (VaultRecord record : candidates) {
-                    if (record.totp == null || record.totp.isEmpty() || Totp.parse(record.totp) == null) continue;
-                    TrustGuard.Decision decision = TrustGuard.evaluate(record, webDomain, packageName);
-                    if (!decision.allowed()) continue;
-                    repo.logAutofillAudit("OFFERED", decision.level == TrustGuard.AUTO ? "AUTO" : "CONFIRM", webDomain, packageName, "OTP_" + decision.code);
-                    Intent otpAuth = new Intent(this, AutofillAuthActivity.class)
-                            .putExtra(AutofillAuthActivity.EXTRA_USER_ID, record.id)
-                            .putExtra(AutofillAuthActivity.EXTRA_OTP_ONLY, true)
-                            .putExtra(AutofillAuthActivity.EXTRA_OTP_IDS, new ArrayList<>(otpIds))
-                            .putExtra(AutofillAuthActivity.EXTRA_DATASET_LABEL, record.name == null || record.name.isEmpty() ? record.username : record.name)
-                            .putExtra(AutofillAuthActivity.EXTRA_TRUST_LEVEL, decision.level)
-                            .putExtra(AutofillAuthActivity.EXTRA_TRUST_CODE, decision.code)
-                            .putExtra(AutofillAuthActivity.EXTRA_TRUST_REASON, decision.reason)
-                            .putExtra(AutofillAuthActivity.EXTRA_CURRENT_DOMAIN, webDomain == null ? "" : webDomain)
-                            .putExtra(AutofillAuthActivity.EXTRA_CURRENT_PACKAGE, packageName);
-                    PendingIntent otpPi = PendingIntent.getActivity(this, Math.abs(("otp:" + record.id).hashCode()), otpAuth,
-                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                    String otpLabel = record.name == null || record.name.isEmpty() ? record.username : record.name;
-                    RemoteViews otpRow = buildRow(otpLabel, "رمز التحقق (2FA)", record.packageName, record.domain);
-                    Object otpInline = inlineReq == null ? null : InlineHelper.build(this, inlineReq, datasetIndex, otpLabel, "2FA");
-                    datasetIndex++;
-                    Dataset.Builder otpDs = new Dataset.Builder();
-                    for (AutofillId id : otpIds) InlineHelper.setValue(otpDs, id, otpRow, otpInline);
-                    otpDs.setAuthentication(otpPi.getIntentSender());
-                    response.addDataset(otpDs.build());
-                }
-                boolean anyTotp = false;
-                for (VaultRecord r : allSaved) { if (r.totp != null && !r.totp.isEmpty()) { anyTotp = true; break; } }
-                if (anyTotp) {
-                    Intent otpPick = new Intent(this, AutofillAuthActivity.class)
-                            .putExtra(AutofillAuthActivity.EXTRA_PICK_MODE, true)
-                            .putExtra(AutofillAuthActivity.EXTRA_OTP_ONLY, true)
-                            .putExtra(AutofillAuthActivity.EXTRA_OTP_IDS, new ArrayList<>(otpIds))
-                            .putExtra(AutofillAuthActivity.EXTRA_CURRENT_DOMAIN, webDomain == null ? "" : webDomain)
-                            .putExtra(AutofillAuthActivity.EXTRA_CURRENT_PACKAGE, packageName);
-                    PendingIntent otpPickPi = PendingIntent.getActivity(this, 9101, otpPick, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                    RemoteViews otpPickRow = buildRow("رمز تحقق من PassAura", "اختر الحساب يدويًا", "", "");
-                    Object otpPickInline = inlineReq == null ? null : InlineHelper.build(this, inlineReq, datasetIndex, "رمز تحقق", "PassAura");
-                    datasetIndex++;
-                    Dataset.Builder otpPickDs = new Dataset.Builder();
-                    for (AutofillId id : otpIds) InlineHelper.setValue(otpPickDs, id, otpPickRow, otpPickInline);
-                    otpPickDs.setAuthentication(otpPickPi.getIntentSender());
-                    response.addDataset(otpPickDs.build());
-                }
+                RemoteViews row = buildRow(title, subtitle, packageName, webDomain);
+                Object inline = inlineReq == null ? null : InlineHelper.build(this, inlineReq, datasetIndex, title, "PassAura");
+                Dataset.Builder ds = new Dataset.Builder();
+                for (AutofillId id : usernameIds) InlineHelper.setValue(ds, id, row, inline);
+                for (AutofillId id : passwordIds) InlineHelper.setValue(ds, id, row, inline);
+                for (AutofillId id : otpIds) InlineHelper.setValue(ds, id, row, inline);
+                ds.setAuthentication(pi.getIntentSender());
+                response.addDataset(ds.build());
+                repo.logAutofillAudit("OFFERED", "AUTH", webDomain, packageName,
+                        otpOnly ? "OTP_LOCKED" : "LOCKED");
             }
 
             // Tell Android this is a credentials save flow too.
             // Password is the required signal for a credential-save prompt.
-            // Username identifiers are optional because many forms expose email and
-            // username fields inconsistently; this avoids suppressing legitimate saves.
             if (!passwordIds.isEmpty()) {
                 SaveInfo.Builder save = new SaveInfo.Builder(
                         SaveInfo.SAVE_DATA_TYPE_USERNAME | SaveInfo.SAVE_DATA_TYPE_PASSWORD,
@@ -312,6 +224,111 @@ public final class PassAuraAutofillService extends AutofillService {
             try { if (repo != null) repo.logAutofillAudit("FILL_ERROR", "BLOCK", "", "", e.getClass().getSimpleName()); } catch (Exception ignored) { }
             callback.onFailure("PassAura could not prepare autofill");
         }
+    }
+
+    /** One dataset that leads to the authentication activity for this record. */
+    private int addAuthDataset(FillResponse.Builder response, VaultRecord record,
+                               List<AutofillId> usernameIds, List<AutofillId> passwordIds, List<AutofillId> otpIds,
+                               boolean otpOnly, TrustGuard.Decision decision,
+                               String webDomain, String packageName,
+                               InlineHelper.Request inlineReq, int datasetIndex) {
+        Intent authIntent = new Intent(this, AutofillAuthActivity.class)
+                .putExtra(AutofillAuthActivity.EXTRA_USER_ID, record.id)
+                .putExtra(AutofillAuthActivity.EXTRA_OTP_ONLY, otpOnly)
+                .putExtra(AutofillAuthActivity.EXTRA_USERNAME_IDS, new ArrayList<>(usernameIds))
+                .putExtra(AutofillAuthActivity.EXTRA_PASSWORD_IDS, new ArrayList<>(passwordIds))
+                .putExtra(AutofillAuthActivity.EXTRA_OTP_IDS, new ArrayList<>(otpIds))
+                .putExtra(AutofillAuthActivity.EXTRA_DATASET_LABEL,
+                        record.name == null || record.name.isEmpty() ? record.username : record.name)
+                .putExtra(AutofillAuthActivity.EXTRA_TRUST_LEVEL, decision.level)
+                .putExtra(AutofillAuthActivity.EXTRA_TRUST_CODE, decision.code)
+                .putExtra(AutofillAuthActivity.EXTRA_TRUST_REASON, decision.reason)
+                .putExtra(AutofillAuthActivity.EXTRA_CURRENT_DOMAIN, webDomain == null ? "" : webDomain)
+                .putExtra(AutofillAuthActivity.EXTRA_CURRENT_PACKAGE, packageName);
+
+        PendingIntent pi = PendingIntent.getActivity(this,
+                Math.abs((record.id + (otpOnly ? ":otp" : "")).hashCode()),
+                authIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        String label = record.name == null || record.name.isEmpty() ? record.username : record.name;
+        RemoteViews presentation = buildRow(label, otpOnly ? "رمز التحقق (2FA)" : maskUser(record.username),
+                record.packageName, record.domain);
+        Object inline = inlineReq == null ? null
+                : InlineHelper.build(this, inlineReq, datasetIndex, label, otpOnly ? "2FA" : maskUser(record.username));
+
+        Dataset.Builder ds = new Dataset.Builder();
+        // No values before authentication: Android releases the real values only after the activity returns them.
+        List<AutofillId> targets = new ArrayList<>();
+        if (otpOnly) {
+            targets.addAll(otpIds);
+        } else {
+            targets.addAll(usernameIds);
+            targets.addAll(passwordIds);
+        }
+        if (targets.isEmpty()) targets.addAll(otpIds);
+        for (AutofillId id : targets) InlineHelper.setValue(ds, id, presentation, inline);
+        ds.setAuthentication(pi.getIntentSender());
+        response.addDataset(ds.build());
+        return datasetIndex + 1;
+    }
+
+    /** One dataset that opens the vault's account list inside the session. */
+    private int addPickDataset(FillResponse.Builder response,
+                               List<AutofillId> usernameIds, List<AutofillId> passwordIds, List<AutofillId> otpIds,
+                               boolean otpOnly, String webDomain, String packageName,
+                               InlineHelper.Request inlineReq, int datasetIndex) {
+        Intent pickIntent = new Intent(this, AutofillAuthActivity.class)
+                .putExtra(AutofillAuthActivity.EXTRA_PICK_MODE, true)
+                .putExtra(AutofillAuthActivity.EXTRA_OTP_ONLY, otpOnly)
+                .putExtra(AutofillAuthActivity.EXTRA_USERNAME_IDS, new ArrayList<>(usernameIds))
+                .putExtra(AutofillAuthActivity.EXTRA_PASSWORD_IDS, new ArrayList<>(passwordIds))
+                .putExtra(AutofillAuthActivity.EXTRA_OTP_IDS, new ArrayList<>(otpIds))
+                .putExtra(AutofillAuthActivity.EXTRA_CURRENT_DOMAIN, webDomain == null ? "" : webDomain)
+                .putExtra(AutofillAuthActivity.EXTRA_CURRENT_PACKAGE, packageName);
+        PendingIntent pi = PendingIntent.getActivity(this, 9100, pickIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String title = otpOnly ? "رمز تحقق من PassAura" : "اختر حسابًا من PassAura";
+        String sub = otpOnly ? "اختر الحساب يدويًا" : "بحث يدوي في خزنتك";
+        RemoteViews row = buildRow(title, sub, "", "");
+        Object inline = inlineReq == null ? null : InlineHelper.build(this, inlineReq, datasetIndex, title, "PassAura");
+        Dataset.Builder pick = new Dataset.Builder();
+        for (AutofillId id : usernameIds) InlineHelper.setValue(pick, id, row, inline);
+        for (AutofillId id : passwordIds) InlineHelper.setValue(pick, id, row, inline);
+        for (AutofillId id : otpIds) InlineHelper.setValue(pick, id, row, inline);
+        pick.setAuthentication(pi.getIntentSender());
+        response.addDataset(pick.build());
+        return datasetIndex + 1;
+    }
+
+    private void warnIfSpoofed(List<VaultRecord> saved, String packageName, String webDomain) {
+        try {
+            String claimedDomain = LoginMatcher.normalize(webDomain);
+            if (claimedDomain.isEmpty() || WebTrust.isBrowser(packageName)) return;
+            for (VaultRecord record : saved) {
+                String savedSite = LoginMatcher.normalize(record.domain == null || record.domain.isEmpty() ? record.url : record.domain);
+                if (claimedDomain.equals(savedSite)) {
+                    repo.logAutofillAudit("BLOCKED", "BLOCK", claimedDomain, packageName, "SPOOFED_WEB_DOMAIN");
+                    Toast.makeText(this, "PassAura: تطبيق غير متصفح ادّعى أنه موقع محفوظ لديك — تم منع الملء",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+            }
+        } catch (Exception ignored) { }
+    }
+
+    private void warnIfDeceptive(List<VaultRecord> saved, String webDomain, String packageName) {
+        try {
+            for (VaultRecord record : saved) {
+                String savedSite = record.domain == null || record.domain.isEmpty() ? record.url : record.domain;
+                if (TrustGuard.looksLikeDeceptiveDomain(webDomain, savedSite)) {
+                    Toast.makeText(this, "PassAura: تم منع الملء — النطاق الحالي مختلف عن النطاق المحفوظ",
+                            Toast.LENGTH_LONG).show();
+                    repo.logAutofillAudit("BLOCKED", "BLOCK", webDomain, packageName, "DOMAIN_MISMATCH");
+                    return;
+                }
+            }
+        } catch (Exception ignored) { }
     }
 
     @Override public void onSaveRequest(SaveRequest request, SaveCallback callback) {
@@ -411,7 +428,7 @@ public final class PassAuraAutofillService extends AutofillService {
             repo.logAutofillAudit("SAVE_REQUEST", "CONFIRM",
                     savedDomain, packageName, "SAVE_LOGIN");
 
-            Intent saveIntent = new Intent(this, SaveLoginActivity.class)
+            Intent saveIntent = new Intent(this, com.inthesea.passaura.SaveLoginActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                             | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
@@ -423,11 +440,7 @@ public final class PassAuraAutofillService extends AutofillService {
         }
     }
 
-    /** Setting "التحقق بالبصمة قبل الملء التلقائي" (default ON). */
-    static boolean requireAuth(android.content.Context c) {
-        return c.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).getBoolean("require_auth", true);
-    }
-
+    /** Fills a record inside a live session, without a new prompt. Only for exact matches. */
     private boolean fillDirect(FillResponse.Builder response, VaultRecord record, java.util.Collection<AutofillId> userIds,
                                java.util.Collection<AutofillId> passIds, InlineHelper.Request inlineReq, int idx, String domain, String pkg) {
         try {
@@ -438,10 +451,10 @@ public final class PassAuraAutofillService extends AutofillService {
             RemoteViews row = buildRow(label, maskUser(record.username), record.packageName, record.domain, false);
             Object inline = inlineReq == null ? null : InlineHelper.build(this, inlineReq, idx, label, maskUser(record.username));
             Dataset.Builder ds = new Dataset.Builder();
-            if (hasU) for (AutofillId id : userIds) InlineHelper.setValueText(ds, id, android.view.autofill.AutofillValue.forText(record.username), row, inline);
-            if (hasP) for (AutofillId id : passIds) InlineHelper.setValueText(ds, id, android.view.autofill.AutofillValue.forText(record.password), row, inline);
+            if (hasU) for (AutofillId id : userIds) ds.setValue(id, AutofillValue.forText(record.username), row);
+            if (hasP) for (AutofillId id : passIds) ds.setValue(id, AutofillValue.forText(record.password), row);
             response.addDataset(ds.build());
-            new VaultRepository(this).logAutofillAudit("FILLED", "AUTO", domain, pkg, "NO_AUTH_SETTING");
+            repo.logAutofillAudit("FILLED", "AUTO", domain, pkg, AutofillPolicy.reason(AutofillPolicy.SESSION_WINDOW_MS));
             return true;
         } catch (Throwable t) { return false; }
     }

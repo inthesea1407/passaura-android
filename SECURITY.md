@@ -60,7 +60,7 @@ Full detail, including every network connection and exactly what each one sends,
 These are by design or by platform, not bugs:
 
 - Android Autofill only works in apps and sites that expose compatible Autofill metadata, and only while PassAura is the selected Autofill service. It cannot capture arbitrary fields in every app.
-- The native Autofill mirror is readable by the app without the master password (it lives behind the Keystore layer only), because Autofill has to work while the vault is locked. It is excluded from backups, transfers and exports.
+- The native Autofill mirror is sealed under a key that needs a recent device authentication: nothing in it is readable before the user passes the lock screen, and one authentication covers a 3-minute session before the next fill asks again. On a device with no secure lock screen no mirror is stored. Logins Android captured and the vault has not imported yet sit in a small separate file under the plain Keystore key until the next unlock imports them. The mirror is excluded from backups, transfers and exports.
 - Clipboard clearing is best effort. Android blocks clipboard access to backgrounded apps, so a copy may outlive the timer.
 - Cookie vault snapshots store name/value pairs. Restoring them cannot guarantee the original path, domain, expiry, SameSite or HttpOnly flags, and the app cannot read or delete cookies owned by Chrome or other applications.
 - The offline grace period for Premium activation uses the device clock. Moving the clock backwards is detected and forces an online check.

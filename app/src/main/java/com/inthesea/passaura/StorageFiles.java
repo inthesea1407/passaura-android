@@ -28,6 +28,11 @@ public final class StorageFiles {
     public static final String VAULT_UNREADABLE = "passaura.vault.enc.unreadable";
     public static final String AUTOFILL_AUDIT = "passaura.autofill.audit.enc";
     public static final String AUTOFILL_AUDIT_TMP = "passaura.autofill.audit.enc.tmp";
+    public static final String AUTOFILL_MIRROR = "passaura.autofill.mirror.enc";
+    public static final String AUTOFILL_MIRROR_TMP = "passaura.autofill.mirror.enc.tmp";
+    public static final String AUTOFILL_MIRROR_BAK = "passaura.autofill.mirror.enc.bak";
+    public static final String AUTOFILL_PENDING = "passaura.autofill.pending.enc";
+    public static final String AUTOFILL_PENDING_TMP = "passaura.autofill.pending.enc.tmp";
     public static final String COOKIES = "passaura.cookies.enc";
     public static final String COOKIES_TMP = "passaura.cookies.enc.tmp";
     public static final String DECOY_SHADOW = "decoy.shadow";
@@ -37,6 +42,8 @@ public final class StorageFiles {
     public static final List<String> DATA_FILES = Collections.unmodifiableList(Arrays.asList(
             VAULT, VAULT_TMP, VAULT_BAK, VAULT_UNREADABLE,
             AUTOFILL_AUDIT, AUTOFILL_AUDIT_TMP,
+            AUTOFILL_MIRROR, AUTOFILL_MIRROR_TMP, AUTOFILL_MIRROR_BAK,
+            AUTOFILL_PENDING, AUTOFILL_PENDING_TMP,
             COOKIES, COOKIES_TMP,
             DECOY_SHADOW, DECOY_SHADOW_TMP));
 

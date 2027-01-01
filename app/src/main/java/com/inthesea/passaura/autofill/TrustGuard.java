@@ -12,9 +12,13 @@ public final class TrustGuard {
 
     public static Decision evaluate(VaultRecord record, String currentDomain, String currentPackage) {
         String savedDomain = LoginMatcher.normalize(record == null ? "" : (record.domain == null || record.domain.isEmpty() ? record.url : record.domain));
-        String current = LoginMatcher.normalize(currentDomain);
         String savedPackage = lower(record == null ? "" : record.packageName);
         String pkg = lower(currentPackage);
+        // A web domain only counts as evidence when a browser asserted it: Android lets any app
+        // set an arbitrary webDomain on its own form (ViewStructure.setWebDomain is not limited to
+        // browsers). For every other package the request is judged as a native app, so the domain
+        // branch below is skipped and only a package match (always confirmed) can release a login.
+        String current = WebTrust.isBrowser(currentPackage) ? LoginMatcher.normalize(currentDomain) : "";
         boolean financial = isFinancial(record, savedDomain);
         if (!current.isEmpty()) {
             if (!savedDomain.isEmpty() && savedDomain.equals(current)) {

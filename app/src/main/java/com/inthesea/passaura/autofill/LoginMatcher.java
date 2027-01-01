@@ -11,7 +11,9 @@ public final class LoginMatcher {
 
     public static List<VaultRecord> match(List<LoginRecord> records, String webDomain, String packageName) {
         ArrayList<VaultRecord> result = new ArrayList<>();
-        String d = normalize(webDomain);
+        // A domain only counts when a browser asserted it (see WebTrust): any app can put any
+        // domain on its own form, so for a native app the match is package-only.
+        String d = WebTrust.isBrowser(packageName) ? normalize(webDomain) : "";
         String p = packageName == null ? "" : packageName.toLowerCase(Locale.ROOT);
         AppCatalogNative cat = AppCatalogNative.cached();
         String appSite = (cat != null && !p.isEmpty()) ? cat.matchDomainForPackage(p) : "";

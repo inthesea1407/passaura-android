@@ -84,12 +84,32 @@ public final class PassAuraAutofillService extends AutofillService {
                 return;
             }
 
-            String webDomain = domainHolder[0];
             String packageName = structure.getActivityComponent() != null
                     ? structure.getActivityComponent().getPackageName() : "";
+            // Android does not restrict ViewStructure.setWebDomain(): any app can claim any domain
+            // on its own login form. Only a browser's claim is evidence (WebTrust); for every other
+            // package the request is handled as a native app, which can only reach a saved login
+            // through a package match, and always after the user's confirmation.
+            String webDomain = WebTrust.trustedDomain(packageName, domainHolder[0]);
 
             AppCatalogNative.get(this);   // load the app/site catalog once (used by LoginMatcher + TrustGuard)
             List<VaultRecord> allSaved = repo.all();
+
+            // A non-browser app naming a domain the user has a saved login for is posing as that
+            // site. Nothing is offered for it (WebTrust), and the attempt is recorded and shown,
+            // so the form in front of the user is not silently treated as the real site.
+            String claimedDomain = LoginMatcher.normalize(domainHolder[0]);
+            if (!claimedDomain.isEmpty() && !WebTrust.isBrowser(packageName)) {
+                for (VaultRecord saved : allSaved) {
+                    String savedSite = LoginMatcher.normalize(saved.domain == null || saved.domain.isEmpty() ? saved.url : saved.domain);
+                    if (claimedDomain.equals(savedSite)) {
+                        repo.logAutofillAudit("BLOCKED", "BLOCK", claimedDomain, packageName, "SPOOFED_WEB_DOMAIN");
+                        Toast.makeText(this, "PassAura: تطبيق غير متصفح ادّعى أنه موقع محفوظ لديك — تم منع الملء",
+                                Toast.LENGTH_LONG).show();
+                        break;
+                    }
+                }
+            }
             List<VaultRecord> candidates =
                     LoginMatcher.match(toLoginRecords(allSaved), webDomain, packageName);
             // Best match first: exact domain / package (AUTO) before related sites (CONFIRM), then by name.
@@ -336,8 +356,11 @@ public final class PassAuraAutofillService extends AutofillService {
             // callback. Save immediately when enabled. If the username field was
             // not exposed by the target app, keep the password under its verified
             // domain/package rather than silently discarding the successful save.
+            // Same rule on save: a non-browser app cannot declare which site this login belongs to,
+            // so it cannot create (or overwrite) a saved login under a domain it does not own.
+            String savedDomain = WebTrust.trustedDomain(packageName, domainHolder[0]);
             if (!password.isEmpty() && autoSaveEnabled(this)) {
-                String dom = domainHolder[0] == null ? "" : domainHolder[0];
+                String dom = savedDomain;
                 String user = username == null ? "" : username.trim();
                 VaultRecord same = user.isEmpty() ? null : repo.findExisting(user, dom, packageName);
                 if (same != null && password.equals(same.password)) {
@@ -384,9 +407,9 @@ public final class PassAuraAutofillService extends AutofillService {
                     username,
                     password,
                     packageName,
-                    domainHolder[0] == null ? "" : domainHolder[0]);
+                    savedDomain);
             repo.logAutofillAudit("SAVE_REQUEST", "CONFIRM",
-                    domainHolder[0] == null ? "" : domainHolder[0], packageName, "SAVE_LOGIN");
+                    savedDomain, packageName, "SAVE_LOGIN");
 
             Intent saveIntent = new Intent(this, SaveLoginActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

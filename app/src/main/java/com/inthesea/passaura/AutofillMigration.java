@@ -96,7 +96,12 @@ public final class AutofillMigration {
             if (!sealed) result.error = mirror.lastError();
             if (!sealed) {
                 // Keep only what exists nowhere else, and say so in the audit log.
-                root.put(LEGACY_KEY, pending);
+                try {
+                    root.put(LEGACY_KEY, pending);
+                } catch (Exception e) {
+                    result.error = result.error + "+put:" + e.getClass().getSimpleName();
+                    return result;
+                }
                 try {
                     storage.commit(root.toString());
                 } catch (Exception e) {

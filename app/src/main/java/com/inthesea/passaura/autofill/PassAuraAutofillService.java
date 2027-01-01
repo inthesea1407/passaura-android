@@ -11,6 +11,7 @@ import android.text.InputType;
 import android.widget.RemoteViews;
 import android.widget.Toast;
 import com.inthesea.passaura.AutofillMigration;
+import com.inthesea.passaura.SaveLoginActivity;
 import com.inthesea.passaura.AutofillAuthActivity;
 import com.inthesea.passaura.PendingLogin;
 import com.inthesea.passaura.R;

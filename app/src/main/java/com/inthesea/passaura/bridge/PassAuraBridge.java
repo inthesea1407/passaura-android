@@ -16,6 +16,8 @@ import com.inthesea.passaura.AuthActivity;
 import com.inthesea.passaura.MainActivity;
 import com.inthesea.passaura.VaultRepository;
 import com.inthesea.passaura.autofill.AutofillStatus;
+import com.inthesea.passaura.AutofillMigration;
+import com.inthesea.passaura.AutofillPendingStore;
 import com.inthesea.passaura.PassAuraExport;
 import com.inthesea.passaura.PassAuraStorage;
 import com.inthesea.passaura.auth.PassAuraAuth;

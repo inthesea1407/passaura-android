@@ -8,6 +8,8 @@ name: tests
 # job تانى بيشغّل tools/build_web.py (لازم ينجح قبل أى APK: web_src بتتغيّر والـpa.dat لازم يتعاد بناؤه).
 on:
   push:
+    tags:
+      - 'v*'
     paths:
       - '.github/workflows/tests.yml'
       - 'tools/**'
@@ -163,3 +165,111 @@ jobs:
           else
             echo "::notice title=pa.dat fresh::web_src unchanged since $LAST"
           fi
+
+  # بناء الـAPK: على تاج v* بس. الاختبارات فوق لازم تعدّي الأول (needs)، والـAPK
+  # بيتوقّع بمفتاح الإصدار من Secrets — مش debug، ومش ملف في الريبو.
+  release-apk:
+    name: signed release APK (tags v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [java-tests, web-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install build deps
+        run: |
+          python3 -m pip install --quiet cryptography
+          npm install --no-save --silent esbuild@^0.23.0
+
+      # الـpa.dat لازم يتعاد بناؤه هنا ومربوط بنفس شهادة التوقيع، وإلا الـAPK
+      # الموقّع مش هيقدر يفتح الواجهة بتاعته.
+      - name: Build web assets (bound to the pinned certificate)
+        shell: bash
+        run: |
+          set -eu
+          SHA=$(grep -oE 'SHA256 = "[0-9a-f]{64}"' app/src/main/java/com/inthesea/passaura/security/ExpectedSignature.java | grep -oE '[0-9a-f]{64}')
+          test -n "$SHA"
+          echo "pinned certificate: $SHA"
+          python3 tools/build_web.py --bind-cert "$SHA" > /tmp/build_web.log 2>&1 || { cat /tmp/build_web.log; exit 1; }
+          grep -q "bound_to_signature=True" /tmp/build_web.log || { echo "::error::pa.dat is not bound to the pinned certificate"; cat /tmp/build_web.log; exit 1; }
+          tail -n 3 /tmp/build_web.log
+
+      - name: Write keystore.properties from secrets
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEYALIAS: ${{ secrets.KEYALIAS }}
+          KEYALIAS_PASS: ${{ secrets.KEYALIAS_PASS }}
+        run: |
+          set -eu
+          test -n "$KEYSTORE_B64"
+          test -n "$KEYSTORE_PASS"
+          test -n "$KEYALIAS"
+          test -n "$KEYALIAS_PASS"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          test -s "$RUNNER_TEMP/release.p12"
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/release.p12
+          storeType=PKCS12
+          storePassword=$KEYSTORE_PASS
+          keyAlias=$KEYALIAS
+          keyPassword=$KEYALIAS_PASS
+          EOF
+          sed -i 's/^ *//' keystore.properties
+          grep -c . keystore.properties
+
+      - name: assembleRelease
+        run: ./gradlew --no-daemon assembleRelease
+
+      # الفحص الحقيقى: الشهادة اللي الـAPK اتوقّع بيها لازم تبقى نفس اللي متثبتة
+      # في ExpectedSignature، وإلا التطبيق هيرفض يشتغل (أو نسخة معاد توقيعها هتفتح).
+      - name: Verify signature, size and digest
+        shell: bash
+        run: |
+          set -eu
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          test -f "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" > /tmp/certs.txt
+          cat /tmp/certs.txt
+          GOT=$("$BT/apksigner" verify --print-certs "$APK" | grep -m1 'SHA-256 digest' | sed 's/.*digest: *//' | tr -d ':' | tr 'A-F' 'a-f')
+          WANT=$(grep -oE 'SHA256 = "[0-9a-f]{64}"' app/src/main/java/com/inthesea/passaura/security/ExpectedSignature.java | grep -oE '[0-9a-f]{64}')
+          echo "apk cert = $GOT"
+          echo "pinned   = $WANT"
+          test "$GOT" = "$WANT"
+          "$BT/aapt2" dump badging "$APK" | head -3
+          SIZE=$(stat -c%s "$APK")
+          echo "apk bytes = $SIZE"
+          test "$SIZE" -gt 1000000
+          sha256sum "$APK" | tee SHA256SUMS.txt
+          echo "::notice title=APK::$(basename "$APK") bytes=$SIZE cert=$GOT"
+
+      - name: Wipe the keystore from the runner
+        if: always()
+        run: |
+          rm -f keystore.properties "$RUNNER_TEMP/release.p12"
+          echo "keystore.properties and the decoded keystore removed"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passaura-apk-${{ github.ref_name }}
+          path: |
+            app/build/outputs/apk/release/*.apk
+            SHA256SUMS.txt

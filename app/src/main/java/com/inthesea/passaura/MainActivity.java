@@ -95,6 +95,9 @@ public class MainActivity extends Activity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
+        // A password export left behind by an interrupted transfer is plaintext in the cache: clear it.
+        try { com.inthesea.passaura.StorageFiles.sweepTransferTemp(getCacheDir(), 60_000L); } catch (Throwable ignored) { }
+
         webView = new WebView(this);
         webView.setFilterTouchesWhenObscured(true);   // tapjacking: ignore taps while another app draws over us
         // Layout: the WebView fills the window. PassAura shows no ads, so nothing sits above it.

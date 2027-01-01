@@ -133,6 +133,32 @@ public final class StorageFiles {
         return remaining(filesDir).isEmpty();
     }
 
+    /**
+     * Deletes plaintext password files left by an interrupted transfer.
+     *
+     * transferSendPasswords() writes the export to pa_send_pw_*.tmp in the cache so TransferActivity can
+     * send it, and the normal paths delete it afterwards. If the app dies between the two - a crash, the
+     * user swiping it away - the file stayed behind until the next "delete all data". Called at startup
+     * for anything older than a minute (a live transfer's file is younger than that).
+     *
+     * @return how many files were removed
+     */
+    public static int sweepTransferTemp(File cacheDir, long olderThanMs) {
+        if (cacheDir == null || !cacheDir.isDirectory()) return 0;
+        File[] children = cacheDir.listFiles();
+        if (children == null) return 0;
+        long cutoff = System.currentTimeMillis() - Math.max(0L, olderThanMs);
+        int removed = 0;
+        for (File child : children) {
+            if (child == null || !child.isFile()) continue;
+            String name = child.getName();
+            if (!name.startsWith("pa_send_pw_") || !name.endsWith(".tmp")) continue;
+            if (child.lastModified() > cutoff) continue;
+            if (child.delete()) removed++;
+        }
+        return removed;
+    }
+
     /** True when the cache folder still holds anything (a leftover transfer file, a cached page). */
     public static boolean cacheHasFiles(File cacheDir) {
         if (cacheDir == null || !cacheDir.isDirectory()) return false;

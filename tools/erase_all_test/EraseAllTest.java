@@ -51,6 +51,7 @@ public final class EraseAllTest {
         run("eraseAll() removes .pax backups from the legacy external folder only", EraseAllTest::legacyExternalPaxOnly);
         run("eraseAll() clears the cache folder (leftover transfer files, cached pages)", EraseAllTest::clearsCache);
         run("eraseAll() reports failure when a file cannot be deleted", EraseAllTest::reportsFailure);
+        run("the startup sweep removes an interrupted transfer's password file", EraseAllTest::sweepsStaleTransferTemp);
 
         System.out.println();
         System.out.println((passed + failed) + " checks, " + passed + " passed, " + failed + " failed");
@@ -136,6 +137,29 @@ public final class EraseAllTest {
                     + " (transferSendPasswords() writes the password CSV there)");
         }
         if (!cacheDir.isDirectory()) throw new AssertionError("the cache folder itself should stay");
+    }
+
+    /**
+     * transferSendPasswords() leaves a plaintext CSV in the cache; the normal paths delete it, the
+     * startup sweep is for the crash in between. A file from a transfer that is still running (younger
+     * than the cutoff) must survive, or the sweep would break a live send.
+     */
+    private static void sweepsStaleTransferTemp() throws Exception {
+        File cache = tempDir();
+        File stale = new File(cache, "pa_send_pw_1699999999999.tmp");
+        File live = new File(cache, "pa_send_pw_1700000000000.tmp");
+        File unrelated = new File(cache, "keep-me.tmp");
+        write(stale, "username,password\na,b");
+        write(live, "username,password\nc,d");
+        write(unrelated, "not a transfer");
+        stale.setLastModified(System.currentTimeMillis() - 10 * 60 * 1000L);
+
+        int removed = StorageFiles.sweepTransferTemp(cache, 60_000L);
+
+        if (removed != 1) throw new AssertionError("removed " + removed + " files, expected 1");
+        if (stale.exists()) throw new AssertionError("the stale password file is still there");
+        if (!live.exists()) throw new AssertionError("a live transfer's file was deleted");
+        if (!unrelated.exists()) throw new AssertionError("an unrelated cache file was deleted");
     }
 
     private static void reportsFailure() throws Exception {

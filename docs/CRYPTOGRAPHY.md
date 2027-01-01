@@ -53,6 +53,13 @@ The master password is handled only in the first layer. The second layer is an
 envelope under an Android Keystore key, and it is the only thing standing between
 the app's private files and the encrypted records.
 
+### Is the Keystore key backed by secure hardware?
+
+That answer differs per device, so the app reads it at runtime instead of claiming it:
+`PassAuraStorage.getStorageInfoJson()` returns `keyInsideSecureHardware` and `keySecurityLevel`
+(`strongbox` / `tee` / `software` / `unknown`) from the key's `KeyInfo`. When the Keystore cannot say,
+the answer is `unknown`, which counts as "not confirmed" - never as "yes".
+
 ## 2. Key derivation from the master password
 
 Argon2id, run in a Web Worker (`web_src/src/js/crypto-worker.js:130-157`), with a

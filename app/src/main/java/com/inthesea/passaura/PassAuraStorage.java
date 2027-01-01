@@ -450,8 +450,51 @@ public final class PassAuraStorage {
             o.put("rootDetected", detectRoot());
             o.put("format", MAGIC);
             o.put("cacheTtlMs", 120000);
+            // The honest answer to "is the key hardware-backed?" is per device, so it is read at
+            // runtime instead of claimed in the docs: a key inside the TEE/StrongBox says true, a
+            // software-backed Keystore on a device without one says false.
+            o.put("keyInsideSecureHardware", keyInsideSecureHardware());
+            o.put("keySecurityLevel", keySecurityLevel());
         } catch (Exception ignored) {}
         return o.toString();
+    }
+
+    /** True when the Android Keystore reports the vault key as living in secure hardware. */
+    private boolean keyInsideSecureHardware() {
+        try {
+            KeyStore ks = KeyStore.getInstance(KS);
+            ks.load(null);
+            if (!ks.containsAlias(ALIAS)) return false;
+            java.security.KeyStore.SecretKeyEntry entry =
+                    (java.security.KeyStore.SecretKeyEntry) ks.getEntry(ALIAS, null);
+            if (entry == null) return false;
+            android.security.keystore.KeyInfo info = (android.security.keystore.KeyInfo)
+                    javax.crypto.SecretKeyFactory.getInstance(entry.getSecretKey().getAlgorithm(), KS)
+                            .getKeySpec(entry.getSecretKey(), android.security.keystore.KeyInfo.class);
+            return info != null && info.isInsideSecureHardware();
+        } catch (Throwable t) {
+            return false;   // unknown is reported as "not confirmed", never as "yes"
+        }
+    }
+
+    /** "strongbox" / "tee" / "software" when the Keystore can say, else "unknown". */
+    private String keySecurityLevel() {
+        try {
+            KeyStore ks = KeyStore.getInstance(KS);
+            ks.load(null);
+            if (!ks.containsAlias(ALIAS)) return "missing";
+            java.security.KeyStore.SecretKeyEntry entry =
+                    (java.security.KeyStore.SecretKeyEntry) ks.getEntry(ALIAS, null);
+            android.security.keystore.KeyInfo info = (android.security.keystore.KeyInfo)
+                    javax.crypto.SecretKeyFactory.getInstance(entry.getSecretKey().getAlgorithm(), KS)
+                            .getKeySpec(entry.getSecretKey(), android.security.keystore.KeyInfo.class);
+            if (info == null) return "unknown";
+            if (android.os.Build.VERSION.SDK_INT >= 28 && info.getSecurityLevel()
+                    == android.security.keystore.KeyProperties.SECURITY_LEVEL_STRONGBOX) return "strongbox";
+            return info.isInsideSecureHardware() ? "tee" : "software";
+        } catch (Throwable t) {
+            return "unknown";
+        }
     }
 
     /** Append a native Autofill/TrustGuard event without mixing it into the JS vault blob. */

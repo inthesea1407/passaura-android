@@ -1,0 +1,130 @@
+name: tests
+
+# ١ يناير: اختبارات ٣.١٣ على GitHub Actions.
+# الاختبارات دي محتاجة JDK بس (javac/java) — مفيش Android SDK ولا emulator ولا جهاز.
+# كل سكربت في tools/test_*.sh بيطبع عدّاد في الآخر ("passed N  failed M" أو "N checks, M failure(s)")
+# وبيخرج بكود غير صفري لو فيه فشل، فخطوة واحدة فاشلة = الرَنّ أحمر.
+#
+# job تانى بيشغّل tools/build_web.py (لازم ينجح قبل أى APK: web_src بتتغيّر والـpa.dat لازم يتعاد بناؤه).
+on:
+  push:
+    paths:
+      - '.github/workflows/tests.yml'
+      - 'tools/**'
+      - 'app/src/main/java/**'
+      - 'web_src/**'
+  pull_request:
+    paths:
+      - 'tools/**'
+      - 'app/src/main/java/**'
+      - 'web_src/**'
+  workflow_dispatch:
+
+jobs:
+  java-tests:
+    name: java tests (javac/java only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: JDK on the runner
+        run: |
+          java -version
+          javac -version
+
+      # كل سكربت بيتبنى ويشتغل لوحده؛ بنمسك اللوج بتاعه في ملف عشان نطبع العدّاد
+      # من غير ما نلفّه في pipe (الـpipe بياكل كود الخروج).
+      - name: Run tools/test_*.sh
+        shell: bash
+        run: |
+          set -u
+          fail=0
+          for t in \
+            tools/test_autofill_web_trust.sh \
+            tools/test_autofill_mirror.sh \
+            tools/test_bridge_origin.sh \
+            tools/test_cookie_seal.sh \
+            tools/test_autofill_field_origin.sh \
+            tools/test_autofill_requesting_app.sh \
+            tools/test_erase_all.sh \
+            tools/test_export.sh
+          do
+            name=$(basename "$t" .sh)
+            log="/tmp/${name}.log"
+            if sh "$t" > "$log" 2>&1; then
+              sum=$(grep -E "passed [0-9]+  failed [0-9]+|checks, [0-9]+ failure" "$log" | tail -1)
+              echo "PASS  ${name}  ${sum:-no summary}"
+              echo "::notice title=PASS ${name}::${sum:-no summary}"
+            else
+              sum=$(grep -E "passed [0-9]+  failed [0-9]+|checks, [0-9]+ failure" "$log" | tail -1)
+              echo "FAIL  ${name}  ${sum:-no summary}"
+              echo "::error title=FAIL ${name}::${sum:-no summary}"
+              echo "----- ${name} output -----"
+              cat "$log"
+              fail=1
+            fi
+          done
+          echo "fail=${fail}"
+          exit "$fail"
+
+      - name: python source audits
+        shell: bash
+        run: |
+          set -eu
+          python3 tools/test_cookie_seal_audit.py
+          python3 tools/test_kdf_audit.py
+
+  web-build:
+    name: web build (build_web.py)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install build deps
+        run: |
+          python3 -m pip install --quiet cryptography
+          npm install --no-save --silent esbuild@^0.23.0
+
+      # لازم ينجح قبل أى APK — الـAPK بياخد pa.dat اللي بيتولد هنا.
+      - name: Build web assets
+        run: python3 tools/build_web.py
+
+      - name: What it produced
+        run: |
+          ls -l app/src/main/assets/pa.dat
+          python3 - <<'PY'
+          import os
+          p = 'app/src/main/assets/pa.dat'
+          n = os.path.getsize(p)
+          print(f"pa.dat bytes={n}")
+          assert n > 100000, "pa.dat looks too small"
+          print("::notice title=web build::pa.dat bytes=%d" % n)
+          PY
+
+      # هل الـpa.dat المرفوع مبني بعد آخر تغيير في web_src؟ المقارنة بالتاريخ مش بالـmtimes
+      # (على الرَنّر كل الملفات بتاخد وقت الـcheckout).
+      - name: pa.dat freshness (history)
+        run: |
+          LAST=$(git log -1 --format=%H -- app/src/main/assets/pa.dat)
+          echo "pa.dat last rebuilt in $LAST"
+          if git log --oneline "$LAST"..HEAD -- web_src | grep -q .; then
+            echo "::warning title=stale pa.dat::web_src changed after pa.dat was last rebuilt — run python3 tools/build_web.py and commit"
+            git log --oneline "$LAST"..HEAD -- web_src
+          else
+            echo "::notice title=pa.dat fresh::web_src unchanged since $LAST"
+          fi

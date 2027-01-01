@@ -139,11 +139,24 @@ public final class PassAuraBridge {
             activity.startActivity(i);
         }});
     }
+    /** Metadata only (host, count, timestamp): never a cookie value. "LOCKED" until the user confirms identity. */
     @JavascriptInterface public String cookieVaultList() {
+        if (com.inthesea.passaura.security.CookieSeal.isOpen() == false) return "LOCKED";
         try { return com.inthesea.passaura.CookieVault.list(activity); }
         catch (Exception e) { return "[]"; }
     }
+    /** Starts the device-confirmation screen. The page re-renders when onDeviceUnlock(true) arrives. */
+    @JavascriptInterface public boolean cookieVaultUnlock() {
+        try {
+            activity.runOnUiThread(new Runnable() { @Override public void run() {
+                activity.startActivityForResult(new Intent(activity, com.inthesea.passaura.AuthActivity.class)
+                        .putExtra(com.inthesea.passaura.AuthActivity.EXTRA_WEB_UNLOCK, true), MainActivity.REQ_UNLOCK);
+            } });
+            return true;
+        } catch (Throwable t) { return false; }
+    }
     @JavascriptInterface public boolean cookieVaultDelete(String id) {
+        if (com.inthesea.passaura.security.CookieSeal.isOpen() == false) return false;
         try { boolean ok = com.inthesea.passaura.CookieVault.delete(activity, id);
             com.inthesea.passaura.widget.CookieWidgetProvider.refresh(activity); return ok;
         } catch (Exception e) { return false; }
@@ -869,6 +882,17 @@ public final class PassAuraBridge {
     @JavascriptInterface public String exportPax(String password) {
         if (!callerAllowed()) return "";
         try {
+            // A backup that decrypts to nothing is worse than no backup: the user believes they hold a
+            // copy of the vault. Refuse when the read failed, when the payload is empty, or when the
+            // password is too short to be worth deriving a key from.
+            if (password == null || password.length() < 8) return "";
+            String vaultJson = storage.readVaultForWebStrict();
+            if (vaultJson == null || vaultJson.isEmpty()
+                    || PassAuraStorage.READ_ERROR_MARKER.equals(vaultJson)) {
+                new VaultRepository(activity).logAutofillAudit("EXPORT_REFUSED", "BLOCK", "pax", "backups",
+                        "vault-unreadable-or-empty");
+                return "";
+            }
             File dir = backupDir();
 
             File file = new File(
@@ -876,7 +900,7 @@ public final class PassAuraBridge {
                     "PassAura-" + System.currentTimeMillis() + ".pax");
 
             byte[] encrypted =
-                    PassAuraExport.encrypt(storage.readVaultForWeb(), password);
+                    PassAuraExport.encrypt(vaultJson, password);
 
             try (java.io.FileOutputStream out =
                          new java.io.FileOutputStream(file)) {

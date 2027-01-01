@@ -724,6 +724,9 @@ public class MainActivity extends Activity {
             // Reserved for future Drive import flow; Drive export remains the only sync target.
 
         } else if (requestCode == REQ_UNLOCK && webView != null) {
+            // A successful device confirmation also opens the short window in which the sealed cookie
+            // snapshots can be read (security.CookieSeal); closing the browser closes it again.
+            if (resultCode == RESULT_OK) com.inthesea.passaura.security.CookieSeal.open();
             webView.evaluateJavascript("window.PassAuraNative && "
                     + "window.PassAuraNative.onDeviceUnlock(" + (resultCode == RESULT_OK) + ");", null);
 

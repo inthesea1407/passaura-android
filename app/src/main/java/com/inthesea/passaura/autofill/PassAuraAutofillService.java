@@ -412,6 +412,17 @@ public final class PassAuraAutofillService extends AutofillService {
                     callback.onSuccess();
                     return;
                 }
+                // An existing account is never rewritten from an unconfirmed save. Up to 3.12 the mirror
+                // took the submitted password over the stored one, so a page on a saved domain could
+                // replace a vault password with no user action. It now goes to the review screen.
+                if (same != null) {
+                    PendingLogin.write(username, password, packageName, savedDomain);
+                    repo.logAutofillAudit("SAVE_REQUEST", "CONFIRM", savedDomain, packageName, "OVERWRITE_EXISTING_LOGIN");
+                    startActivity(new Intent(this, SaveLoginActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+                    callback.onSuccess();
+                    return;
+                }
                 VaultRecord rec = same == null ? new VaultRecord() : same;
                 rec.username = user;
                 rec.password = password;

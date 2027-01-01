@@ -93,6 +93,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # التاريخ الكامل مطلوب: الفحص تحت بيسأل git عن آخر كوميت غيّر pa.dat،
+          # وعلى clone بعمق ١ بيرجع HEAD دايمًا فالبوابة تبقى خضرا من غير ما تفحص.
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -139,8 +143,9 @@ jobs:
           LAST=$(git log -1 --format=%H -- app/src/main/assets/pa.dat)
           echo "pa.dat last rebuilt in $LAST"
           if git log --oneline "$LAST"..HEAD -- web_src | grep -q .; then
-            echo "::warning title=stale pa.dat::web_src changed after pa.dat was last rebuilt — run python3 tools/build_web.py and commit"
+            echo "::error title=stale pa.dat::web_src changed after pa.dat was last rebuilt — run python3 tools/build_web.py and commit"
             git log --oneline "$LAST"..HEAD -- web_src
+            exit 1
           else
             echo "::notice title=pa.dat fresh::web_src unchanged since $LAST"
           fi

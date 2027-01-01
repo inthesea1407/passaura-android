@@ -36,6 +36,9 @@ android {
                 storePassword ksProps['storePassword']
                 keyAlias ksProps['keyAlias']
                 keyPassword ksProps['keyPassword']
+                // ١ يناير: الـkeystore اللى عندنا PKCS12 باسم .jks، وGradle بيفترض النوع من
+                // الامتداد. لو keystore.properties حدّد storeType بنستخدمه، وإلا السلوك القديم.
+                if (ksProps['storeType']) storeType ksProps['storeType']
             }
         }
     }
@@ -111,7 +114,15 @@ tasks.register('verifyReleaseSignatureGate') {
                 problems << "keystore not found at ${ksProps['storeFile']}"
             } else {
                 try {
-                    def keyStore = java.security.KeyStore.getInstance(store, (ksProps['storePassword'] ?: '').toCharArray())
+                    def ksPass = (ksProps['storePassword'] ?: '').toCharArray()
+                    def keyStore
+                    if (ksProps['storeType']) {
+                        keyStore = java.security.KeyStore.getInstance(ksProps['storeType'])
+                        def inStream = new java.io.FileInputStream(store)
+                        try { keyStore.load(inStream, ksPass) } finally { inStream.close() }
+                    } else {
+                        keyStore = java.security.KeyStore.getInstance(store, ksPass)
+                    }
                     def cert = keyStore.getCertificate(ksProps['keyAlias'])
                     if (cert == null) {
                         problems << "alias ${ksProps['keyAlias']} is not in the keystore"

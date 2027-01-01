@@ -31,10 +31,11 @@ jobs:
 
       - name: Write keystore.properties
         run: |
-          printf '%s' "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
-          ls -l "$RUNNER_TEMP/release.jks"
+          printf '%s' "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.p12"
+          ls -l "$RUNNER_TEMP/release.p12"
           cat > keystore.properties <<EOF
-          storeFile=$RUNNER_TEMP/release.jks
+          storeFile=$RUNNER_TEMP/release.p12
+          storeType=PKCS12
           storePassword=${{ secrets.KEYSTORE_PASS }}
           keyAlias=${{ secrets.KEYALIAS }}
           keyPassword=${{ secrets.KEYALIAS_PASS }}

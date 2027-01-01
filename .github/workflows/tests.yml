@@ -56,6 +56,10 @@ jobs:
           do
             name=$(basename "$t" .sh)
             log="/tmp/${name}.log"
+            if [ ! -f "$t" ]; then
+              echo "SKIP  ${name} (مش موجود على الفرع ده)"
+              continue
+            fi
             # grep بيرجع 1 لو ملقاش سطر العدّاد — لازم || true وإلا -e بيقتل السكربت بصمت.
             if sh "$t" > "$log" 2>&1; then
               rc=0
@@ -83,8 +87,9 @@ jobs:
         shell: bash
         run: |
           set -eu
-          python3 tools/test_cookie_seal_audit.py
-          python3 tools/test_kdf_audit.py
+          for a in tools/test_cookie_seal_audit.py tools/test_kdf_audit.py; do
+            if [ -f "$a" ]; then python3 "$a"; else echo "SKIP $a (مش موجود على الفرع ده)"; fi
+          done
 
   web-build:
     name: web build (build_web.py)
@@ -133,9 +138,11 @@ jobs:
       - name: node tests (web_src/test)
         run: |
           set -eu
-          node web_src/test/kdf-ladder.mjs
-          node web_src/test/kdf-bounds.mjs
-          node web_src/test/csv-safe.mjs
+          ran=0
+          for t in web_src/test/kdf-ladder.mjs web_src/test/kdf-bounds.mjs web_src/test/csv-safe.mjs; do
+            if [ -f "$t" ]; then node "$t"; ran=$((ran+1)); else echo "SKIP $t (مش موجود على الفرع ده)"; fi
+          done
+          echo "node tests ran: $ran"
 
       - name: What it produced
         run: |

@@ -43,6 +43,22 @@ jobs:
           sed -i 's/^ *//' keystore.properties
           grep -c . keystore.properties
 
+      # verifyWebAssetsFresh بيقارن تواريخ الملفات، وعلى الرَنَّر كل الملفات بتاخد وقت
+      # الـcheckout فالمقارنة مالهاش معنى. الفحص الحقيقى هو التاريخ: هل web_src اتغيّر
+      # بعد آخر مرة اتعمل فيها build للـpa.dat؟ لو لأ، الـpa.dat المرفوع هو الصح
+      # وبنلمس تاريخه بس (المحتوى مايتغيّرش ولا بايت).
+      - name: Web assets freshness (history, not mtimes)
+        run: |
+          LAST=$(git log -1 --format=%H -- app/src/main/assets/pa.dat)
+          echo "pa.dat last rebuilt in $LAST"
+          if git log --oneline "$LAST"..HEAD -- web_src | grep -q .; then
+            echo "::error::web_src changed after pa.dat was last rebuilt — run python3 tools/build_web.py --bind-cert <sha> and commit"
+            git log --oneline "$LAST"..HEAD -- web_src
+            exit 1
+          fi
+          touch app/src/main/assets/pa.dat
+          echo "freshness ok: web_src unchanged since $LAST"
+
       - name: assembleRelease
         run: ./gradlew --no-daemon assembleRelease
 

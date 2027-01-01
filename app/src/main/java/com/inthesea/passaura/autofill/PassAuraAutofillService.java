@@ -61,7 +61,7 @@ public final class PassAuraAutofillService extends AutofillService {
             List<Field> fields = new ArrayList<>();
             String[] domainHolder = new String[1];
             for (int i = 0; i < structure.getWindowNodeCount(); i++) {
-                walk(structure.getWindowNodeAt(i).getRootViewNode(), fields, domainHolder);
+                walk(structure.getWindowNodeAt(i).getRootViewNode(), fields, "", domainHolder);
             }
 
             List<AutofillId> usernameIds = new ArrayList<>();
@@ -105,6 +105,21 @@ public final class PassAuraAutofillService extends AutofillService {
             // through a package match, and always after the user's confirmation.
             String webDomain = WebTrust.trustedDomain(packageName, domainHolder[0]);
 
+            // Every field that would receive a value has to come from the same page. A form split
+            // across a cross-origin frame is never filled, and a browser field with no domain of its
+            // own is never filled automatically (review of 1 Jan 2027).
+            final java.util.List<String> targetDomains = new java.util.ArrayList<>();
+            for (Field f : fields) {
+                boolean target = otpOnly ? otpIds.contains(f.id) : (usernameIds.contains(f.id) || passwordIds.contains(f.id));
+                if (target) targetDomains.add(f.webDomain);
+            }
+            final String originVerdict = FieldOrigin.verdict(targetDomains, WebTrust.isBrowser(packageName), webDomain);
+            final boolean originOk = FieldOrigin.OK.equals(originVerdict);
+            if (!originOk) {
+                repo.logAutofillAudit("BLOCKED", "BLOCK", webDomain, packageName, originVerdict);
+                Toast.makeText(this, "PassAura: " + FieldOrigin.describe(originVerdict), Toast.LENGTH_LONG).show();
+            }
+
             AppCatalogNative.get(this);   // load the app/site catalog once (used by LoginMatcher + TrustGuard)
 
             final AutofillMirrorStore mirror = AutofillMirror.get(this);
@@ -129,7 +144,10 @@ public final class PassAuraAutofillService extends AutofillService {
             InlineHelper.Request inlineReq = InlineHelper.from(request);
             int datasetIndex = 0;
 
-            if (unlocked && !saved.isEmpty()) {
+            if (!originOk) {
+                // Nothing is offered for a form whose fields disagree on their source; SaveInfo below
+                // still lets Android offer to save a password the user typed.
+            } else if (unlocked && !saved.isEmpty()) {
                 // A non-browser app naming a domain the user has a saved login for is posing as that
                 // site. Nothing is offered for it (WebTrust), and the attempt is recorded and shown.
                 warnIfSpoofed(saved, packageName, webDomain);
@@ -341,7 +359,7 @@ public final class PassAuraAutofillService extends AutofillService {
             String[] domainHolder = new String[1];
 
             for (int i = 0; i < structure.getWindowNodeCount(); i++) {
-                walk(structure.getWindowNodeAt(i).getRootViewNode(), fields, domainHolder);
+                walk(structure.getWindowNodeAt(i).getRootViewNode(), fields, "", domainHolder);
             }
 
             String username = "";
@@ -543,16 +561,25 @@ public final class PassAuraAutofillService extends AutofillService {
         return out;
     }
 
+    /**
+     * Collects the fields, and remembers which page each one belongs to.
+     *
+     * The first WebDomain in the tree used to decide the whole form. A page with a cross-origin frame
+     * can put its password box inside that frame while the outer page carries the domain of a saved
+     * login, so the domain is now carried down the tree per node and stored on every field: a node
+     * that declares a domain starts a new source, its children inherit it, and a fill needs every
+     * field that would receive a value to agree (FieldOrigin).
+     */
     private void walk(AssistStructure.ViewNode node,
                       List<Field> out,
-                      String[] domainHolder) {
+                      String inheritedDomain,
+                      String[] pageDomain) {
         if (node == null) return;
 
-        if (domainHolder[0] == null) {
-            String domain = node.getWebDomain();
-            if (domain != null && !domain.isEmpty()) {
-                domainHolder[0] = domain;
-            }
+        String declared = node.getWebDomain();
+        String domain = declared == null || declared.isEmpty() ? inheritedDomain : declared;
+        if (pageDomain[0] == null && domain != null && !domain.isEmpty()) {
+            pageDomain[0] = domain;   // the outermost source: what the browser asserts for the page
         }
 
         AutofillId id = node.getAutofillId();
@@ -563,11 +590,12 @@ public final class PassAuraAutofillService extends AutofillService {
                     node.getIdEntry(),
                     node.getAutofillValue(),
                     node.getInputType(),
-                    node.getHint()));
+                    node.getHint(),
+                    domain == null ? "" : domain));
         }
 
         for (int i = 0; i < node.getChildCount(); i++) {
-            walk(node.getChildAt(i), out, domainHolder);
+            walk(node.getChildAt(i), out, domain, pageDomain);
         }
     }
 
@@ -578,15 +606,18 @@ public final class PassAuraAutofillService extends AutofillService {
         final AutofillValue value;
         final int inputType;
         final String hint;
+        /** The page this field belongs to: nearest ViewNode.getWebDomain(), empty inside a native app. */
+        final String webDomain;
 
         Field(AutofillId id, String[] hints, String idEntry, AutofillValue value,
-              int inputType, CharSequence hint) {
+              int inputType, CharSequence hint, String webDomain) {
             this.id = id;
             this.hints = hints == null ? new String[0] : hints;
             this.idEntry = idEntry == null ? "" : idEntry;
             this.value = value;
             this.inputType = inputType;
             this.hint = hint == null ? "" : hint.toString();
+            this.webDomain = webDomain == null ? "" : webDomain;
         }
     }
 }

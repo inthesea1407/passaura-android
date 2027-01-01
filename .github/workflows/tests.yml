@@ -111,6 +111,15 @@ jobs:
       - name: Build web assets
         run: python3 tools/build_web.py
 
+      # اختبارات الـJS على node (مفيش WebView ولا جهاز): سلّم معاملات Argon2 للخزنة القديمة،
+      # حدود معاملات الاستيراد، وتحييد معادلات CSV. كل واحد بيطبع عدّاد وبيخرج غير صفري لو فشل.
+      - name: node tests (web_src/test)
+        run: |
+          set -eu
+          node web_src/test/kdf-ladder.mjs
+          node web_src/test/kdf-bounds.mjs
+          node web_src/test/csv-safe.mjs
+
       - name: What it produced
         run: |
           ls -l app/src/main/assets/pa.dat

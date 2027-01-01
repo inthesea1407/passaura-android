@@ -11,6 +11,10 @@ name: build-release
 #   KEYALIAS_PASS   باسورد الـalias
 on:
   push:
+    # branches: ['**'] مهم: من غيره أي push لتاج (v*) بيشغّل الـworkflow كمان،
+    # لأن GitHub مابيطبقش فلتر paths على التاجات — فبقى فيه بناءين APK في نفس الوقت.
+    branches:
+      - '**'
     paths:
       - 'ci/build-trigger.txt'
 

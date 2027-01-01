@@ -20,7 +20,54 @@ import org.json.JSONObject;
 public class CookieBrowserActivity extends Activity {
     private EditText address; private WebView browser; private TextView status; private Button adBtn; private boolean adAllowed=false, adsOn=false; private int blocked=0; private String pageHost="", lastPress=null;
     private final java.util.LinkedHashSet<String> pageHosts=new java.util.LinkedHashSet<String>();
+    private static final int REQ_SEAL = 8123;
+    private Runnable pendingAfterSeal = null;
+
     @Override public void onCreate(Bundle b){super.onCreate(b);
+        getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        // A snapshot of a real session cookie is a logged-in account, so it may only be read inside a
+        // short device-confirmed window (security.CookieSeal). The screen never opens without one.
+        ensureSeal(null);
+    }
+
+    /** Runs {@code then} inside a confirmed window, asking for one first when none is open. */
+    private void ensureSeal(Runnable then) {
+        if (com.inthesea.passaura.security.CookieSeal.isOpen()) {
+            if (then != null) then.run(); else buildUi(null);
+            return;
+        }
+        pendingAfterSeal = then;
+        Intent confirm = com.inthesea.passaura.auth.PassAuraAuth.buildConfirmIntent(this,
+                "فتح متصفح Cookies في PassAura",
+                "أكد هوية الجهاز قبل عرض لقطات Cookies المحفوظة");
+        if (confirm == null) {
+            pendingAfterSeal = null;
+            toast("فعّل قفل الشاشة أو البصمة أولًا لاستخدام متصفح Cookies");
+            finish();
+            return;
+        }
+        startActivityForResult(confirm, REQ_SEAL);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SEAL) return;
+        if (resultCode != RESULT_OK) {
+            pendingAfterSeal = null;
+            toast("لم تكتمل المصادقة؛ لم يُفتح المتصفح");
+            finish();
+            return;
+        }
+        com.inthesea.passaura.security.CookieSeal.open();
+        try { CookieVault.migrateIfNeeded(this); } catch (Exception ignored) { }
+        Runnable after = pendingAfterSeal; pendingAfterSeal = null;
+        if (after != null) after.run(); else buildUi(null);
+    }
+
+    /** Leaves no confirmed window behind: coming back asks again. */
+    @Override protected void onStop() { super.onStop(); com.inthesea.passaura.security.CookieSeal.end(); }
+
+    private void buildUi(Bundle b) {
         adAllowed=getIntent().getBooleanExtra("adblock_ok",false);
         adsOn=adAllowed&&getSharedPreferences("passaura_browser",MODE_PRIVATE).getBoolean("adblock",true);
         getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
@@ -34,7 +81,7 @@ public class CookieBrowserActivity extends Activity {
         status=new TextView(this);status.setTextColor(0xFFB9D4E8);status.setText("المتصفح معزول عن واجهة PassAura ولا يشارك المواقع أي JavaScript bridge.");root.addView(status);
         browser=new WebView(this);WebView.setWebContentsDebuggingEnabled(false);browser.setFilterTouchesWhenObscured(true);
         browser.getSettings().setJavaScriptEnabled(true);browser.getSettings().setDomStorageEnabled(true);browser.getSettings().setAllowFileAccess(false);browser.getSettings().setAllowContentAccess(false);browser.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);if(android.os.Build.VERSION.SDK_INT>=26)browser.getSettings().setSafeBrowsingEnabled(true);
-        browser.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);browser.getSettings().setSupportMultipleWindows(false);browser.setOnLongClickListener(v->{WebView.HitTestResult hit=browser.getHitTestResult();String x=hit==null?null:hit.getExtra();if(x!=null&&x.startsWith("http"))lastPress=x;return false;});browser.setWebChromeClient(new WebChromeClient());browser.setWebViewClient(new WebViewClient(){@Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){if(adsOn&&!r.isForMainFrame()){String h=r.getUrl().getHost();if(h!=null)synchronized(pageHosts){if(pageHosts.size()<200)pageHosts.add(h.toLowerCase(java.util.Locale.ROOT));}if(AdBlocker.blockedCategory(CookieBrowserActivity.this,r.getUrl())!=null){blocked++;runOnUiThread(()->updateAdBtn());return new android.webkit.WebResourceResponse("text/plain","UTF-8",new java.io.ByteArrayInputStream(new byte[0]));}}return super.shouldInterceptRequest(v,r);}@Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap f){synchronized(pageHosts){pageHosts.clear();}String h=null;try{h=Uri.parse(url).getHost();}catch(Exception ignored){}pageHost=h==null?"":h.toLowerCase(java.util.Locale.ROOT);}@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!"https".equalsIgnoreCase(r.getUrl().getScheme()))return true;return blockPage(r.getUrl());}@Override public void onPageFinished(WebView v,String url){if(adsOn)v.evaluateJavascript(AdBlocker.COSMETIC_JS,null);address.setText(url);String host=Uri.parse(url).getHost();snapshotCookies(url);status.setText("تم فتح "+host+" · يجري حفظ Cookies تلقائيًا إذا وُجدت.");browser.postDelayed(()->{if(browser!=null&&url.equals(browser.getUrl()))snapshotCookies(url);},1800);}});
+        browser.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);browser.getSettings().setSupportMultipleWindows(false);browser.setOnLongClickListener(v->{WebView.HitTestResult hit=browser.getHitTestResult();String x=hit==null?null:hit.getExtra();if(x!=null&&x.startsWith("http"))lastPress=x;return false;});browser.setWebChromeClient(new WebChromeClient());browser.setWebViewClient(new WebViewClient(){@Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){if(adsOn&&!r.isForMainFrame()){String h=r.getUrl().getHost();if(h!=null)synchronized(pageHosts){if(pageHosts.size()<200)pageHosts.add(h.toLowerCase(java.util.Locale.ROOT));}if(AdBlocker.blockedCategory(CookieBrowserActivity.this,r.getUrl())!=null){blocked++;runOnUiThread(()->updateAdBtn());return new android.webkit.WebResourceResponse("text/plain","UTF-8",new java.io.ByteArrayInputStream(new byte[0]));}}return super.shouldInterceptRequest(v,r);}@Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap f){synchronized(pageHosts){pageHosts.clear();}String h=null;try{h=Uri.parse(url).getHost();}catch(Exception ignored){}pageHost=h==null?"":h.toLowerCase(java.util.Locale.ROOT);}@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!"https".equalsIgnoreCase(r.getUrl().getScheme()))return true;return blockPage(r.getUrl());}@Override public void onPageFinished(WebView v,String url){if(adsOn)v.evaluateJavascript(AdBlocker.COSMETIC_JS,null);address.setText(url);String host=Uri.parse(url).getHost();status.setText("تم فتح "+host+" · الحفظ يدوي: اضغط «حفظ Cookies» بعد تسجيل الدخول.");}});
         root.addView(browser,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
     }
     private void updateAdBtn(){if(adBtn==null)return;adBtn.setText(!adAllowed?"منع الإعلانات (بريميوم)":adsOn?"منع الإعلانات: تشغيل · حُجب "+blocked:"منع الإعلانات: متوقف");}
@@ -49,9 +96,12 @@ public class CookieBrowserActivity extends Activity {
     private void addButton(LinearLayout p,String t,View.OnClickListener l){Button b=new Button(this);b.setText(t);b.setTextSize(11);b.setOnClickListener(l);p.addView(b,new LinearLayout.LayoutParams(0,-2,1));}
     private String currentUrl(){String u=address.getText().toString().trim();if(!u.matches("(?i)^https://[^\\s/]+.*"))return null;return u;}
     private void load(){String u=currentUrl();if(u==null){toast("استخدم رابط HTTPS صحيحًا");return;}if(blockPage(Uri.parse(u)))return;browser.loadUrl(u);}
-    private void snapshotCookies(String url){try{String raw=CookieManager.getInstance().getCookie(url);if(raw!=null&&!raw.trim().isEmpty()){CookieVault.save(this,url,raw);CookieManager.getInstance().flush();com.inthesea.passaura.widget.CookieWidgetProvider.refresh(this);}}catch(Exception ignored){}}
-    private void save(){String u=browser.getUrl();if(u==null||!u.startsWith("https://")){toast("افتح موقع HTTPS أولًا");return;}String c=CookieManager.getInstance().getCookie(u);try{String id=CookieVault.save(this,u,c);CookieManager.getInstance().flush();com.inthesea.passaura.widget.CookieWidgetProvider.refresh(this);status.setText("حُفظت لقطة Cookies مشفرة لهذا الموقع داخل PassAura.");toast("تم الحفظ المشفر");}catch(Exception e){toast(e.getMessage()==null?"لا توجد Cookies للحفظ":e.getMessage());}}
-    private void showSaved(){try{JSONArray a=new JSONArray(CookieVault.list(this));if(a.length()==0){toast("لا توجد Cookies محفوظة");return;}String[] labels=new String[a.length()];for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);labels[i]=x.optString("host")+" · "+x.optInt("cookieCount")+" Cookie";}new AlertDialog.Builder(this).setTitle("لقطات Cookies المحفوظة").setItems(labels,(d,w)->restore(a.optJSONObject(w))).setNegativeButton("إغلاق",null).show();}catch(Exception e){toast("تعذر قراءة خزنة Cookies");}}
+    /* No automatic snapshot any more: a site the user merely browsed cannot put its session token in
+       the vault. Only the explicit «حفظ Cookies» button stores one. */
+    private void save(){ensureSeal(()->saveNow());}
+    private void saveNow(){String u=browser.getUrl();if(u==null||!u.startsWith("https://")){toast("افتح موقع HTTPS أولًا");return;}String c=CookieManager.getInstance().getCookie(u);try{String id=CookieVault.save(this,u,c);CookieManager.getInstance().flush();com.inthesea.passaura.widget.CookieWidgetProvider.refresh(this);status.setText("حُفظت لقطة Cookies مشفرة لهذا الموقع داخل PassAura.");toast("تم الحفظ المشفر");}catch(Exception e){toast(e.getMessage()==null?"لا توجد Cookies للحفظ":e.getMessage());}}
+    private void showSaved(){ensureSeal(()->showSavedNow());}
+    private void showSavedNow(){try{JSONArray a=new JSONArray(CookieVault.list(this));if(a.length()==0){toast("لا توجد Cookies محفوظة");return;}String[] labels=new String[a.length()];for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);labels[i]=x.optString("host")+" · "+x.optInt("cookieCount")+" Cookie";}new AlertDialog.Builder(this).setTitle("لقطات Cookies المحفوظة").setItems(labels,(d,w)->restore(a.optJSONObject(w))).setNegativeButton("إغلاق",null).show();}catch(Exception e){toast("تعذر قراءة خزنة Cookies");}}
     private void restore(JSONObject x){if(x==null)return;String url=x.optString("url"),raw=x.optString("cookies");if(!url.startsWith("https://")){toast("رابط غير صالح");return;}CookieManager cm=CookieManager.getInstance();String[] pairs=raw.split(";\\s*");final int[] left={pairs.length};for(String pair:pairs){if(pair.trim().isEmpty())continue;cm.setCookie(url,pair.trim()+"; Path=/; Secure; SameSite=Lax",v->{if(--left[0]<=0){cm.flush();runOnUiThread(()->{browser.loadUrl(url);status.setText("تمت محاولة استعادة Cookies للموقع.");});}});}if(pairs.length==0){browser.loadUrl(url);}}
     private void clearSite(){String u=browser.getUrl();if(u==null||!u.startsWith("https://")){toast("افتح الموقع أولًا");return;}new AlertDialog.Builder(this).setTitle("حذف Cookies").setMessage("سيحاول PassAura حذف Cookies الظاهرة لهذا المضيف. قد تبقى Cookies ذات مسارات أو نطاقات خاصة؛ للحذف الكامل استخدم إعدادات تخزين الموقع في Android/WebView.").setNegativeButton("إلغاء",null).setPositiveButton("حذف",(d,w)->{String raw=CookieManager.getInstance().getCookie(u);if(raw!=null){String host=Uri.parse(u).getHost();for(String pair:raw.split(";\\s*")){int eq=pair.indexOf('=');if(eq>0){String name=pair.substring(0,eq).trim();CookieManager.getInstance().setCookie(u,name+"=; Max-Age=0; Path=/; Secure; SameSite=Lax");}}CookieManager.getInstance().flush();}status.setText("تم إرسال طلب حذف Cookies الظاهرة للمضيف الحالي.");toast("اكتملت محاولة الحذف");}).show();}
     private void clearAll(){new AlertDialog.Builder(this).setTitle("مسح جميع Cookies").setMessage("سيتم حذف جميع Cookies من متصفح PassAura الداخلي، وليس من Chrome أو التطبيقات الأخرى. لقطات النسخ المشفرة المحفوظة في Cookie Vault لن تُحذف.").setNegativeButton("إلغاء",null).setPositiveButton("مسح الكل",(d,w)->CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();runOnUiThread(()->{status.setText("تم مسح Cookies من المتصفح الداخلي.");toast("تم مسح Cookies");});})).show();}

@@ -16,6 +16,8 @@ import com.inthesea.passaura.AuthActivity;
 import com.inthesea.passaura.MainActivity;
 import com.inthesea.passaura.VaultRepository;
 import com.inthesea.passaura.autofill.AutofillStatus;
+import com.inthesea.passaura.AutofillMigration;
+import com.inthesea.passaura.AutofillPendingStore;
 import com.inthesea.passaura.PassAuraExport;
 import com.inthesea.passaura.PassAuraStorage;
 import com.inthesea.passaura.auth.PassAuraAuth;
@@ -31,6 +33,31 @@ import org.json.JSONObject;
  * Restricted JS bridge. Only the bundled local WebView receives this object.
  */
 public final class PassAuraBridge {
+
+    /** The WebView that hosts the UI; attached by MainActivity right after it is created. */
+    private android.webkit.WebView webView;
+
+    public void attachWebView(android.webkit.WebView view) {
+        webView = view;
+    }
+
+    /**
+     * Third line of defence for the bridge (P1, 1 Jan 2027).
+     *
+     * The first two lines are the WebView's own: it only ever loads the packed UI from one fixed local
+     * origin, and it serves no remote document. This one asks the same question from inside, so a page
+     * that somehow ended up in the WebView cannot use the sensitive methods just because it is there.
+     * A null URL means the WebView has not committed its first page yet (the bridge is attached before
+     * loadUrl), which is the app itself.
+     */
+    private boolean callerAllowed() {
+        try {
+            if (webView == null) return true;
+            return com.inthesea.passaura.security.BridgeOrigin.isAppOrigin(webView.getUrl());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
     private final PassAuraStorage storage;
     private final Activity activity;
 
@@ -114,11 +141,24 @@ public final class PassAuraBridge {
             activity.startActivity(i);
         }});
     }
+    /** Metadata only (host, count, timestamp): never a cookie value. "LOCKED" until the user confirms identity. */
     @JavascriptInterface public String cookieVaultList() {
+        if (com.inthesea.passaura.security.CookieSeal.isOpen() == false) return "LOCKED";
         try { return com.inthesea.passaura.CookieVault.list(activity); }
         catch (Exception e) { return "[]"; }
     }
+    /** Starts the device-confirmation screen. The page re-renders when onDeviceUnlock(true) arrives. */
+    @JavascriptInterface public boolean cookieVaultUnlock() {
+        try {
+            activity.runOnUiThread(new Runnable() { @Override public void run() {
+                activity.startActivityForResult(new Intent(activity, com.inthesea.passaura.AuthActivity.class)
+                        .putExtra(com.inthesea.passaura.AuthActivity.EXTRA_WEB_UNLOCK, true), MainActivity.REQ_UNLOCK);
+            } });
+            return true;
+        } catch (Throwable t) { return false; }
+    }
     @JavascriptInterface public boolean cookieVaultDelete(String id) {
+        if (com.inthesea.passaura.security.CookieSeal.isOpen() == false) return false;
         try { boolean ok = com.inthesea.passaura.CookieVault.delete(activity, id);
             com.inthesea.passaura.widget.CookieWidgetProvider.refresh(activity); return ok;
         } catch (Exception e) { return false; }
@@ -127,10 +167,11 @@ public final class PassAuraBridge {
     // ---- autofill: save new logins automatically (see PassAuraAutofillService) ----
     /** "التحقق بالبصمة قبل الملء التلقائي": true (default) = every fill needs the device authentication. */
     @JavascriptInterface public boolean autofillGetRequireAuth() {
-        try { return activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).getBoolean("require_auth", true); } catch (Throwable t) { return true; }
+        return true;   // 3.13: the native service always authenticates; the old setting cannot switch that off
     }
     @JavascriptInterface public void autofillSetRequireAuth(boolean on) {
-        try { activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).edit().putBoolean("require_auth", on).apply(); } catch (Throwable ignored) { }
+        // Recorded only: the value is no longer consulted (the native service always authenticates).
+        try { activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).edit().putBoolean("require_auth", true).apply(); } catch (Throwable ignored) { }
     }
     @JavascriptInterface public boolean autofillGetAutoSave() {
         try { return activity.getSharedPreferences("pa_autofill", android.content.Context.MODE_PRIVATE).getBoolean("auto_save", true); } catch (Throwable t) { return true; }
@@ -253,6 +294,7 @@ public final class PassAuraBridge {
      * The payload is written to the app's private cache and deleted after sending.
      */
     @JavascriptInterface public boolean transferSendPasswords(String filename, String payload, boolean encrypted) {
+        if (!callerAllowed()) return false;
         try {
             if (filename == null || payload == null || payload.length() == 0 || payload.length() > 20 * 1024 * 1024) return false;
             String lower = filename.toLowerCase(java.util.Locale.ROOT);
@@ -284,8 +326,7 @@ public final class PassAuraBridge {
             if (!"https".equalsIgnoreCase(uri.getScheme())) return false;
             String host = uri.getHost();
             if (host == null || uri.getUserInfo() != null || uri.getPort() != -1) return false;
-            host = host.toLowerCase(java.util.Locale.ROOT);
-            if (!host.contains(".") || host.equals("localhost") || host.endsWith(".local") || host.matches("[0-9.]+") || host.contains(":")) return false;
+            if (!com.inthesea.passaura.security.BridgeOrigin.isAllowedUpdateUrl(rawUrl)) return false;
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             activity.startActivity(intent);
             return true;
@@ -377,6 +418,7 @@ public final class PassAuraBridge {
 
     /** The web layer only ever receives its own (master-key encrypted) vault, never the autofill mirror. */
     @JavascriptInterface public String getVault() {
+        if (!callerAllowed()) return "";
         return storage.readVaultForWebStrict();
     }
 
@@ -386,16 +428,19 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public boolean saveVault(String payload) {
+        if (!callerAllowed()) return false;
         return storage.writeVault(payload);
     }
 
     /** Only for writes that may legitimately leave the vault empty: erase-all and deleting the last
      *  account. Everything else goes through saveVault(), which refuses to empty a non-empty vault. */
     @JavascriptInterface public boolean saveVaultAllowEmpty(String payload) {
+        if (!callerAllowed()) return false;
         return storage.writeVault(payload, true);
     }
 
     @JavascriptInterface public boolean deleteVault() {
+        if (!callerAllowed()) return false;
         return storage.deleteVault();
     }
 
@@ -432,8 +477,11 @@ public final class PassAuraBridge {
         return storage.getCacheStatusJson();
     }
 
+    /** Called when the vault locks: drop the native vault cache and end the Autofill session, so the
+     *  next fill asks for authentication again instead of waiting out the three minutes. */
     @JavascriptInterface public void clearCache() {
         storage.clearCache();
+        try { com.inthesea.passaura.autofill.AutofillMirror.get(activity).endSession(); } catch (Throwable ignored) { }
     }
 
     @JavascriptInterface public boolean canUseDeviceUnlock() {
@@ -549,10 +597,63 @@ public final class PassAuraBridge {
 
     /** Mirror of the unlocked web vault for the Autofill service: [{id,name,username,password,url,domain,packageName}] */
     @JavascriptInterface public int setAutofillCredentials(String json) {
+        if (!callerAllowed()) return -1;
         try {
-            return new VaultRepository(activity).replaceFromWeb(new JSONArray(json));
+            AutofillMigration.migrate(activity);
+            JSONArray array = new JSONArray(json);
+            int stored = new VaultRepository(activity).replaceFromWeb(array);
+            if (stored < 0) {
+                // The mirror needs a recent device authentication to be sealed. Ask for it now instead
+                // of writing every password under a key that needs nobody (which is what 3.12 did).
+                com.inthesea.passaura.autofill.AutofillSealActivity.stash(array.toString());
+                activity.runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            activity.startActivity(new Intent(activity,
+                                    com.inthesea.passaura.autofill.AutofillSealActivity.class));
+                        } catch (Throwable ignored) { }
+                    }
+                });
+                return array.length();
+            }
+            return stored;
         } catch (Exception e) {
             return -1;
+        }
+    }
+
+    /**
+     * Optional second wrap for the mirror, keyed by a key the web layer derives from the master password
+     * (32 bytes, base64). With it the mirror opens with either that key or the device authentication, so
+     * binding Autofill to the master password is a one-line change on the web side. Nothing calls it yet.
+     */
+    @JavascriptInterface public boolean setAutofillMirrorKey(String base64Key) {
+        try {
+            if (!callerAllowed()) return false;
+            // Only while the user has an open Autofill session, so a stray script cannot attach a wrap
+            // it knows to a mirror it cannot otherwise open.
+            if (!com.inthesea.passaura.autofill.AutofillMirror.get(activity).sessionOpen()) return false;
+            if (base64Key == null) return false;
+            byte[] key = android.util.Base64.decode(base64Key, android.util.Base64.NO_WRAP);
+            if (key.length != com.inthesea.passaura.autofill.AutofillSeal.KEY_BYTES) return false;
+            return com.inthesea.passaura.autofill.AutofillMirror.get(activity).addKeyWrap(key);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Settings diagnostics: is a mirror stored, is a session open, could this device have one, how many saves wait. */
+    @JavascriptInterface public String getAutofillMirrorStatus() {
+        try {
+            com.inthesea.passaura.autofill.AutofillMirrorStore store =
+                    com.inthesea.passaura.autofill.AutofillMirror.get(activity);
+            return "{\"exists\":" + store.exists()
+                    + ",\"sessionMs\":" + store.sessionRemainingMs()
+                    + ",\"deviceKeyAvailable\":" + store.keyAvailable()
+                    + ",\"pending\":" + new AutofillPendingStore(activity).size()
+                    + ",\"lastError\":\"" + store.lastError() + "\"}";
+        } catch (Throwable t) {
+            return "{\"exists\":false,\"sessionMs\":0,\"deviceKeyAvailable\":false,\"pending\":0,\"lastError\":\"unavailable\"}";
         }
     }
 
@@ -575,7 +676,61 @@ public final class PassAuraBridge {
     }
 
     /** Opens the system "save as" picker and writes the text there (CSV / backups). */
+    /** An export waiting for the user's confirmation (plain CSV only). Kept in memory, never on disk. */
+    private static String pendingExportName;
+    private static String pendingExportMime;
+    private static String pendingExportContent;
+
+    /** True for the one export shape that leaves every password readable: a plain CSV. */
+    private static boolean isPlainCsv(String fileName, String mime) {
+        String name = fileName == null ? "" : fileName.toLowerCase(java.util.Locale.ROOT);
+        String type = mime == null ? "" : mime.toLowerCase(java.util.Locale.ROOT);
+        return name.endsWith(".csv") || type.contains("csv");
+    }
+
+    /** Called by ExportGuardActivity once the user authenticated. */
+    public static void resumePendingExport(MainActivity host) {
+        String name = pendingExportName, mime = pendingExportMime, content = pendingExportContent;
+        pendingExportName = null;
+        pendingExportMime = null;
+        pendingExportContent = null;
+        if (host == null || content == null) return;
+        try { host.startSave(name, mime, content); } catch (Exception ignored) { }
+    }
+
+    public static void cancelPendingExport() {
+        pendingExportName = null;
+        pendingExportMime = null;
+        pendingExportContent = null;
+    }
+
     @JavascriptInterface public void saveFile(final String fileName, final String mime, final String content) {
+        if (!callerAllowed()) return;
+        if (isPlainCsv(fileName, mime)) {
+            // A plain CSV is every password in the clear: confirm the user's presence first.
+            pendingExportName = fileName;
+            pendingExportMime = mime;
+            pendingExportContent = content;
+            try {
+                new VaultRepository(activity).logAutofillAudit("EXPORT_REQUESTED", "CONFIRM", "csv", "picker",
+                        "file=" + (fileName == null ? "" : fileName) + " bytes=" + (content == null ? 0 : content.length()));
+            } catch (Exception ignored) { }
+            activity.runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        activity.startActivity(new Intent(activity, com.inthesea.passaura.ExportGuardActivity.class));
+                    } catch (Throwable ignored) { }
+                }
+            });
+            return;
+        }
+        // What left the app, in which shape, and how much of it: a file picked by the user can be a
+        // plain CSV of every password, so the audit log has to say that it happened.
+        try {
+            new VaultRepository(activity).logAutofillAudit("EXPORTED", "CONFIRM",
+                    mime == null ? "" : mime, "picker",
+                    "file=" + (fileName == null ? "" : fileName) + " bytes=" + (content == null ? 0 : content.length()));
+        } catch (Exception ignored) { }
         activity.runOnUiThread(new Runnable() { @Override public void run() { ((MainActivity) activity).startSave(fileName, mime, content); } });
     }
 
@@ -607,6 +762,12 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public void saveFileBase64(final String fileName, final String mime, final String base64) {
+        if (!callerAllowed()) return;
+        try {
+            new VaultRepository(activity).logAutofillAudit("EXPORTED", "CONFIRM",
+                    mime == null ? "" : mime, "picker",
+                    "file=" + (fileName == null ? "" : fileName) + " base64=" + (base64 == null ? 0 : base64.length()));
+        } catch (Exception ignored) { }
         activity.runOnUiThread(new Runnable() { @Override public void run() { ((MainActivity) activity).startSaveBinary(fileName, mime, base64); } });
     }
 
@@ -721,7 +882,19 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public String exportPax(String password) {
+        if (!callerAllowed()) return "";
         try {
+            // A backup that decrypts to nothing is worse than no backup: the user believes they hold a
+            // copy of the vault. Refuse when the read failed, when the payload is empty, or when the
+            // password is too short to be worth deriving a key from.
+            if (password == null || password.length() < 8) return "";
+            String vaultJson = storage.readVaultForWebStrict();
+            if (vaultJson == null || vaultJson.isEmpty()
+                    || PassAuraStorage.READ_ERROR_MARKER.equals(vaultJson)) {
+                new VaultRepository(activity).logAutofillAudit("EXPORT_REFUSED", "BLOCK", "pax", "backups",
+                        "vault-unreadable-or-empty");
+                return "";
+            }
             File dir = backupDir();
 
             File file = new File(
@@ -729,7 +902,7 @@ public final class PassAuraBridge {
                     "PassAura-" + System.currentTimeMillis() + ".pax");
 
             byte[] encrypted =
-                    PassAuraExport.encrypt(storage.readVaultForWeb(), password);
+                    PassAuraExport.encrypt(vaultJson, password);
 
             try (java.io.FileOutputStream out =
                          new java.io.FileOutputStream(file)) {
@@ -737,10 +910,39 @@ public final class PassAuraBridge {
                 out.getFD().sync();
             }
 
+            // Every export is a full encrypted copy of the vault. Keep the newest MAX_PAX_BACKUPS and
+            // remove the older ones, logging what went, so the folder cannot grow without bound.
+            int removed = pruneBackups(dir, MAX_PAX_BACKUPS);
+            new VaultRepository(activity).logAutofillAudit("EXPORTED", "CONFIRM", "pax", "backups",
+                    "file=" + file.getName() + " kept=" + MAX_PAX_BACKUPS + " removed=" + removed);
             return file.getName();
         } catch (Exception e) {
             return "";
         }
+    }
+
+    /** How many in-app .pax copies to keep. */
+    private static final int MAX_PAX_BACKUPS = 10;
+
+    /** Deletes the oldest .pax files beyond {@code keep}. Returns how many went. */
+    private int pruneBackups(File dir, int keep) {
+        int removed = 0;
+        try {
+            File[] files = dir.listFiles();
+            if (files == null) return 0;
+            java.util.List<File> pax = new java.util.ArrayList<File>();
+            for (File f : files) {
+                if (f != null && f.isFile() && f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".pax")) pax.add(f);
+            }
+            if (pax.size() <= keep) return 0;
+            java.util.Collections.sort(pax, new java.util.Comparator<File>() {
+                @Override public int compare(File a, File b) { return Long.compare(a.lastModified(), b.lastModified()); }
+            });
+            for (int i = 0; i < pax.size() - keep; i++) {
+                if (pax.get(i).delete()) removed++;
+            }
+        } catch (Exception ignored) { }
+        return removed;
     }
 
     @JavascriptInterface public String listBackups() {
@@ -840,13 +1042,13 @@ public final class PassAuraBridge {
         }
     }
 
-    /** Names of the pre-restore safety copies, newest first. */
+    /** Names of the pre-restore safety copies (sealed and 3.12 plaintext), newest first. */
     @JavascriptInterface public String listSafetyCopies() {
         JSONArray out = new JSONArray();
         try {
             File[] files = backupDir().listFiles(new java.io.FilenameFilter() {
                 @Override public boolean accept(File d, String name) {
-                    return name != null && name.startsWith("pre-restore-") && name.endsWith(".json");
+                    return isSafetyCopyName(name);
                 }
             });
             if (files == null) return out.toString();
@@ -862,11 +1064,14 @@ public final class PassAuraBridge {
     /** Puts one of the safety copies back - a full replace, verified and rolled back on a mismatch. */
     @JavascriptInterface public String restoreSafetyCopy(String fileName) {
         try {
-            if (fileName == null || !fileName.startsWith("pre-restore-") || !fileName.endsWith(".json")) return "bad-file";
+            if (fileName == null || !isSafetyCopyName(fileName)) return "bad-file";
             File dir = backupDir();
             File file = new File(dir, fileName);
             if (!file.getCanonicalFile().getParentFile().equals(dir.getCanonicalFile()) || !file.exists()) return "bad-file";
-            String json = new String(readAll(file), java.nio.charset.StandardCharsets.UTF_8);
+            byte[] raw = readAll(file);
+            String json = fileName.endsWith(".json.enc")
+                    ? new String(com.inthesea.passaura.security.SafetyCopy.open(raw), java.nio.charset.StandardCharsets.UTF_8)
+                    : new String(raw, java.nio.charset.StandardCharsets.UTF_8);
             if (!isVaultJson(json)) return "not-a-vault";
             String current = storage.readVault();
             boolean hadCurrent = current != null && current.trim().length() > 2;
@@ -879,6 +1084,8 @@ public final class PassAuraBridge {
                 storage.clearCache();
                 return "verify-failed";
             }
+            // The copy it just restored is spent: keeping it would leave a second full vault behind.
+            try { file.delete(); } catch (Exception ignored) { }
             return "ok:" + actual;
         } catch (Exception e) {
             return "write-failed";
@@ -932,18 +1139,47 @@ public final class PassAuraBridge {
         }
     }
 
+    private static final int MAX_SAFETY_COPIES = 2;
+
+    /** Sealed with a Keystore key: a plaintext copy of the vault outside the vault envelope is an
+     *  offline dictionary target for the master password (review M4). */
     private boolean writeSafetyCopy(String vaultJson) {
         try {
             File dir = backupDir();
-            File target = new File(dir, "pre-restore-" + System.currentTimeMillis() + ".json");
+            File target = new File(dir, "pre-restore-" + System.currentTimeMillis() + ".json.enc");
+            byte[] sealed = com.inthesea.passaura.security.SafetyCopy.seal(
+                    vaultJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
-                out.write(vaultJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                out.write(sealed);
                 out.getFD().sync();
             }
+            pruneSafetyCopies(dir);
             return true;
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private static boolean isSafetyCopyName(String name) {
+        return name != null && name.startsWith("pre-restore-")
+                && (name.endsWith(".json.enc") || name.endsWith(".json"));
+    }
+
+    /** Keeps the newest MAX_SAFETY_COPIES (sealed and 3.12 plaintext together), deletes the rest. */
+    private static void pruneSafetyCopies(File dir) {
+        try {
+            File[] files = dir.listFiles(new java.io.FilenameFilter() {
+                @Override public boolean accept(File d, String name) { return isSafetyCopyName(name); }
+            });
+            if (files == null) return;
+            java.util.List<File> sorted = new java.util.ArrayList<File>(java.util.Arrays.asList(files));
+            java.util.Collections.sort(sorted, new java.util.Comparator<File>() {
+                @Override public int compare(File a, File b) { return b.getName().compareTo(a.getName()); }
+            });
+            for (int i = MAX_SAFETY_COPIES; i < sorted.size(); i++) {
+                try { sorted.get(i).delete(); } catch (Exception ignored) { }
+            }
+        } catch (Exception ignored) { }
     }
 
     @JavascriptInterface public String importPaxPreview(

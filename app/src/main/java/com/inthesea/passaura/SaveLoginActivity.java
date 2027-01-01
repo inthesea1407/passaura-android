@@ -141,6 +141,12 @@ public class SaveLoginActivity extends Activity {
 
     private void saveAfterAuthentication(JSONObject login, VaultRecord existingFinal) {
         try {
+            // A 3.12 plaintext list is migrated here, and the sealed mirror is opened while the user is
+            // authenticated, so the duplicate check can see logins that are already saved.
+            AutofillMigration.migrate(this);
+            com.inthesea.passaura.autofill.AutofillMirrorStore mirror =
+                    com.inthesea.passaura.autofill.AutofillMirror.get(this);
+            if (!mirror.sessionOpen()) mirror.openWithUserAuth();
             VaultRecord record = existingFinal == null ? new VaultRecord() : existingFinal;
             record.username = login.optString("username");
             record.password = login.optString("password");

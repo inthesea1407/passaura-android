@@ -6,17 +6,23 @@
 الخزنة محفوظ في Android Keystore ومش بيتكتب على القرص أبدًا. مفيش خادم، ومفيش
 مفتاح بيسيب الجهاز.
 
-**بس فيه حاجة واحدة لازم تعرفها بوضوح:** سجلات الخزنة محمية بكلمة السر فعلاً — المفاتيح
-بتتولد منها وقت كل فتح ومش بتتخزن على القرص أبدًا. اللي **مش** محمي بكلمة السر هو
-نسخة الـ**Autofill**: قائمة بيانات الدخول اللي التعبئة التلقائية بتستخدمها وهي شغالة
-والخزنة مقفولة. القائمة دي محفوظة جوه نفس الملف، والملف ملفوف بمفتاح Keystore **مش
-مربوط بتحقق المستخدم**. يعني اللي عنده وصول كامل لبيانات التطبيق على جهاز مفتوح
-(root، أو نسخة مسحوبة من تطبيق شغّال) يقدر ياخد بيانات الدخول اللي في القائمة دي من
-غير كلمة السر — لكنه مش يقدر يفتح باقي الخزنة.
+**نسخة الـAutofill اتصلحت في 3.13 (١ يناير ٢٠٢٧):** لحد 3.12 كانت قائمة بيانات الدخول
+اللي التعبئة التلقائية بتستخدمها محفوظة نصًا صريحًا جوه نفس ملف الخزنة، والملف ملفوف
+بمفتاح Keystore **مش مربوط بتحقق المستخدم** — يعني جهاز مفتوح + وصول لبيانات التطبيق
+(root أو نسخة مسحوبة) = كل كلمات المرور وأسرار الـ2FA من غير كلمة السر الرئيسية، وكان
+الـAutofill يقرا القائمة دي قبل ما يطلب من المستخدم أي حاجة.
 
-ودي مقايضة مقصودة ومكتوبة في `SECURITY.md` من الأول: التعبئة التلقائية لازم تشتغل
-والخزنة مقفولة، فبياناتها لازم تكون متاحة من غير كلمة السر. الثمن إنها أقل حماية من
-باقي الخزنة، والقرار الصح إن المستخدم يعرف ده.
+من 3.13 القائمة (المرآة) اتنقلت لملف منفصل `passaura.autofill.mirror.enc`، ومفتاحها
+(DEK) ملفوف بمفتاح Keystore متولّد بـ`setUserAuthenticationRequired(true)` بنافذة ٣٠
+ثانية: الـKeystore نفسه بيرفض أي عملية لحد ما المستخدم يعدّي قفل الجهاز (بصمة/PIN/نمط).
+مفيش أي قراءة للبيانات قبل المصادقة، والجلسة بعد المصادقة ٣ دقايق بس (قرار المالك)، وبعدها
+أول ملء بيطلب بصمة تاني. على جهاز من غير قفل شاشة مفيش مفتاح أصلاً، فالتطبيق مش بيحفظ
+مرآة خالص (fail-closed) بدل ما يحفظها تحت مفتاح لا يطلب من حد حاجة.
+
+اللي بيفضل تحت مفتاح Keystore عادي (بدون تحقق) هو **ملف صغير** فيه بس تسجيلات الدخول
+اللي اتقبضت من الـAutofill ولسه ما دخلتش الخزنة (`passaura.autofill.pending.enc`، حد
+أقصى ١٠٠ سجل)، لأن حفظ كلمة مرور بييجي والتطبيق في الخلفية ومينفعش يستنى بصمة. بيتفضّى
+أول ما الخزنة تتفتح وتستوردهم.
 
 فيه كمان فجوة عملية: باراميترات Argon2id بتتحسب وقت كل فتح من إمكانيات الجهاز،
 ومش متخزنة مع سجل التحقق. لو جهاز تاني (أو نفس الجهاز بعد تحديث) بلّغ بقيم
@@ -46,6 +52,13 @@ PassAura has two layers, and they are separate:
 The master password is handled only in the first layer. The second layer is an
 envelope under an Android Keystore key, and it is the only thing standing between
 the app's private files and the encrypted records.
+
+### Is the Keystore key backed by secure hardware?
+
+That answer differs per device, so the app reads it at runtime instead of claiming it:
+`PassAuraStorage.getStorageInfoJson()` returns `keyInsideSecureHardware` and `keySecurityLevel`
+(`strongbox` / `tee` / `software` / `unknown`) from the key's `KeyInfo`. When the Keystore cannot say,
+the answer is `unknown`, which counts as "not confirmed" - never as "yes".
 
 ## 2. Key derivation from the master password
 
@@ -220,20 +233,23 @@ These are real, and each one is written down with what would close it. None of
 them is a claim that the app is broken; several are inherent to running a vault
 inside a WebView.
 
-1. **The Autofill mirror is readable without the master password.** Credentials
-   saved by Android Autofill are kept in the `autofill` array of the same
-   Keystore-wrapped file (`bridge/PassAuraBridge.java:521`,
-   `PassAuraStorage.java:97-115`), because Autofill has to work while the vault is
-   locked. The Keystore key that protects that file does not require user
-   authentication, so someone with full access to the app's private data on an
-   unlocked device — root, or a copy pulled from a running app — can read those
-   saved logins without the master password. **The vault records themselves are
-   not exposed that way**: their keys are derived at unlock and never written to
-   disk. This is a deliberate trade-off, already documented in `SECURITY.md`, and
-   it is stated here so nobody assumes the mirror is protected like the rest.
-   Closing it means either binding the Keystore key to user authentication (which
-   would break Autofill while the phone is locked) or encrypting the mirror under
-   a separate key the Autofill service can obtain without the vault password.
+1. ~~**The Autofill mirror is readable without the master password.**~~
+   **Closed in 3.13 (1 Jan 2027).** 3.12 kept the mirror as plaintext in the
+   `autofill` array of the vault container, under a Keystore key with no
+   authentication requirement, and the service read it before asking the user for
+   anything. 3.13 stores it sealed in `passaura.autofill.mirror.enc`
+   (`autofill/AutofillSeal.java`, `autofill/AutofillMirrorStore.java`): the payload
+   sits under its own DEK, and the DEK is only stored wrapped by a Keystore key
+   created with `setUserAuthenticationRequired(true)`
+   (`auth/AutofillDeviceKey.java`). Nothing is decrypted before the user passes
+   the device lock; one authentication buys a 3-minute session, then the next fill
+   asks again (`autofill/AutofillPolicy.java`). On a device without a secure lock
+   screen no mirror is stored at all. What remains under the plain Keystore key is
+   `passaura.autofill.pending.enc`: only logins Android captured and the web vault
+   has not imported yet (max 100), which exist nowhere else and are cleared on the
+   next unlock. Tests: `tools/test_autofill_mirror.sh` (72 checks, including the
+   three-minute rule and a negative control that rebuilds the 3.12 shape).
+   Migration from a 3.12 install: `AutofillMigration.java`.
 
 2. **The vault Keystore key is not user-bound.** `PassAuraVaultKey.v2` is created
    without `setUserAuthenticationRequired`, without

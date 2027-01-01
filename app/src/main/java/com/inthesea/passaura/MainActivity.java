@@ -72,6 +72,10 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         handleLink(getIntent());
+        if (getIntent() != null
+                && getIntent().getBooleanExtra(com.inthesea.passaura.ExportGuardActivity.EXTRA_RESUME_EXPORT, false)) {
+            com.inthesea.passaura.bridge.PassAuraBridge.resumePendingExport(this);
+        }
         debugLogs = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         // Icon switching was removed; re-enable the one remaining launcher entry for installs
         // that had a different icon selected (otherwise the app can vanish from the launcher).
@@ -87,6 +91,8 @@ public class MainActivity extends Activity {
         com.inthesea.passaura.security.IntegrityGuard.warmUp(this);
         if (com.inthesea.passaura.security.SecurityPolicy.enforce(this)) { secBlocked = true; return; }
         try { com.inthesea.passaura.notify.NotifyJobService.schedule(this); } catch (Throwable ignored) { }
+        // Screen off ends the Autofill session immediately (review item, 1 Jan 2027).
+        try { registerReceiver(screenOff, new android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF)); } catch (Throwable ignored) { }
         try {
             if (android.os.Build.VERSION.SDK_INT < 33 || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 PassAuraQuickNotification.show(this);
@@ -94,6 +100,9 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
+        // A password export left behind by an interrupted transfer is plaintext in the cache: clear it.
+        try { com.inthesea.passaura.StorageFiles.sweepTransferTemp(getCacheDir(), 60_000L); } catch (Throwable ignored) { }
 
         webView = new WebView(this);
         webView.setFilterTouchesWhenObscured(true);   // tapjacking: ignore taps while another app draws over us
@@ -309,7 +318,9 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.addJavascriptInterface(new PassAuraBridge(this), "PassAuraAndroid");
+        PassAuraBridge bridge = new PassAuraBridge(this);
+        bridge.attachWebView(webView);   // the bridge refuses sensitive calls from a foreign page
+        webView.addJavascriptInterface(bridge, "PassAuraAndroid");
         android.util.Log.i("PassAuraStartup", "Opening local encrypted UI pack");
         webView.loadUrl("https://appassets.androidplatform.net/assets/web/index.html");
     }
@@ -351,6 +362,9 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra(com.inthesea.passaura.ExportGuardActivity.EXTRA_RESUME_EXPORT, false)) {
+            com.inthesea.passaura.bridge.PassAuraBridge.resumePendingExport(this);
+        }
         setIntent(intent);
         handleLink(intent);
         if (webView != null && "com.inthesea.passaura.ACTION_SAVE_PASSWORD".equals(intent.getAction())) {
@@ -638,9 +652,28 @@ public class MainActivity extends Activity {
         } });
     }
 
+    /**
+     * Leaving the app ends the Autofill session and drops the native vault cache.
+     *
+     * Review item (1 Jan 2027): the Autofill session was only bounded by its three-minute timer, so a
+     * phone put down with PassAura in the background kept it alive. Nothing here touches the web
+     * session, so the UI is unaffected - the next Autofill fill simply asks for authentication again.
+     * onPause is the right hook rather than onStop: it also fires when the app is covered.
+     */
     @Override protected void onPause() {
         super.onPause();
+        try { com.inthesea.passaura.autofill.AutofillMirror.get(this).endSession(); } catch (Throwable ignored) { }
+        try { com.inthesea.passaura.PassAuraStorage.get(this).clearCache(); } catch (Throwable ignored) { }
     }
+
+    /** The screen going off ends the Autofill session too, without waiting for the activity to pause. */
+    private final android.content.BroadcastReceiver screenOff = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, android.content.Intent intent) {
+            if (intent == null || !android.content.Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) return;
+            try { com.inthesea.passaura.autofill.AutofillMirror.get(context).endSession(); } catch (Throwable ignored) { }
+            try { com.inthesea.passaura.PassAuraStorage.get(context).clearCache(); } catch (Throwable ignored) { }
+        }
+    };
 
     @Override protected void onResume() {
         super.onResume();
@@ -691,6 +724,9 @@ public class MainActivity extends Activity {
             // Reserved for future Drive import flow; Drive export remains the only sync target.
 
         } else if (requestCode == REQ_UNLOCK && webView != null) {
+            // A successful device confirmation also opens the short window in which the sealed cookie
+            // snapshots can be read (security.CookieSeal); closing the browser closes it again.
+            if (resultCode == RESULT_OK) com.inthesea.passaura.security.CookieSeal.open();
             webView.evaluateJavascript("window.PassAuraNative && "
                     + "window.PassAuraNative.onDeviceUnlock(" + (resultCode == RESULT_OK) + ");", null);
 
@@ -744,6 +780,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        try { unregisterReceiver(screenOff); } catch (Throwable ignored) { }
         pendingSaveContent = null;
         if (webView != null) {
             webView.removeJavascriptInterface("PassAuraAndroid");

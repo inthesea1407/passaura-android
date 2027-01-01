@@ -22,7 +22,7 @@ public final class WebHeaders {
             + "manifest-src 'self'; "
             + "worker-src 'self' blob:; "
             + "media-src 'self' blob:; "
-            + "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+            + "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'";
 
     private static final String CONNECT_APP =
             "; connect-src 'self' https://oduuhfeqcthfkebyuyyi.supabase.co https://qdjwtcvnixlhjchddeva.supabase.co https://api.pwnedpasswords.com https://passaura.vercel.app";

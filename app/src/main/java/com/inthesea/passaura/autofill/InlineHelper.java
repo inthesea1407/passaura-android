@@ -69,18 +69,6 @@ final class InlineHelper {
         }
     }
 
-    /** Like setValue() but with the real value: used only when the user switched "fingerprint before autofill" off. */
-    static void setValueText(Dataset.Builder ds, AutofillId id, android.view.autofill.AutofillValue value, RemoteViews dropdown, Object inlineObj) {
-        InlinePresentation inline = inlineObj instanceof InlinePresentation ? (InlinePresentation) inlineObj : null;
-        if (inline != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                ds.setValue(id, value, dropdown, inline);
-                return;
-            } catch (Throwable ignored) { /* fall back to the plain dropdown */ }
-        }
-        ds.setValue(id, value, dropdown);
-    }
-
     static void setValue(Dataset.Builder ds, AutofillId id, RemoteViews dropdown, Object inlineObj) {
         InlinePresentation inline = inlineObj instanceof InlinePresentation ? (InlinePresentation) inlineObj : null;
         if (inline != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

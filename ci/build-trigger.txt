@@ -1,1 +1,1 @@
-build 6 — 3.12.12 app links — 2027-01-01 15:23 EET
+build 7 — 3.12.13 device channel — 2027-01-01 15:31 EET

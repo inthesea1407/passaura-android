@@ -72,6 +72,10 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         handleLink(getIntent());
+        if (getIntent() != null
+                && getIntent().getBooleanExtra(com.inthesea.passaura.ExportGuardActivity.EXTRA_RESUME_EXPORT, false)) {
+            com.inthesea.passaura.bridge.PassAuraBridge.resumePendingExport(this);
+        }
         debugLogs = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         // Icon switching was removed; re-enable the one remaining launcher entry for installs
         // that had a different icon selected (otherwise the app can vanish from the launcher).
@@ -358,6 +362,9 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra(com.inthesea.passaura.ExportGuardActivity.EXTRA_RESUME_EXPORT, false)) {
+            com.inthesea.passaura.bridge.PassAuraBridge.resumePendingExport(this);
+        }
         setIntent(intent);
         handleLink(intent);
         if (webView != null && "com.inthesea.passaura.ACTION_SAVE_PASSWORD".equals(intent.getAction())) {

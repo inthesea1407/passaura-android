@@ -661,8 +661,61 @@ public final class PassAuraBridge {
     }
 
     /** Opens the system "save as" picker and writes the text there (CSV / backups). */
+    /** An export waiting for the user's confirmation (plain CSV only). Kept in memory, never on disk. */
+    private static String pendingExportName;
+    private static String pendingExportMime;
+    private static String pendingExportContent;
+
+    /** True for the one export shape that leaves every password readable: a plain CSV. */
+    private static boolean isPlainCsv(String fileName, String mime) {
+        String name = fileName == null ? "" : fileName.toLowerCase(java.util.Locale.ROOT);
+        String type = mime == null ? "" : mime.toLowerCase(java.util.Locale.ROOT);
+        return name.endsWith(".csv") || type.contains("csv");
+    }
+
+    /** Called by ExportGuardActivity once the user authenticated. */
+    public static void resumePendingExport(MainActivity host) {
+        String name = pendingExportName, mime = pendingExportMime, content = pendingExportContent;
+        pendingExportName = null;
+        pendingExportMime = null;
+        pendingExportContent = null;
+        if (host == null || content == null) return;
+        try { host.startSave(name, mime, content); } catch (Exception ignored) { }
+    }
+
+    public static void cancelPendingExport() {
+        pendingExportName = null;
+        pendingExportMime = null;
+        pendingExportContent = null;
+    }
+
     @JavascriptInterface public void saveFile(final String fileName, final String mime, final String content) {
         if (!callerAllowed()) return;
+        if (isPlainCsv(fileName, mime)) {
+            // A plain CSV is every password in the clear: confirm the user's presence first.
+            pendingExportName = fileName;
+            pendingExportMime = mime;
+            pendingExportContent = content;
+            try {
+                new VaultRepository(activity).logAutofillAudit("EXPORT_REQUESTED", "CONFIRM", "csv", "picker",
+                        "file=" + (fileName == null ? "" : fileName) + " bytes=" + (content == null ? 0 : content.length()));
+            } catch (Exception ignored) { }
+            activity.runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        activity.startActivity(new Intent(activity, com.inthesea.passaura.ExportGuardActivity.class));
+                    } catch (Throwable ignored) { }
+                }
+            });
+            return;
+        }
+        // What left the app, in which shape, and how much of it: a file picked by the user can be a
+        // plain CSV of every password, so the audit log has to say that it happened.
+        try {
+            new VaultRepository(activity).logAutofillAudit("EXPORTED", "CONFIRM",
+                    mime == null ? "" : mime, "picker",
+                    "file=" + (fileName == null ? "" : fileName) + " bytes=" + (content == null ? 0 : content.length()));
+        } catch (Exception ignored) { }
         activity.runOnUiThread(new Runnable() { @Override public void run() { ((MainActivity) activity).startSave(fileName, mime, content); } });
     }
 
@@ -694,6 +747,12 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public void saveFileBase64(final String fileName, final String mime, final String base64) {
+        if (!callerAllowed()) return;
+        try {
+            new VaultRepository(activity).logAutofillAudit("EXPORTED", "CONFIRM",
+                    mime == null ? "" : mime, "picker",
+                    "file=" + (fileName == null ? "" : fileName) + " base64=" + (base64 == null ? 0 : base64.length()));
+        } catch (Exception ignored) { }
         activity.runOnUiThread(new Runnable() { @Override public void run() { ((MainActivity) activity).startSaveBinary(fileName, mime, base64); } });
     }
 
@@ -825,10 +884,39 @@ public final class PassAuraBridge {
                 out.getFD().sync();
             }
 
+            // Every export is a full encrypted copy of the vault. Keep the newest MAX_PAX_BACKUPS and
+            // remove the older ones, logging what went, so the folder cannot grow without bound.
+            int removed = pruneBackups(dir, MAX_PAX_BACKUPS);
+            new VaultRepository(activity).logAutofillAudit("EXPORTED", "CONFIRM", "pax", "backups",
+                    "file=" + file.getName() + " kept=" + MAX_PAX_BACKUPS + " removed=" + removed);
             return file.getName();
         } catch (Exception e) {
             return "";
         }
+    }
+
+    /** How many in-app .pax copies to keep. */
+    private static final int MAX_PAX_BACKUPS = 10;
+
+    /** Deletes the oldest .pax files beyond {@code keep}. Returns how many went. */
+    private int pruneBackups(File dir, int keep) {
+        int removed = 0;
+        try {
+            File[] files = dir.listFiles();
+            if (files == null) return 0;
+            java.util.List<File> pax = new java.util.ArrayList<File>();
+            for (File f : files) {
+                if (f != null && f.isFile() && f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".pax")) pax.add(f);
+            }
+            if (pax.size() <= keep) return 0;
+            java.util.Collections.sort(pax, new java.util.Comparator<File>() {
+                @Override public int compare(File a, File b) { return Long.compare(a.lastModified(), b.lastModified()); }
+            });
+            for (int i = 0; i < pax.size() - keep; i++) {
+                if (pax.get(i).delete()) removed++;
+            }
+        } catch (Exception ignored) { }
+        return removed;
     }
 
     @JavascriptInterface public String listBackups() {

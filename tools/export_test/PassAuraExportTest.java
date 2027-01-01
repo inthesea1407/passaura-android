@@ -33,6 +33,7 @@ public final class PassAuraExportTest {
         tamperedCiphertext();
         tamperedSalt();
         notAnExport();
+        wrongMagicWithTheRightShape();
         truncated();
         headerShape();
 
@@ -91,8 +92,25 @@ public final class PassAuraExportTest {
             byte[] padded = Arrays.copyOf(notAnExport, 64);
             PassAuraExport.decrypt(padded, new String(PASSWORD));
             fail("a file that is not an export must be refused");
-        } catch (Exception expected) {
-            pass("a file that is not an export is refused");
+        } catch (SecurityException expected) {
+            check("a file that is not an export is refused by its magic", String.valueOf(expected.getMessage()).contains("Not a PassAura export"));
+        } catch (Exception other) {
+            fail("a file that is not an export was refused, but not by the magic check: " + other.getMessage());
+        }
+    }
+
+    /** The magic is checked before the salt and IV are read: a renamed .pax from something else stops there. */
+    private static void wrongMagicWithTheRightShape() {
+        try {
+            byte[] blob = PassAuraExport.encrypt(VAULT, new String(PASSWORD));
+            byte[] magic = "PAURA-EXPORT-2".getBytes(StandardCharsets.US_ASCII);
+            System.arraycopy(magic, 0, blob, 0, magic.length);
+            PassAuraExport.decrypt(blob, new String(PASSWORD));
+            fail("a file with another format's magic must be refused");
+        } catch (SecurityException expected) {
+            check("another format's magic is refused before decryption", String.valueOf(expected.getMessage()).contains("Not a PassAura export"));
+        } catch (Exception other) {
+            fail("wrong magic refused, but not by the magic check: " + other.getMessage());
         }
     }
 

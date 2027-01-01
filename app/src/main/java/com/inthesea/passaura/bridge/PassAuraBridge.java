@@ -462,8 +462,11 @@ public final class PassAuraBridge {
         return storage.getCacheStatusJson();
     }
 
+    /** Called when the vault locks: drop the native vault cache and end the Autofill session, so the
+     *  next fill asks for authentication again instead of waiting out the three minutes. */
     @JavascriptInterface public void clearCache() {
         storage.clearCache();
+        try { com.inthesea.passaura.autofill.AutofillMirror.get(activity).endSession(); } catch (Throwable ignored) { }
     }
 
     @JavascriptInterface public boolean canUseDeviceUnlock() {

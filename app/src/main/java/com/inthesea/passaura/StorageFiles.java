@@ -28,6 +28,11 @@ public final class StorageFiles {
     public static final String VAULT_UNREADABLE = "passaura.vault.enc.unreadable";
     public static final String AUTOFILL_AUDIT = "passaura.autofill.audit.enc";
     public static final String AUTOFILL_AUDIT_TMP = "passaura.autofill.audit.enc.tmp";
+    public static final String AUTOFILL_MIRROR = "passaura.autofill.mirror.enc";
+    public static final String AUTOFILL_MIRROR_TMP = "passaura.autofill.mirror.enc.tmp";
+    public static final String AUTOFILL_MIRROR_BAK = "passaura.autofill.mirror.enc.bak";
+    public static final String AUTOFILL_PENDING = "passaura.autofill.pending.enc";
+    public static final String AUTOFILL_PENDING_TMP = "passaura.autofill.pending.enc.tmp";
     public static final String COOKIES = "passaura.cookies.enc";
     public static final String COOKIES_TMP = "passaura.cookies.enc.tmp";
     public static final String DECOY_SHADOW = "decoy.shadow";
@@ -37,6 +42,8 @@ public final class StorageFiles {
     public static final List<String> DATA_FILES = Collections.unmodifiableList(Arrays.asList(
             VAULT, VAULT_TMP, VAULT_BAK, VAULT_UNREADABLE,
             AUTOFILL_AUDIT, AUTOFILL_AUDIT_TMP,
+            AUTOFILL_MIRROR, AUTOFILL_MIRROR_TMP, AUTOFILL_MIRROR_BAK,
+            AUTOFILL_PENDING, AUTOFILL_PENDING_TMP,
             COOKIES, COOKIES_TMP,
             DECOY_SHADOW, DECOY_SHADOW_TMP));
 
@@ -124,6 +131,32 @@ public final class StorageFiles {
             }
         }
         return remaining(filesDir).isEmpty();
+    }
+
+    /**
+     * Deletes plaintext password files left by an interrupted transfer.
+     *
+     * transferSendPasswords() writes the export to pa_send_pw_*.tmp in the cache so TransferActivity can
+     * send it, and the normal paths delete it afterwards. If the app dies between the two - a crash, the
+     * user swiping it away - the file stayed behind until the next "delete all data". Called at startup
+     * for anything older than a minute (a live transfer's file is younger than that).
+     *
+     * @return how many files were removed
+     */
+    public static int sweepTransferTemp(File cacheDir, long olderThanMs) {
+        if (cacheDir == null || !cacheDir.isDirectory()) return 0;
+        File[] children = cacheDir.listFiles();
+        if (children == null) return 0;
+        long cutoff = System.currentTimeMillis() - Math.max(0L, olderThanMs);
+        int removed = 0;
+        for (File child : children) {
+            if (child == null || !child.isFile()) continue;
+            String name = child.getName();
+            if (!name.startsWith("pa_send_pw_") || !name.endsWith(".tmp")) continue;
+            if (child.lastModified() > cutoff) continue;
+            if (child.delete()) removed++;
+        }
+        return removed;
     }
 
     /** True when the cache folder still holds anything (a leftover transfer file, a cached page). */

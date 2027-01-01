@@ -21,6 +21,7 @@ public final class PassAuraExport {
     }
     public static String decrypt(byte[] all,String password)throws Exception{
         if(all.length<42)throw new SecurityException("Invalid export");
+        for(int i=0;i<MAGIC.length;i++)if(all[i]!=MAGIC[i])throw new SecurityException("Not a PassAura export file");
         byte[] salt=java.util.Arrays.copyOfRange(all,MAGIC.length,MAGIC.length+16);
         byte[] iv=java.util.Arrays.copyOfRange(all,MAGIC.length+16,MAGIC.length+28);
         byte[] ct=java.util.Arrays.copyOfRange(all,MAGIC.length+28,all.length);

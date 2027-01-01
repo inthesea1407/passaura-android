@@ -120,6 +120,16 @@ public final class PassAuraAutofillService extends AutofillService {
                 Toast.makeText(this, "PassAura: " + FieldOrigin.describe(originVerdict), Toast.LENGTH_LONG).show();
             }
 
+            // The app asking for the fill has to look like an app a user runs, and it has to be the
+            // same app that was filled into before (review item, 1 Jan 2027).
+            final String appVerdict = checkRequestingApp(packageName);
+            if (!RequestingApp.allowed(appVerdict)) {
+                repo.logAutofillAudit("BLOCKED", "BLOCK", webDomain, packageName, appVerdict);
+                Toast.makeText(this, "PassAura: " + RequestingApp.describe(appVerdict), Toast.LENGTH_LONG).show();
+                callback.onSuccess(null);
+                return;
+            }
+
             AppCatalogNative.get(this);   // load the app/site catalog once (used by LoginMatcher + TrustGuard)
 
             final AutofillMirrorStore mirror = AutofillMirror.get(this);
@@ -475,6 +485,67 @@ public final class PassAuraAutofillService extends AutofillService {
             repo.logAutofillAudit("FILLED", "AUTO", domain, pkg, AutofillPolicy.reason(AutofillPolicy.SESSION_WINDOW_MS));
             return true;
         } catch (Throwable t) { return false; }
+    }
+
+    /**
+     * Checks the app behind a fill request: debuggable, test-only, or signed by a certificate this
+     * device has not seen for that package before. Browsers skip the signer pin (they are a fixed
+     * allowlist and are often updated by the system, which is not a hijack signal).
+     *
+     * The signature is not checked against a published list - no such list exists for third-party
+     * apps - so this is trust on first use plus a refusal of the shapes a repackaged build takes.
+     */
+    private String checkRequestingApp(String packageName) {
+        if (packageName == null || packageName.isEmpty()) return RequestingApp.SIGNER_MISSING;
+        if (WebTrust.isBrowser(packageName)) return RequestingApp.OK;
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            android.content.pm.ApplicationInfo info = pm.getApplicationInfo(packageName, 0);
+            boolean debuggable = (info.flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+            boolean testOnly = (info.flags & android.content.pm.ApplicationInfo.FLAG_TEST_ONLY) != 0;
+            String signer = signerOf(pm, packageName);
+            android.content.SharedPreferences prefs = getSharedPreferences("pa_autofill", MODE_PRIVATE);
+            String seen = prefs.getString("signer:" + packageName, "");
+            String verdict = RequestingApp.decide(debuggable, testOnly, seen, signer);
+            if (RequestingApp.OK.equals(verdict) && seen.isEmpty() && !signer.isEmpty()) {
+                prefs.edit().putString("signer:" + packageName, signer).apply();
+            }
+            return verdict;
+        } catch (Exception e) {
+            return RequestingApp.SIGNER_MISSING;
+        }
+    }
+
+    /** SHA-256 of the package's signing certificate, lowercase hex, or "" when it cannot be read. */
+    private static String signerOf(android.content.pm.PackageManager pm, String packageName) {
+        try {
+            android.content.pm.PackageInfo info;
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                info = pm.getPackageInfo(packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+                if (info.signingInfo == null) return "";
+                android.content.pm.Signature[] signatures = info.signingInfo.hasMultipleSigners()
+                        ? info.signingInfo.getApkContentsSigners()
+                        : info.signingInfo.getSigningCertificateHistory();
+                if (signatures == null || signatures.length == 0) return "";
+                return sha256(signatures[0].toByteArray());
+            }
+            info = pm.getPackageInfo(packageName, android.content.pm.PackageManager.GET_SIGNATURES);
+            if (info.signatures == null || info.signatures.length == 0) return "";
+            return sha256(info.signatures[0].toByteArray());
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static String sha256(byte[] bytes) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+            StringBuilder out = new StringBuilder(digest.length * 2);
+            for (byte b : digest) out.append(String.format(java.util.Locale.ROOT, "%02x", b & 0xff));
+            return out.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private RemoteViews buildRow(String title, String sub, String pkg, String domain) { return buildRow(title, sub, pkg, domain, true); }

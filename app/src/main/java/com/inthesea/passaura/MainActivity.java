@@ -87,6 +87,8 @@ public class MainActivity extends Activity {
         com.inthesea.passaura.security.IntegrityGuard.warmUp(this);
         if (com.inthesea.passaura.security.SecurityPolicy.enforce(this)) { secBlocked = true; return; }
         try { com.inthesea.passaura.notify.NotifyJobService.schedule(this); } catch (Throwable ignored) { }
+        // Screen off ends the Autofill session immediately (review item, 1 Jan 2027).
+        try { registerReceiver(screenOff, new android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF)); } catch (Throwable ignored) { }
         try {
             if (android.os.Build.VERSION.SDK_INT < 33 || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 PassAuraQuickNotification.show(this);
@@ -643,9 +645,28 @@ public class MainActivity extends Activity {
         } });
     }
 
+    /**
+     * Leaving the app ends the Autofill session and drops the native vault cache.
+     *
+     * Review item (1 Jan 2027): the Autofill session was only bounded by its three-minute timer, so a
+     * phone put down with PassAura in the background kept it alive. Nothing here touches the web
+     * session, so the UI is unaffected - the next Autofill fill simply asks for authentication again.
+     * onPause is the right hook rather than onStop: it also fires when the app is covered.
+     */
     @Override protected void onPause() {
         super.onPause();
+        try { com.inthesea.passaura.autofill.AutofillMirror.get(this).endSession(); } catch (Throwable ignored) { }
+        try { com.inthesea.passaura.PassAuraStorage.get(this).clearCache(); } catch (Throwable ignored) { }
     }
+
+    /** The screen going off ends the Autofill session too, without waiting for the activity to pause. */
+    private final android.content.BroadcastReceiver screenOff = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, android.content.Intent intent) {
+            if (intent == null || !android.content.Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) return;
+            try { com.inthesea.passaura.autofill.AutofillMirror.get(context).endSession(); } catch (Throwable ignored) { }
+            try { com.inthesea.passaura.PassAuraStorage.get(context).clearCache(); } catch (Throwable ignored) { }
+        }
+    };
 
     @Override protected void onResume() {
         super.onResume();
@@ -749,6 +770,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        try { unregisterReceiver(screenOff); } catch (Throwable ignored) { }
         pendingSaveContent = null;
         if (webView != null) {
             webView.removeJavascriptInterface("PassAuraAndroid");

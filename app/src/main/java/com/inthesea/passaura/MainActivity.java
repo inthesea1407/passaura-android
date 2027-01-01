@@ -309,7 +309,9 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.addJavascriptInterface(new PassAuraBridge(this), "PassAuraAndroid");
+        PassAuraBridge bridge = new PassAuraBridge(this);
+        bridge.attachWebView(webView);   // the bridge refuses sensitive calls from a foreign page
+        webView.addJavascriptInterface(bridge, "PassAuraAndroid");
         android.util.Log.i("PassAuraStartup", "Opening local encrypted UI pack");
         webView.loadUrl("https://appassets.androidplatform.net/assets/web/index.html");
     }

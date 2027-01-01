@@ -31,6 +31,31 @@ import org.json.JSONObject;
  * Restricted JS bridge. Only the bundled local WebView receives this object.
  */
 public final class PassAuraBridge {
+
+    /** The WebView that hosts the UI; attached by MainActivity right after it is created. */
+    private android.webkit.WebView webView;
+
+    public void attachWebView(android.webkit.WebView view) {
+        webView = view;
+    }
+
+    /**
+     * Third line of defence for the bridge (P1, 1 Jan 2027).
+     *
+     * The first two lines are the WebView's own: it only ever loads the packed UI from one fixed local
+     * origin, and it serves no remote document. This one asks the same question from inside, so a page
+     * that somehow ended up in the WebView cannot use the sensitive methods just because it is there.
+     * A null URL means the WebView has not committed its first page yet (the bridge is attached before
+     * loadUrl), which is the app itself.
+     */
+    private boolean callerAllowed() {
+        try {
+            if (webView == null) return true;
+            return com.inthesea.passaura.security.BridgeOrigin.isAppOrigin(webView.getUrl());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
     private final PassAuraStorage storage;
     private final Activity activity;
 
@@ -254,6 +279,7 @@ public final class PassAuraBridge {
      * The payload is written to the app's private cache and deleted after sending.
      */
     @JavascriptInterface public boolean transferSendPasswords(String filename, String payload, boolean encrypted) {
+        if (!callerAllowed()) return false;
         try {
             if (filename == null || payload == null || payload.length() == 0 || payload.length() > 20 * 1024 * 1024) return false;
             String lower = filename.toLowerCase(java.util.Locale.ROOT);
@@ -285,8 +311,7 @@ public final class PassAuraBridge {
             if (!"https".equalsIgnoreCase(uri.getScheme())) return false;
             String host = uri.getHost();
             if (host == null || uri.getUserInfo() != null || uri.getPort() != -1) return false;
-            host = host.toLowerCase(java.util.Locale.ROOT);
-            if (!host.contains(".") || host.equals("localhost") || host.endsWith(".local") || host.matches("[0-9.]+") || host.contains(":")) return false;
+            if (!com.inthesea.passaura.security.BridgeOrigin.isAllowedUpdateUrl(rawUrl)) return false;
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             activity.startActivity(intent);
             return true;
@@ -378,6 +403,7 @@ public final class PassAuraBridge {
 
     /** The web layer only ever receives its own (master-key encrypted) vault, never the autofill mirror. */
     @JavascriptInterface public String getVault() {
+        if (!callerAllowed()) return "";
         return storage.readVaultForWebStrict();
     }
 
@@ -387,16 +413,19 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public boolean saveVault(String payload) {
+        if (!callerAllowed()) return false;
         return storage.writeVault(payload);
     }
 
     /** Only for writes that may legitimately leave the vault empty: erase-all and deleting the last
      *  account. Everything else goes through saveVault(), which refuses to empty a non-empty vault. */
     @JavascriptInterface public boolean saveVaultAllowEmpty(String payload) {
+        if (!callerAllowed()) return false;
         return storage.writeVault(payload, true);
     }
 
     @JavascriptInterface public boolean deleteVault() {
+        if (!callerAllowed()) return false;
         return storage.deleteVault();
     }
 
@@ -550,6 +579,7 @@ public final class PassAuraBridge {
 
     /** Mirror of the unlocked web vault for the Autofill service: [{id,name,username,password,url,domain,packageName}] */
     @JavascriptInterface public int setAutofillCredentials(String json) {
+        if (!callerAllowed()) return -1;
         try {
             AutofillMigration.migrate(activity);
             JSONArray array = new JSONArray(json);
@@ -581,6 +611,10 @@ public final class PassAuraBridge {
      */
     @JavascriptInterface public boolean setAutofillMirrorKey(String base64Key) {
         try {
+            if (!callerAllowed()) return false;
+            // Only while the user has an open Autofill session, so a stray script cannot attach a wrap
+            // it knows to a mirror it cannot otherwise open.
+            if (!com.inthesea.passaura.autofill.AutofillMirror.get(activity).sessionOpen()) return false;
             if (base64Key == null) return false;
             byte[] key = android.util.Base64.decode(base64Key, android.util.Base64.NO_WRAP);
             if (key.length != com.inthesea.passaura.autofill.AutofillSeal.KEY_BYTES) return false;
@@ -625,6 +659,7 @@ public final class PassAuraBridge {
 
     /** Opens the system "save as" picker and writes the text there (CSV / backups). */
     @JavascriptInterface public void saveFile(final String fileName, final String mime, final String content) {
+        if (!callerAllowed()) return;
         activity.runOnUiThread(new Runnable() { @Override public void run() { ((MainActivity) activity).startSave(fileName, mime, content); } });
     }
 
@@ -770,6 +805,7 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public String exportPax(String password) {
+        if (!callerAllowed()) return "";
         try {
             File dir = backupDir();
 

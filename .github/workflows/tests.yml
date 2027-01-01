@@ -112,8 +112,22 @@ jobs:
           npm install --no-save --silent esbuild@^0.23.0
 
       # لازم ينجح قبل أى APK — الـAPK بياخد pa.dat اللي بيتولد هنا.
+      # البناء لازم يبقى مربوط بنفس شهادة التوقيع (ExpectedSignature) وإلا الـAPK الموقّع
+      # مش هيقدر يفتح الواجهة بتاعته، أو (أسوأ) نسخة معاد توقيعها هتفتح.
       - name: Build web assets
-        run: python3 tools/build_web.py
+        shell: bash
+        run: |
+          set -eu
+          SHA=$(grep -oE 'SHA256 = "[0-9a-f]{64}"' app/src/main/java/com/inthesea/passaura/security/ExpectedSignature.java | grep -oE '[0-9a-f]{64}' || true)
+          if [ -n "$SHA" ]; then
+            echo "pinned certificate: $SHA"
+            python3 tools/build_web.py --bind-cert "$SHA" > /tmp/build_web.log 2>&1 || { cat /tmp/build_web.log; exit 1; }
+            grep -q "bound_to_signature=True" /tmp/build_web.log || { echo "::error::pa.dat is not bound to the pinned certificate"; cat /tmp/build_web.log; exit 1; }
+          else
+            echo "no pinned certificate in ExpectedSignature; building unbound"
+            python3 tools/build_web.py > /tmp/build_web.log 2>&1 || { cat /tmp/build_web.log; exit 1; }
+          fi
+          tail -n 3 /tmp/build_web.log
 
       # اختبارات الـJS على node (مفيش WebView ولا جهاز): سلّم معاملات Argon2 للخزنة القديمة،
       # حدود معاملات الاستيراد، وتحييد معادلات CSV. كل واحد بيطبع عدّاد وبيخرج غير صفري لو فشل.

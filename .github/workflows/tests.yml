@@ -57,16 +57,23 @@ jobs:
           do
             name=$(basename "$t" .sh)
             log="/tmp/${name}.log"
+            # grep بيرجع 1 لو ملقاش سطر العدّاد — لازم || true وإلا -e بيقتل السكربت بصمت.
             if sh "$t" > "$log" 2>&1; then
-              sum=$(grep -E "passed [0-9]+  failed [0-9]+|checks, [0-9]+ failure" "$log" | tail -1)
+              rc=0
+            else
+              rc=1
+            fi
+            sum=$(grep -E "passed [0-9]+  failed [0-9]+|checks, [0-9]+ passed, [0-9]+ failed|checks, [0-9]+ failure" "$log" | tail -1 || true)
+            echo "----- ${name} (rc=${rc}) ${sum:-no summary} -----"
+            tail -n 5 "$log" || true
+            if [ "$rc" -eq 0 ]; then
               echo "PASS  ${name}  ${sum:-no summary}"
               echo "::notice title=PASS ${name}::${sum:-no summary}"
             else
-              sum=$(grep -E "passed [0-9]+  failed [0-9]+|checks, [0-9]+ failure" "$log" | tail -1)
               echo "FAIL  ${name}  ${sum:-no summary}"
               echo "::error title=FAIL ${name}::${sum:-no summary}"
-              echo "----- ${name} output -----"
-              cat "$log"
+              echo "----- ${name} full output -----"
+              cat "$log" || true
               fail=1
             fi
           done

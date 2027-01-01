@@ -37,8 +37,28 @@ public final class PassAuraBridge {
     /** The WebView that hosts the UI; attached by MainActivity right after it is created. */
     private android.webkit.WebView webView;
 
+    /**
+     * آخر عنوان اتفتح فى الويب — بيكتبه الـUI thread من onPageStarted/onPageFinished.
+     *
+     * ليه: دوال @JavascriptInterface بتشتغل على ثريد JavaBridge، وwebView.getUrl() من الثريد ده
+     * بترمى Throwable. الـcatch كان بيرجّع false، فـsaveVault كان بيرفض **بصمت** والويب يقول
+     * storage-write-failed. (١ يناير — الفحص السحابى لـ3.12.14.)
+     */
+    private volatile String pageUrl;
+
     public void attachWebView(android.webkit.WebView view) {
         webView = view;
+    }
+
+    /** لازم تتنادى من الـUI thread بس. */
+    public void setPageUrl(String url) {
+        pageUrl = url;
+    }
+
+    private void auditStorageBlock(String reason) {
+        try {
+            storage.appendAutofillAudit("STORAGE", "BLOCK", "", "", reason);
+        } catch (Throwable ignored) { }
     }
 
     /**
@@ -53,7 +73,9 @@ public final class PassAuraBridge {
     private boolean callerAllowed() {
         try {
             if (webView == null) return true;
-            return com.inthesea.passaura.security.BridgeOrigin.isAppOrigin(webView.getUrl());
+            String url = pageUrl;                 // ممنوع webView.getUrl() على ثريد الجسر
+            if (url == null) return true;         // لسه مافيش صفحة = التطبيق نفسه
+            return com.inthesea.passaura.security.BridgeOrigin.isAppOrigin(url);
         } catch (Throwable t) {
             return false;
         }
@@ -418,7 +440,9 @@ public final class PassAuraBridge {
 
     /** The web layer only ever receives its own (master-key encrypted) vault, never the autofill mirror. */
     @JavascriptInterface public String getVault() {
-        if (!callerAllowed()) return "";
+        // "" معناها «مفيش خزنة» وبتودّى المستخدم لشاشة إنشاء خزنة جديدة. الرفض لازم يبان
+        // كخطأ قراءة، مش كخزنة فاضية.
+        if (!callerAllowed()) return PassAuraStorage.READ_ERROR_MARKER;
         return storage.readVaultForWebStrict();
     }
 
@@ -428,15 +452,33 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public boolean saveVault(String payload) {
-        if (!callerAllowed()) return false;
-        return storage.writeVault(payload);
+        if (!callerAllowed()) {
+            auditStorageBlock("saveVault:callerBlocked");
+            return false;
+        }
+        try {
+            return storage.writeVault(payload);
+        } catch (Throwable t) {
+            storage.setLastError("saveVault:" + t.getClass().getSimpleName());
+            auditStorageBlock("saveVault:" + t.getClass().getSimpleName());
+            return false;
+        }
     }
 
     /** Only for writes that may legitimately leave the vault empty: erase-all and deleting the last
      *  account. Everything else goes through saveVault(), which refuses to empty a non-empty vault. */
     @JavascriptInterface public boolean saveVaultAllowEmpty(String payload) {
-        if (!callerAllowed()) return false;
-        return storage.writeVault(payload, true);
+        if (!callerAllowed()) {
+            auditStorageBlock("saveVaultAllowEmpty:callerBlocked");
+            return false;
+        }
+        try {
+            return storage.writeVault(payload, true);
+        } catch (Throwable t) {
+            storage.setLastError("saveVault:" + t.getClass().getSimpleName());
+            auditStorageBlock("saveVault:" + t.getClass().getSimpleName());
+            return false;
+        }
     }
 
     @JavascriptInterface public boolean deleteVault() {

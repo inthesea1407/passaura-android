@@ -157,12 +157,15 @@ public final class PassAuraStorage {
         }
     }
 
-    private static String describe(Exception e) {
+    private static String describe(Throwable e) {
         String m = e.getMessage();
         return e.getClass().getSimpleName() + (m == null ? "" : ": " + m);
     }
 
     public String lastError() { return lastError; }
+
+    /** يستخدمه الجسر لما يمسك Throwable بره writeVault. */
+    public void setLastError(String message) { lastError = message == null ? "" : message; }
 
     /** Raw commit used by the native repository (keeps the autofill list intact). */
     public synchronized void commit(String json) throws Exception {
@@ -353,7 +356,9 @@ public final class PassAuraStorage {
             save(json);
             lastError = "";
             return true;
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            // Throwable مش Exception: أى Error (OOM، StackOverflow، AssertionError) لازم يتكتب
+            // فى lastError بدل ما يتحول لرفض صامت. (١ يناير — الفحص السحابى.)
             lastError = describe(e);
             return false;
         }

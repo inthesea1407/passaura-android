@@ -69,6 +69,9 @@ public class MainActivity extends Activity {
     /** ١ يناير (#3.12.12): لينك الدعوة اللى فتح التطبيق (App Links). بيقراه الجسر من الـJS. */
     private String launchUrl = null;
 
+    /** ١ يناير: الجسر بيسأل عن العنوان من غير ما ينادى webView.getUrl() على ثريد الـJavaBridge. */
+    private PassAuraBridge bridge;
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         handleLink(getIntent());
@@ -145,8 +148,14 @@ public class MainActivity extends Activity {
                 return true;
             }
 
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                if (bridge != null) bridge.setPageUrl(url);
+            }
+
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (bridge != null) bridge.setPageUrl(url);
                 startupErrorShown = false;
                 android.util.Log.i("PassAuraStartup", "Web UI loaded: " + url);
                 if ("com.inthesea.passaura.ACTION_SAVE_PASSWORD".equals(getIntent().getAction())) {
@@ -318,8 +327,9 @@ public class MainActivity extends Activity {
             }
         });
 
-        PassAuraBridge bridge = new PassAuraBridge(this);
+        bridge = new PassAuraBridge(this);
         bridge.attachWebView(webView);   // the bridge refuses sensitive calls from a foreign page
+        bridge.setPageUrl(webView.getUrl());
         webView.addJavascriptInterface(bridge, "PassAuraAndroid");
         android.util.Log.i("PassAuraStartup", "Opening local encrypted UI pack");
         webView.loadUrl("https://appassets.androidplatform.net/assets/web/index.html");

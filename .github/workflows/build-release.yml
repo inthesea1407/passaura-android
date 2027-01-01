@@ -1,0 +1,62 @@
+name: build-release
+
+# ١ يناير: بناء APK موقّع على رَنَّر GitHub (JDK 17 + Android SDK جاهزين على ubuntu-latest).
+# التريجر push على ci/build-trigger.txt — لأن workflow_dispatch مش بيشتغل غير لو الملف
+# موجود على الفرع الافتراضى (main) وإحنا بنبنى من فرع تانى.
+#
+# الأسرار المطلوبة (Settings → Secrets and variables → Actions):
+#   KEYSTORE_B64    الـkeystore (inthesea-release.jks) بصيغة base64
+#   KEYSTORE_PASS   باسورد الـkeystore
+#   KEYALIAS        اسم الـalias (inthesea)
+#   KEYALIAS_PASS   باسورد الـalias
+on:
+  push:
+    paths:
+      - 'ci/build-trigger.txt'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Autofill web-trust tests (34 checks)
+        run: sh tools/test_autofill_web_trust.sh
+
+      - name: Write keystore.properties
+        run: |
+          printf '%s' "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          ls -l "$RUNNER_TEMP/release.jks"
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/release.jks
+          storePassword=${{ secrets.KEYSTORE_PASS }}
+          keyAlias=${{ secrets.KEYALIAS }}
+          keyPassword=${{ secrets.KEYALIAS_PASS }}
+          EOF
+          sed -i 's/^ *//' keystore.properties
+          grep -c . keystore.properties
+
+      - name: assembleRelease
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Verify the APK is signed with the release key
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          echo "APK=$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK"
+          "$BT/aapt2" dump badging "$APK" | head -3
+          sha256sum "$APK" | tee SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passaura-apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            SHA256SUMS.txt

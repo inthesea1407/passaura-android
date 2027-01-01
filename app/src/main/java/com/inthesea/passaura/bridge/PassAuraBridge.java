@@ -203,6 +203,11 @@ public final class PassAuraBridge {
     @JavascriptInterface public String licenseDeviceId() {
         try { return com.inthesea.passaura.security.LicenseStore.get(activity).deviceId(); } catch (Throwable t) { return ""; }
     }
+    /** 3.12.12: لينك الدعوة اللى فتح التطبيق (App Links)، فاضى لو التطبيق اتفتح عادى. */
+    @JavascriptInterface public String getLaunchUrl() {
+        try { return activity instanceof MainActivity ? ((MainActivity) activity).getLaunchUrl() : ""; }
+        catch (Throwable t) { return ""; }
+    }
     @JavascriptInterface public String licenseDeviceName() {
         try { return (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim(); } catch (Throwable t) { return "Android"; }
     }

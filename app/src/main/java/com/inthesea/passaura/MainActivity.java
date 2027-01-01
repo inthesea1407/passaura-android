@@ -66,8 +66,12 @@ public class MainActivity extends Activity {
     private boolean debugLogs;
     private boolean startupErrorShown;
 
+    /** ١ يناير (#3.12.12): لينك الدعوة اللى فتح التطبيق (App Links). بيقراه الجسر من الـJS. */
+    private String launchUrl = null;
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        handleLink(getIntent());
         debugLogs = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         // Icon switching was removed; re-enable the one remaining launcher entry for installs
         // that had a different icon selected (otherwise the app can vanish from the launcher).
@@ -337,9 +341,18 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** يخزّن لينك الـVIEW اللى فتح التطبيق — https://passaura.vercel.app/r/CODE. */
+    private void handleLink(Intent i) {
+        if (i != null && i.getData() != null) launchUrl = i.getData().toString();
+    }
+
+    /** مقروء من PassAuraBridge.getLaunchUrl (referral.js بيسأل عليه قبل location.href). */
+    public String getLaunchUrl() { return launchUrl; }
+
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        handleLink(intent);
         if (webView != null && "com.inthesea.passaura.ACTION_SAVE_PASSWORD".equals(intent.getAction())) {
             webView.postDelayed(new Runnable() {
                 @Override public void run() {

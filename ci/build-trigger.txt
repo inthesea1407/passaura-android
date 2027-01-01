@@ -1,1 +1,1 @@
-build 5 — 3.12.11 referral — 2027-01-01 15:17 EET
+build 6 — 3.12.12 app links — 2027-01-01 15:23 EET

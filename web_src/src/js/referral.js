@@ -46,7 +46,15 @@
   // ---------------------------------------------------------------- capture
   function captureFromUrl() {
     try {
-      const u = new URL(location.href);
+      let href = location.href;
+      try {
+        const b = bridge();
+        if (b && typeof b.getLaunchUrl === 'function') {
+          const launch = b.getLaunchUrl();
+          if (launch) href = launch;
+        }
+      } catch (_) { }
+      const u = new URL(href);
       const q = clean(u.searchParams.get('ref'));
       const h = clean((u.hash.match(/ref[=\/:]([A-Za-z0-9]{4,12})/) || [])[1]);
       const hit = q || h;
@@ -168,8 +176,7 @@
       const v = clean(card.querySelector('[data-pa-ref-in]').value);
       if (!v) { notify('الكود مش صحيح'); return; }
       set(K.ref, v); set(K.done, '');
-      notify('✅ اتسجل كود الدعوة — هيتحسب مع أول استخدام');
-      register();
+      notify('✅ اتسجل كود الدعوة — هيتحسب مع أول حساب تحفظه');
     });
     refreshCard(card);
   }

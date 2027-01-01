@@ -61,6 +61,13 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|locale|layoutDirection">
+            <!-- 3.12.12: App Link لدعوة الأصحاب — https://passaura.vercel.app/r/CODE يفتح التطبيق بالكود. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="passaura.vercel.app" android:pathPrefix="/r/" />
+            </intent-filter>
         </activity>
 
         <service

@@ -59,3 +59,16 @@ code with file and line; nothing here is a design intention.
    header, wrong password) - the export code is pure Java and testable without a device.
 
 Nothing in this document has been changed yet; items 1-5 are the P2 batch.
+
+## The pre-restore safety copy (3.13)
+
+`writeSafetyCopy` used to write the vault JSON as plain text to `backups/pre-restore-<ts>.json` - records
+plus the auth record with its salts, outside the Keystore envelope. Review finding **M4**: that file is
+a ready target for an offline dictionary attack on the master password, and it was never pruned.
+
+Now: sealed with `security.SafetyCopy` (dedicated Keystore key, AES-256-GCM, `PASAFE1` header), kept to
+the newest two, and the copy that was restored is deleted once the restore verified. 3.12's plaintext
+copies are still listed and restorable, so an upgrade loses nothing.
+
+Tests: `python3 tools/test_cookie_seal_audit.py` (checks the sealing, the cap and the delete-after-restore
+rule). The Keystore round-trip itself needs a device.

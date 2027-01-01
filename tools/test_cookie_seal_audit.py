@@ -107,6 +107,19 @@ def main():
           main_js.find("const apply=confirm(") > 0
           and main_js.find("const apply=confirm(") < main_js.find("AUTOFILL_UPDATE_APPLIED"))
 
+    # --- the pre-restore safety copy (M4) --------------------------------------------------
+    safety = read(os.path.join(JAVA, "security", "SafetyCopy.java"))
+    check("safety copy has its own Keystore key", "PassAuraSafetyCopy.v1" in safety)
+    check("safety copy is AES-GCM with a magic header", "PASAFE1" in safety and "AES/GCM/NoPadding" in safety)
+    check("safety copy is written sealed", "SafetyCopy.seal(" in bridge)
+    check("safety copy is stored as .json.enc", '".json.enc"' in bridge)
+    check("safety copy keeps only two", "MAX_SAFETY_COPIES = 2" in bridge)
+    check("pruning runs on every write", bridge.find("pruneSafetyCopies(dir);") < bridge.find("private static boolean isSafetyCopyName"))
+    check("a restored copy is deleted after success", "The copy it just restored is spent" in bridge)
+    check("3.12 plaintext copies are still restorable", "SafetyCopy.open(raw)" in bridge)
+    # Negative control: the old plaintext write of the vault JSON must be gone.
+    check("no plaintext vault JSON written", "out.write(vaultJson.getBytes(" not in bridge)
+
     # --- settings list handles the lock ----------------------------------------------------
     check("settings list asks for identity when locked", "raw==='LOCKED'" in cookie_js)
 

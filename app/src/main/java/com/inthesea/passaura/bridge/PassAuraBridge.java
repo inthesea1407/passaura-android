@@ -1040,13 +1040,13 @@ public final class PassAuraBridge {
         }
     }
 
-    /** Names of the pre-restore safety copies, newest first. */
+    /** Names of the pre-restore safety copies (sealed and 3.12 plaintext), newest first. */
     @JavascriptInterface public String listSafetyCopies() {
         JSONArray out = new JSONArray();
         try {
             File[] files = backupDir().listFiles(new java.io.FilenameFilter() {
                 @Override public boolean accept(File d, String name) {
-                    return name != null && name.startsWith("pre-restore-") && name.endsWith(".json");
+                    return isSafetyCopyName(name);
                 }
             });
             if (files == null) return out.toString();
@@ -1062,11 +1062,14 @@ public final class PassAuraBridge {
     /** Puts one of the safety copies back - a full replace, verified and rolled back on a mismatch. */
     @JavascriptInterface public String restoreSafetyCopy(String fileName) {
         try {
-            if (fileName == null || !fileName.startsWith("pre-restore-") || !fileName.endsWith(".json")) return "bad-file";
+            if (fileName == null || !isSafetyCopyName(fileName)) return "bad-file";
             File dir = backupDir();
             File file = new File(dir, fileName);
             if (!file.getCanonicalFile().getParentFile().equals(dir.getCanonicalFile()) || !file.exists()) return "bad-file";
-            String json = new String(readAll(file), java.nio.charset.StandardCharsets.UTF_8);
+            byte[] raw = readAll(file);
+            String json = fileName.endsWith(".json.enc")
+                    ? new String(com.inthesea.passaura.security.SafetyCopy.open(raw), java.nio.charset.StandardCharsets.UTF_8)
+                    : new String(raw, java.nio.charset.StandardCharsets.UTF_8);
             if (!isVaultJson(json)) return "not-a-vault";
             String current = storage.readVault();
             boolean hadCurrent = current != null && current.trim().length() > 2;
@@ -1079,6 +1082,8 @@ public final class PassAuraBridge {
                 storage.clearCache();
                 return "verify-failed";
             }
+            // The copy it just restored is spent: keeping it would leave a second full vault behind.
+            try { file.delete(); } catch (Exception ignored) { }
             return "ok:" + actual;
         } catch (Exception e) {
             return "write-failed";
@@ -1132,18 +1137,47 @@ public final class PassAuraBridge {
         }
     }
 
+    private static final int MAX_SAFETY_COPIES = 2;
+
+    /** Sealed with a Keystore key: a plaintext copy of the vault outside the vault envelope is an
+     *  offline dictionary target for the master password (review M4). */
     private boolean writeSafetyCopy(String vaultJson) {
         try {
             File dir = backupDir();
-            File target = new File(dir, "pre-restore-" + System.currentTimeMillis() + ".json");
+            File target = new File(dir, "pre-restore-" + System.currentTimeMillis() + ".json.enc");
+            byte[] sealed = com.inthesea.passaura.security.SafetyCopy.seal(
+                    vaultJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
-                out.write(vaultJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                out.write(sealed);
                 out.getFD().sync();
             }
+            pruneSafetyCopies(dir);
             return true;
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private static boolean isSafetyCopyName(String name) {
+        return name != null && name.startsWith("pre-restore-")
+                && (name.endsWith(".json.enc") || name.endsWith(".json"));
+    }
+
+    /** Keeps the newest MAX_SAFETY_COPIES (sealed and 3.12 plaintext together), deletes the rest. */
+    private static void pruneSafetyCopies(File dir) {
+        try {
+            File[] files = dir.listFiles(new java.io.FilenameFilter() {
+                @Override public boolean accept(File d, String name) { return isSafetyCopyName(name); }
+            });
+            if (files == null) return;
+            java.util.List<File> sorted = new java.util.ArrayList<File>(java.util.Arrays.asList(files));
+            java.util.Collections.sort(sorted, new java.util.Comparator<File>() {
+                @Override public int compare(File a, File b) { return b.getName().compareTo(a.getName()); }
+            });
+            for (int i = MAX_SAFETY_COPIES; i < sorted.size(); i++) {
+                try { sorted.get(i).delete(); } catch (Exception ignored) { }
+            }
+        } catch (Exception ignored) { }
     }
 
     @JavascriptInterface public String importPaxPreview(

@@ -1,1 +1,1 @@
-2027-01-02T11:14:43Z first-paint fix (a614aab) -> 3.12.15
+2027-01-02T11:19:20Z build 3.12.16 (versionCode 342): UI fixes batch

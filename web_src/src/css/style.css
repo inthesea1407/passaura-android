@@ -23,3 +23,14 @@
 .buy-code { display: inline-block; }
 .buy-code-line code { font: inherit; font-size: 13px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
   border-radius: 8px; padding: 2px 8px; unicode-bidi: isolate; letter-spacing: 0; }
+
+/* ---- 3.12.16: the account sheet's footer shared the bottom navigation's strip -------------------
+   The sheet is full-screen and its footer sat at the very bottom, so a tap where the settings tab is
+   (x≈60, y≈974 on a 1080x2400 phone) landed on "delete". The buttons now sit above the navigation, and
+   delete is compact so the corner is empty even if the navigation is hidden. */
+#accountPage .ap-foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#accountPage #apDelete{flex:0 0 auto;min-width:104px}
+
+/* The strength bar could read as empty on WebViews where the theme variables do not resolve, while the
+   label next to it already said "strong": the fill colour came only from var(--success). */
+.strength-bar{background:var(--success,#059669)}

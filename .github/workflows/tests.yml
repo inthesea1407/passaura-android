@@ -7,9 +7,9 @@ name: tests
 #
 # job تانى بيشغّل tools/build_web.py (لازم ينجح قبل أى APK: web_src بتتغيّر والـpa.dat لازم يتعاد بناؤه).
 on:
+  # Branch pushes must run the suite too: requiring a v* tag here meant every branch push (including the
+  # 3.13/3.12.15/3.12.16 work) skipped the JVM harnesses, the node tests and the source audits entirely.
   push:
-    tags:
-      - 'v*'
     paths:
       - '.github/workflows/tests.yml'
       - 'tools/**'

@@ -20,8 +20,8 @@ android {
         minSdkVersion 26
         targetSdkVersion 34
         // Override from the command line: -PverCode=234 -PverName=3.12 (defaults below)
-        versionCode 342
-        versionName '3.12.16'
+        versionCode 343
+        versionName '3.12.17'
     }
 
     // ONE fixed signing key for every build (debug + release). Credentials live in ../keystore.properties.

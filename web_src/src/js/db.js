@@ -356,6 +356,15 @@ const DBManager = {
         return result;
     },
     saveRecord(storeName, data) { return this.backend.saveRecord(storeName, data); },
+    /** True when the vault holds at least one account. The first-screen rule needs this apart from
+     *  "a vault file exists": the app writes its own bootstrap settings into that file on the very
+     *  first launch, so a brand-new install already has a file and still has no vault. */
+    hasAccounts() {
+        try {
+            const st = this.backend && this.backend.state;
+            return !!(st && Array.isArray(st.vault) && st.vault.length > 0);
+        } catch (_) { return false; }
+    },
     getRecord(storeName, key) { return this.backend.getRecord(storeName, key); },
     getAllRecords(storeName) { return this.backend.getAllRecords(storeName); },
     deleteRecord(storeName, key) { return this.backend.deleteRecord(storeName, key); },

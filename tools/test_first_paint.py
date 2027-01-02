@@ -79,21 +79,30 @@ def main():
     check("db.js still returns READ_ERROR when the bridge throws",
           "catch (_) { return this.READ_ERROR; }" in db)
 
-    # --- 3. setup only when there is no vault file ----------------------------------------
+    # --- 3. the first screen follows the rule in fresh-install.js -------------------------
     check("main.js has a native vault-file check", "nativeVaultExists(){" in main_js)
-    check("setup needs both no auth record and no vault file",
-          "this.isFirstTimeSetup=!a&&!vaultOnDisk" in main_js)
-    check("the confirm field is hidden when a vault exists",
-          "a||vaultOnDisk?this.confirmGroup.style.display=\"none\"" in main_js)
+    check("the first screen is decided by the fresh-install rule",
+          "firstScreen=window.PassAuraFreshInstall.decide({" in main_js)
+    check("the rule is given the auth record, the file and the accounts",
+          "hasAuthRecord:!!a,vaultFileExists:vaultOnDisk,accountsOnDisk:DBManager.hasAccounts()" in main_js)
+    check("setup mode comes from the rule", 'this.isFirstTimeSetup=firstScreen.mode==="create"' in main_js)
+    check("the confirm field follows the rule",
+          'this.confirmGroup.style.display=firstScreen.showConfirm?"block":"none"' in main_js)
     check("an unreadable vault gets its own title", "vaultUnreadable" in main_js)
-    check("creating a vault is refused while a vault file exists",
-          "else{if(this.nativeVaultExists()){this.showToast(\"⛔\"" in main_js)
+    check("creating a vault is refused when the vault holds accounts",
+          'else{if(this.vaultUnreadable||DBManager.hasAccounts()){this.showToast(\"\u26d4\"' in main_js)
     check("the refusal comes before setupVault()",
-          0 < main_js.find("else{if(this.nativeVaultExists())")
+          0 < main_js.find("else{if(this.vaultUnreadable||DBManager.hasAccounts())")
           < main_js.find("CryptoManager.setupVault("))
-    # Negative control: the old decision, which is what showed the setup screen.
-    check("the old 'no auth record means first time' is gone", "this.isFirstTimeSetup=!a,this.updateAuthScreenTexts()" not in main_js)
-
+    check("db.js exposes hasAccounts()", "hasAccounts() {" in db)
+    # Negative controls: the two decisions that each broke a launch. The first showed the setup
+    # screen over a real vault; the second locked a brand-new install out, because the bootstrap
+    # settings the app writes on its very first launch made the vault file exist.
+    check("the old 'no auth record means first time' is gone",
+          "this.isFirstTimeSetup=!a,this.updateAuthScreenTexts()" not in main_js)
+    check("'the vault file exists' no longer means 'a vault is here'",
+          "this.vaultUnreadable=!a&&vaultOnDisk" not in main_js
+          and 'else{if(this.nativeVaultExists()){this.showToast(\"\u26d4\"' not in main_js)
     print()
     print("%d checks, %d failure(s)" % (checks, failures))
     return 1 if failures else 0

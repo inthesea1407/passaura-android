@@ -138,6 +138,8 @@ jobs:
       - name: node tests (web_src/test)
         run: |
           set -eu
+          node web_src/test/fresh-install.mjs
+          node web_src/test/fresh-install-boot.mjs
           node web_src/test/kdf-ladder.mjs
           node web_src/test/kdf-bounds.mjs
           node web_src/test/csv-safe.mjs

@@ -87,6 +87,7 @@ jobs:
         run: |
           set -eu
           python3 tools/test_cookie_seal_audit.py
+          python3 tools/test_first_paint.py
           python3 tools/test_kdf_audit.py
 
   web-build:

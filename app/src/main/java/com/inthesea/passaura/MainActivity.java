@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
     private static final int REQ_TOTP_QR = 4410;
 
     private WebView webView;
+    /** The bridge, kept so the WebView's committed URL can be recorded for its caller rule. */
+    private PassAuraBridge bridge;
     private ValueCallback<Uri[]> fileCallback;
     /** Export payload kept only in memory until the user picks a destination. */
     private String pendingSaveContent;
@@ -145,8 +147,15 @@ public class MainActivity extends Activity {
                 return true;
             }
 
+            /** The committed page decides whether the bridge answers; recorded here, on the UI thread. */
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                if (bridge != null) bridge.setPageUrl(url);
+            }
+
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (bridge != null) bridge.setPageUrl(url);
                 startupErrorShown = false;
                 android.util.Log.i("PassAuraStartup", "Web UI loaded: " + url);
                 if ("com.inthesea.passaura.ACTION_SAVE_PASSWORD".equals(getIntent().getAction())) {
@@ -318,7 +327,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        PassAuraBridge bridge = new PassAuraBridge(this);
+        bridge = new PassAuraBridge(this);
         bridge.attachWebView(webView);   // the bridge refuses sensitive calls from a foreign page
         webView.addJavascriptInterface(bridge, "PassAuraAndroid");
         android.util.Log.i("PassAuraStartup", "Opening local encrypted UI pack");

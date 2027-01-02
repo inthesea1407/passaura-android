@@ -50,10 +50,22 @@ public final class PassAuraBridge {
      * A null URL means the WebView has not committed its first page yet (the bridge is attached before
      * loadUrl), which is the app itself.
      */
+    private volatile String pageUrl;
+
+    /**
+     * Records the page the WebView actually committed. Called from the UI thread only.
+     *
+     * The bridge must never call into the WebView itself: @JavascriptInterface methods run on the
+     * JavaBridge thread, and WebView methods called from another thread throw. That throw was caught and
+     * turned into "refused", which the page then saw as an empty vault - the first-paint race that showed
+     * "set up PassAura for the first time" over an existing vault.
+     */
+    public void setPageUrl(String url) { pageUrl = url; }
+
     private boolean callerAllowed() {
         try {
-            if (webView == null) return true;
-            return com.inthesea.passaura.security.BridgeOrigin.isAppOrigin(webView.getUrl());
+            // A field read, never a WebView call. null = no page committed yet = the app itself.
+            return com.inthesea.passaura.security.BridgeOrigin.isAppOrigin(pageUrl);
         } catch (Throwable t) {
             return false;
         }
@@ -418,7 +430,9 @@ public final class PassAuraBridge {
 
     /** The web layer only ever receives its own (master-key encrypted) vault, never the autofill mirror. */
     @JavascriptInterface public String getVault() {
-        if (!callerAllowed()) return "";
+        // A refused caller must not look like an empty vault: the page would then offer to create a new
+        // one over the real file. READ_ERROR_MARKER sends it down the read-error path instead.
+        if (!callerAllowed()) { storage.noteError("caller-refused"); return PassAuraStorage.READ_ERROR_MARKER; }
         return storage.readVaultForWebStrict();
     }
 
@@ -428,19 +442,19 @@ public final class PassAuraBridge {
     }
 
     @JavascriptInterface public boolean saveVault(String payload) {
-        if (!callerAllowed()) return false;
+        if (!callerAllowed()) { storage.noteError("caller-refused"); return false; }
         return storage.writeVault(payload);
     }
 
     /** Only for writes that may legitimately leave the vault empty: erase-all and deleting the last
      *  account. Everything else goes through saveVault(), which refuses to empty a non-empty vault. */
     @JavascriptInterface public boolean saveVaultAllowEmpty(String payload) {
-        if (!callerAllowed()) return false;
+        if (!callerAllowed()) { storage.noteError("caller-refused"); return false; }
         return storage.writeVault(payload, true);
     }
 
     @JavascriptInterface public boolean deleteVault() {
-        if (!callerAllowed()) return false;
+        if (!callerAllowed()) { storage.noteError("caller-refused"); return false; }
         return storage.deleteVault();
     }
 

@@ -110,8 +110,24 @@ const NativeBackend = {
 
     emptyState() { return { vault: [], settings: [], security: [], audit: [], _auditSeq: 1 }; },
 
+    /** True when the native side has a vault file, whatever the web layer could read. */
+    vaultFileExists() {
+        try {
+            const info = window.PassAuraAndroid.getStorageInfo ? window.PassAuraAndroid.getStorageInfo() : '';
+            return !!(info && JSON.parse(info).hasVault);
+        } catch (_) { return false; }
+    },
+
     readRaw() {
-        try { return window.PassAuraAndroid.getVault() || ''; } catch (_) { return this.READ_ERROR; }
+        try {
+            const raw = window.PassAuraAndroid.getVault() || '';
+            // An empty answer is ambiguous: "no vault yet" and "the bridge refused this caller" both look
+            // like "". Showing the first-time setup screen over a real vault is how a user invents a new
+            // password and loses the old one, so ask the native side whether a vault file exists: if it
+            // does, this is a read failure, never an empty vault.
+            if (raw === '' && this.vaultFileExists()) return this.READ_ERROR;
+            return raw;
+        } catch (_) { return this.READ_ERROR; }
     },
 
     reportError(kind) {

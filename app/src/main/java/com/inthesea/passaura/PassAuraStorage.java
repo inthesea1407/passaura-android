@@ -164,6 +164,9 @@ public final class PassAuraStorage {
 
     public String lastError() { return lastError; }
 
+    /** Records a refusal or failure the web layer can show instead of a generic message. */
+    public void noteError(String reason) { lastError = reason == null ? "" : reason; }
+
     /** Raw commit used by the native repository (keeps the autofill list intact). */
     public synchronized void commit(String json) throws Exception {
         if (json == null || json.isEmpty()) throw new IOException("Empty vault");
